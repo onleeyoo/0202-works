@@ -11,7 +11,13 @@
 ## 카드 데이터 모양 (data jsonb)
 - tasks: title, col(todo|doing|review|done), tag, note, due, checks[{t,done}], order
 - sales: title, client, kind, amount(공급가 원), date, col(quote|doing|billed|paid), memo, order
-- sns: title, channel(blog|reels|youtube), col(idea|prep|make|review|upload|done), date, next, draft, link, views, order
+- sns: 콘텐츠 1개 = 카드 1장. 업로드 후에도 카드에 원고가 남아서 원고 보관함 역할까지 함
+  - title, channel(reels|carousel|blog|youtube|etc), topic(주제: 0202Transition, AI 활용, 채널 이야기, 여행…)
+  - col(idea 아이디어 | prep 기획·대본 | make 촬영·제작 | review 검수 | upload 업로드 예정 | done 업로드 완료)
+  - next(다음 할 일), date(업로드일), dm(댓글 키워드), link, result(성과 메모), hold(보류·폐기 → 보드에서 숨김), order
+  - docs: plan(기획) · script(대본) · slides(캐러셀 장표) · caption(캡션·본문) · srt(자막) · blog(블로그 원고)
+    - 채널별로 보이는 칸: 릴스·유튜브 = 기획/대본/캡션/자막, 캐러셀 = 기획/장표/캡션, 블로그 = 기획/원고
+  - notion: 옮겨 온 노션 페이지 주소 (2026-11-29 이관)
 - ledger: date, type(in|out), cat, amount, memo, created
 - journal (id = YYYY-MM-DD): summary, done[{project,text}], decisions[], issues[], next[{project,text}], chats[{title,url}], memo(직접 쓴 메모 — 자동 작성 때 덮어쓰지 않기), source(claude|me)
   - 매일 밤 예약 작업이 그날 클로드 대화를 읽고 upsert. memo는 기존 값 유지.
