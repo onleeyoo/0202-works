@@ -456,7 +456,7 @@ $("#view").addEventListener("click",e=>{
   const c=e.target.closest("[data-ch]");if(c){filt.sns=c.dataset.ch;showHold=false;renderView();return}
   if(e.target.closest("[data-hold]")){showHold=!showHold;renderView()}
 });
-function footer(right){return `<div class="ft"><span class="stack"><span class="av">유</span></span><span class="r">${right}</span></div>`}
+function footer(right){return right.trim()?`<div class="ft"><span class="r">${right}</span></div>`:""}
 function cardHTML(x){
   const c=BOARDS[tab].coll;let t,body;
   if(c==="tasks"){
