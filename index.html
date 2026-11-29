@@ -193,6 +193,16 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .saved{font-size:11.5px;color:var(--muted);align-self:center}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--black);color:var(--on-black);padding:9px 16px;border-radius:10px;font-size:12.5px;z-index:40}
 .note-box{font-size:12.5px;color:var(--muted);background:var(--frame);border:1px dashed var(--line2);border-radius:12px;padding:12px 14px}
+.btabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.btabs button{position:relative;text-align:left;border:1px solid var(--line);background:var(--frame);border-radius:14px;padding:12px 44px 12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.btabs button b{font-size:14.5px;letter-spacing:-.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btabs button small{color:var(--muted);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btabs button .n{position:absolute;right:12px;top:12px;font-size:12px;font-weight:700;color:var(--muted);background:var(--col);border-radius:8px;padding:2px 7px}
+.btabs button[aria-selected="true"]{border-color:var(--black);box-shadow:inset 0 0 0 1px var(--black)}
+.btabs button[aria-selected="true"] .n{background:var(--black);color:var(--on-black)}
+.chrow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;min-height:4px}
+.chip{border:1px solid var(--line2);background:var(--frame);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:500;color:var(--muted)}
+.chip[aria-pressed="true"]{background:var(--black);color:var(--on-black);border-color:var(--black)}
 .holdck{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
 .doctabs{display:flex;gap:4px;align-items:center;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .doctabs [data-doc]{border:0;background:none;padding:8px 10px;font-size:12.5px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
@@ -254,6 +264,7 @@ textarea.doc{width:100%;min-height:320px;border:1px solid var(--line2);border-ra
   .view{padding:6px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
   .col{flex-basis:240px;max-height:none}
   .grid2,.jgrid{grid-template-columns:1fr}
+  .btabs{grid-template-columns:1fr}.btabs button small{display:none}
   .quick{grid-template-columns:1fr 1fr}.quick .memo{grid-column:1/-1}
   .fields{grid-template-columns:1fr}
 }
@@ -330,17 +341,22 @@ const BOARDS={
  sales:{name:"매출관리",icon:"chart",coll:"sales",view:"공이공이 매출",
    cols:[{id:"quote",label:"견적"},{id:"doing",label:"제작 중"},{id:"billed",label:"청구·입금 대기"},{id:"paid",label:"입금 완료"}],
    newItem:col=>({title:"",client:"",kind:"영상 제작",amount:0,date:TODAY,col,memo:""})},
- sns:{name:"SNS 운영",icon:"play",coll:"sns",view:"릴스 · 캐러셀 · 블로그 · 유튜브",
+ sns:{name:"SNS 운영",icon:"play",coll:"sns",view:"유정PD · 세계쩡복 · 온니유쀼",
    cols:[{id:"idea",label:"아이디어"},{id:"prep",label:"기획·대본"},{id:"make",label:"촬영·제작"},{id:"review",label:"검수"},{id:"upload",label:"업로드 예정"},{id:"done",label:"업로드 완료"}],
-   newItem:col=>({title:"",channel:CH[filt.sns]?filt.sns:"reels",topic:"",col,date:"",next:"",link:"",dm:"",result:"",hold:false,docs:{}})},
+   newItem:col=>({title:"",brand,channel:brand==="pd"?(CH[filt.sns]?filt.sns:"reels"):"blog",topic:"",col,date:"",next:"",link:"",dm:"",result:"",hold:false,docs:{}})},
  ledger:{name:"가계부",icon:"wallet",coll:"ledger",view:"월별 수입·지출"},
  journal:{name:"업무일지",icon:"book",coll:"journal",view:"클로드 대화로 쓰는 회고"}
 };
-const CH={reels:{label:"릴스",t:"red"},carousel:{label:"캐러셀",t:"purple"},blog:{label:"블로그",t:"green"},youtube:{label:"유튜브",t:"orange"},etc:{label:"형식 미정",t:"blue"}};
+const CH={reels:{label:"릴스",t:"red"},carousel:{label:"캐러셀",t:"purple"},blog:{label:"블로그",t:"green"},youtube:{label:"쇼츠·유튜브",t:"orange"},etc:{label:"형식 미정",t:"blue"}};
 /* 원고 칸: 채널마다 보이는 칸이 다름. 업로드 후에도 그대로 남아 '원고 보관함' 역할 */
 const DOCS={plan:"기획",script:"대본",slides:"장표",caption:"캡션·본문",srt:"자막 SRT",blog:"블로그 원고"};
 const DOCS_BY={reels:["plan","script","caption","srt"],carousel:["plan","slides","caption"],blog:["plan","blog"],youtube:["plan","script","caption","srt"],etc:["plan"]};
 let docTab="plan";
+/* 계정(브랜드) 탭: 섞이지 않게 SNS 보드를 계정별로 나눔 */
+const BRANDS={pd:{label:"유정PD",desc:"영상제작 · AI — 블로그 / 릴스 / 쇼츠"},bok:{label:"복쩡이의 세계쩡복",desc:"여행 블로그"},only:{label:"온니유쀼",desc:"부부 · 결혼 생활 블로그"}};
+const brandOf=x=>BRANDS[x.brand]?x.brand:(x.topic==="여행"?"bok":"pd");
+const BLOGLBL={idea:"아이디어",prep:"준비 (사진·자료)",make:"초안 작성",review:"검토",upload:"발행 예정",done:"발행 완료"};
+let brand="pd",showHold=false;try{const b=localStorage.getItem("desk-brand");if(BRANDS[b])brand=b}catch(_){}
 const KINDS=["영상 제작","편집 외주","촬영","플러그인 판매","공유오피스","강의","기타"];
 const KIND_T={"영상 제작":"purple","편집 외주":"blue","촬영":"orange","플러그인 판매":"red","공유오피스":"green","강의":"cyan","기타":"peach"};
 const OUTC=["식비","카페·간식","교통","쇼핑","주거·관리비","통신·구독","여행","의료·건강","경조사·선물","업무","기타"];
@@ -378,7 +394,7 @@ addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()===
 /* ---------- render ---------- */
 function render(){renderNav();renderSub();renderView()}
 function filterOptions(){
-  if(tab==="sns"){const tp=new Set();data.sns.forEach(x=>{if(x.topic)tp.add(x.topic)});return [["all","전체"],...Object.entries(CH).map(([k,v])=>[k,v.label]),...[...tp].sort().map(t=>["t:"+t,"주제 · "+t]),["hold","보류·폐기만"]]}
+  if(tab==="sns")return null;
   if(tab==="sales")return [["all","전체 분야"],...KINDS.map(k=>[k,k])];
   if(tab==="todo"){const tags=new Set();data.tasks.forEach(x=>String(x.tag||"").split(/[,·]/).map(s=>s.trim()).filter(Boolean).forEach(t=>tags.add(t)));return [["all","전체 태그"],...[...tags].sort().map(t=>[t,"#"+t])]}
   return null;
@@ -407,7 +423,7 @@ $("#sub").addEventListener("click",e=>{
 });
 function match(x){if(!query)return true;return [x.title,x.tag,x.note,x.client,x.memo,x.next,x.cat].some(v=>String(v||"").toLowerCase().includes(query))}
 function passFilter(coll,x){const f=filt[{tasks:"todo",sales:"sales",sns:"sns"}[coll]];
-  if(coll==="sns"){if(f==="hold")return !!x.hold;if(x.hold)return false;if(!f||f==="all")return true;if(f.startsWith("t:"))return x.topic===f.slice(2);return (x.channel||"etc")===f}
+  if(coll==="sns"){if(brandOf(x)!==brand)return false;if(showHold)return !!x.hold;if(x.hold)return false;if(brand!=="pd"||!f||f==="all")return true;return (x.channel||"etc")===f}
   if(!f||f==="all")return true;if(coll==="sales")return (x.kind||"기타")===f;return String(x.tag||"").split(/[,·]/).map(s=>s.trim()).includes(f)}
 function sorted(coll,col){return [...data[coll].values()].filter(x=>x.col===col&&match(x)&&passFilter(coll,x)).sort((a,b)=>(a.order??0)-(b.order??0))}
 
@@ -416,15 +432,30 @@ function renderView(){
   if(!db&&offline){v.innerHTML=`<div class="note-box">저장소에 연결하지 못했어요. 새로고침해 주세요.</div>`;return}
   if(tab==="ledger")return renderLedger(v);
   if(tab==="journal")return renderJournal(v);
-  const b=BOARDS[tab];const top=tab==="sales"?salesSummary():"";
+  const b=BOARDS[tab];const top=tab==="sales"?salesSummary():tab==="sns"?snsBar():"";const blogB=tab==="sns"&&brand!=="pd";
   v.innerHTML=top+`<div class="board" id="board">${b.cols.map(c=>{
     const items=sorted(b.coll,c.id);
     const sum=tab==="sales"&&items.length?` · ${man(items.reduce((s,x)=>s+(+x.amount||0),0))}원`:"";
-    return `<section class="col" data-col="${c.id}"><div class="col-h"><span class="car"></span>${c.label}<span class="n">${items.length}${sum}</span>
+    return `<section class="col" data-col="${c.id}"><div class="col-h"><span class="car"></span>${blogB?BLOGLBL[c.id]:c.label}<span class="n">${items.length}${sum}</span>
       <span class="acts">${readOnly?"":`<button data-new="${c.id}" aria-label="${c.label}에 카드 추가">${ic("plus")}</button>`}</span></div>
       <div class="cards">${items.map(cardHTML).join("")||`<div class="empty-col">${loaded[b.coll]?"카드를 끌어오거나 + 로 추가":"불러오는 중…"}</div>`}</div></section>`}).join("")}</div>`;
   bindBoard();
 }
+function snsBar(){
+  const live=[...data.sns.values()].filter(x=>!x.hold&&x.col!=="done");
+  const cnt=k=>live.filter(x=>brandOf(x)===k).length;
+  const inB=[...data.sns.values()].filter(x=>brandOf(x)===brand);
+  const chs=[["all","전체"],["blog","블로그"],["reels","릴스"],["carousel","캐러셀"],["youtube","쇼츠·유튜브"],["etc","형식 미정"]];
+  const nh=inB.filter(x=>x.hold).length;
+  return `<div class="btabs" role="tablist">${Object.entries(BRANDS).map(([k,v])=>`<button role="tab" data-brand="${k}" aria-selected="${k===brand}"><b>${v.label}</b><small>${v.desc}</small><span class="n">${cnt(k)}</span></button>`).join("")}</div>
+  <div class="chrow">${brand==="pd"?chs.map(([k,l])=>{const n=k==="all"?"":inB.filter(x=>!x.hold&&(x.channel||"etc")===k).length;return `<button class="chip" data-ch="${k}" aria-pressed="${!showHold&&filt.sns===k}">${l}${n!==""?` ${n}`:""}</button>`}).join(""):""}
+  ${nh||showHold?`<button class="chip" data-hold aria-pressed="${showHold}">보류·폐기 ${nh}</button>`:""}</div>`;
+}
+$("#view").addEventListener("click",e=>{
+  const b=e.target.closest("[data-brand]");if(b){brand=b.dataset.brand;showHold=false;filt.sns="all";try{localStorage.setItem("desk-brand",brand)}catch(_){}renderSub();renderView();return}
+  const c=e.target.closest("[data-ch]");if(c){filt.sns=c.dataset.ch;showHold=false;renderView();return}
+  if(e.target.closest("[data-hold]")){showHold=!showHold;renderView()}
+});
 function footer(right){return `<div class="ft"><span class="stack"><span class="av">유</span></span><span class="r">${right}</span></div>`}
 function cardHTML(x){
   const c=BOARDS[tab].coll;let t,body;
@@ -578,16 +609,16 @@ function F(label,key,type="text",opts){const v=draft[key]??"";const full=opts&&o
 function drawDrawer(){
   const c=openColl,x=draft;let steps="",body="",sub="";
   const cols=BOARDS[{tasks:"todo",sales:"sales",sns:"sns"}[c]]?.cols;
-  if(cols){const idx=cols.findIndex(k=>k.id===x.col);steps=`<div class="steps">${cols.map((k,i)=>`<button type="button" data-step="${k.id}" class="${i<idx?"done":i===idx?"cur":""}"${readOnly?" disabled":""}><i></i>${k.label}</button>`).join("")}</div>`}
+  if(cols){const idx=cols.findIndex(k=>k.id===x.col);const bl=c==="sns"&&brandOf(x)!=="pd";steps=`<div class="steps">${cols.map((k,i)=>`<button type="button" data-step="${k.id}" class="${i<idx?"done":i===idx?"cur":""}"${readOnly?" disabled":""}><i></i>${bl?BLOGLBL[k.id].replace(/ \(.*/,""):k.label}</button>`).join("")}</div>`}
   if(c==="tasks"){sub="할 일";
     body=`<div class="fields">${F("태그 (쉼표로 구분)","tag","text",{ph:"0202Swatch, 촬영"})}${F("마감일","due","date")}${F("메모","note","area",{full:1,ph:"자세한 내용"})}</div>
     <div class="field"><span>체크리스트</span><div class="checks">${(x.checks||[]).map((k,i)=>`<label><input type="checkbox" data-ci="${i}" ${k.done?"checked":""}${readOnly?" disabled":""}><input type="text" data-ct="${i}" value="${esc(k.t)}"${readOnly?" disabled":""}></label>`).join("")}</div>${readOnly?"":`<button class="btn ghost" type="button" id="addCheck" style="align-self:flex-start">${ic("plus")}항목 추가</button>`}</div>`}
   else if(c==="sales"){sub="매출 건";
     body=`<div class="fields">${F("클라이언트","client","text",{ph:"예: KK"})}${F("분야","kind","select",{items:KINDS})}${F("금액 (원, 공급가)","amount","number")}${F(x.col==="paid"?"입금일":"기준일 (계약·청구)","date","date")}${F("메모","memo","area",{full:1,ph:"계약 조건, 세금계산서 발행 여부 등"})}</div>`}
-  else if(c==="sns"){sub=(CH[x.channel]||CH.etc).label;
+  else if(c==="sns"){x.brand=brandOf(x);if(x.brand!=="pd")x.channel="blog";sub=BRANDS[x.brand].label+" · "+(CH[x.channel]||CH.etc).label;
     x.docs=x.docs||{};const tabs=DOCS_BY[x.channel]||DOCS_BY.etc;if(!tabs.includes(docTab))docTab=tabs[0];
     body=`<div class="nextbox"><label for="nextIn">다음 할 일</label><input id="nextIn" data-k="next" value="${esc(x.next||"")}" placeholder="예: 대본 확정 → 촬영"${readOnly?" disabled":""}></div>
-    <div class="fields">${F("채널","channel","select",{items:Object.entries(CH).map(([k,v])=>[k,v.label])})}${F("주제","topic","text",{ph:"0202Transition, AI 활용, 여행…"})}
+    <div class="fields">${F("계정","brand","select",{items:Object.entries(BRANDS).map(([k,v])=>[k,v.label])})}${x.brand==="pd"?F("채널","channel","select",{items:Object.entries(CH).map(([k,v])=>[k,v.label])}):F("주제","topic","text",{ph:"마쓰야마, 신혼집, 결혼 준비…"})}${x.brand==="pd"?F("주제","topic","text",{full:1,ph:"0202Transition, AI 활용, 채널 이야기…"}):""}
     ${F(x.col==="done"?"업로드일":"업로드 예정일","date","date")}${F("댓글 키워드 (DM)","dm","text",{ph:"예: 카메라"})}
     ${F("링크","link","url",{ph:"https://"})}${F("성과","result","text",{ph:"조회 9.3만 · 저장 456"})}</div>
     <label class="holdck"><input type="checkbox" id="holdCk" ${x.hold?"checked":""}${readOnly?" disabled":""}> 보류·폐기 (보드에서 숨김)</label>
@@ -605,7 +636,7 @@ function drawDrawer(){
    <div class="dr-f">${isNew?`<button class="btn pri" id="createBtn">만들기</button><button class="btn ghost" id="cancelBtn">취소</button>`:`${readOnly?"":`<button class="btn ghost danger" id="delBtn">삭제</button>`}<span class="sp"></span><span class="saved" id="savedMsg">변경하면 자동 저장돼요</span>`}</div></aside>`;
   const L=$("#layer");
   $("#scrim").onclick=closeDrawer;$("#xBtn").onclick=closeDrawer;
-  L.querySelectorAll("[data-k]").forEach(el=>el.addEventListener("input",()=>{let v=el.value;const k=el.dataset.k;if(el.type==="number")v=v===""?null:Number(v);draft[k]=v;change(k==="type"||k==="channel")}));
+  L.querySelectorAll("[data-k]").forEach(el=>el.addEventListener("input",()=>{let v=el.value;const k=el.dataset.k;if(el.type==="number")v=v===""?null:Number(v);draft[k]=v;change(k==="type"||k==="channel"||k==="brand")}));
   L.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{draft.col=b.dataset.step;if(openColl==="sales"&&draft.col==="paid"&&!draft.date)draft.date=TODAY;if(openColl==="sns"&&draft.col==="done"&&!draft.date)draft.date=TODAY;change(true)});
   L.querySelectorAll("[data-ci]").forEach(b=>b.onchange=()=>{draft.checks[+b.dataset.ci].done=b.checked;change()});
   L.querySelectorAll("[data-ct]").forEach(b=>b.oninput=()=>{draft.checks[+b.dataset.ct].t=b.value;change()});

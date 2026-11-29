@@ -12,6 +12,7 @@
 - tasks: title, col(todo|doing|review|done), tag, note, due, checks[{t,done}], order
 - sales: title, client, kind, amount(공급가 원), date, col(quote|doing|billed|paid), memo, order
 - sns: 콘텐츠 1개 = 카드 1장. 업로드 후에도 카드에 원고가 남아서 원고 보관함 역할까지 함
+  - brand(pd 유정PD | bok 복쩡이의 세계쩡복 | only 온니유쀼) — SNS 보드가 계정별 탭으로 나뉨. bok·only는 블로그만
   - title, channel(reels|carousel|blog|youtube|etc), topic(주제: 0202Transition, AI 활용, 채널 이야기, 여행…)
   - col(idea 아이디어 | prep 기획·대본 | make 촬영·제작 | review 검수 | upload 업로드 예정 | done 업로드 완료)
   - next(다음 할 일), date(업로드일), dm(댓글 키워드), link, result(성과 메모), hold(보류·폐기 → 보드에서 숨김), order
