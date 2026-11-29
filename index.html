@@ -579,14 +579,14 @@ function showLogin(msg){
     $("#lgM").textContent="보내는 중…";const{error}=await sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});
     $("#lgM").textContent=error?"메일을 보내지 못했어요: "+error.message:"비밀번호 재설정 메일을 보냈어요. 메일의 링크를 누르면 이 페이지에서 새 비밀번호를 정해요.";}
 }
-function showNewPw(){
+function showNewPw(){if($("#npF"))return;
   gate(`<div class="gate-card"><div class="brand"><span class="mk"><i></i></span><b>0202 Desk</b></div><p class="gate-sub">새 비밀번호를 정해 주세요.</p>
   <form id="npF" class="gate-f"><label class="field"><span>새 비밀번호 (6자 이상)</span><input id="npP" type="password" autocomplete="new-password" minlength="6" required></label><p class="gate-msg" id="npM"></p><button class="btn pri" type="submit">저장하고 들어가기</button></form></div>`);
   $("#npF").onsubmit=async e=>{e.preventDefault();const{error}=await sb.auth.updateUser({password:$("#npP").value});if(error){$("#npM").textContent="저장하지 못했어요: "+error.message;return}
-    const{data:{session}}=await sb.auth.getSession();if(session)enter(session)};
+    recovering=false;try{history.replaceState(null,"",location.pathname)}catch(_){}const{data:{session}}=await sb.auth.getSession();if(session)enter(session)};
 }
 let recovering=/type=recovery/.test(location.hash);
-async function enter(session){if(recovering){recovering=false;showNewPw();return}
+async function enter(session){if(recovering){showNewPw();return}
   uid=session.user.id;
   const{data:own}=await sb.from("desk_owner").select("uid").eq("uid",uid).maybeSingle();
   if(!own){gate(`<div class="gate-card"><div class="brand"><span class="mk"><i></i></span><b>0202 Desk</b></div><p class="gate-sub">로그인은 됐는데 아직 이 계정에 작업대 권한이 없어요. Claude에게 "데스크 가입했어"라고 말하면 열어드려요.</p><p class="gate-msg">계정: ${esc(session.user.email||"")}</p><button class="btn" id="lgOut">로그아웃</button></div>`);$("#lgOut").onclick=()=>sb.auth.signOut();return}
@@ -596,7 +596,7 @@ render();
 if(!sb){offline=true;renderView();showLogin("로그인 모듈을 불러오지 못했어요. 새로고침해 주세요.")}
 else{
   sb.auth.getSession().then(({data:{session}})=>session?enter(session):showLogin());
-  sb.auth.onAuthStateChange((ev,session)=>{if(ev==="PASSWORD_RECOVERY"){showNewPw();return}if(ev==="SIGNED_IN"&&session&&!db)enter(session);if(ev==="SIGNED_OUT"){db=null;uid=null;Object.keys(data).forEach(k=>data[k]=new Map());render();showLogin()}});
+  sb.auth.onAuthStateChange((ev,session)=>{if(ev==="PASSWORD_RECOVERY"){recovering=true;showNewPw();return}if(ev==="SIGNED_IN"&&session&&!db)enter(session);if(ev==="SIGNED_OUT"){db=null;uid=null;Object.keys(data).forEach(k=>data[k]=new Map());render();showLogin()}});
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&db&&!openId)loadAll()});
   $("#logout").onclick=()=>sb.auth.signOut();
 }
