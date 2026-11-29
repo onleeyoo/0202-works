@@ -1,5 +1,7 @@
 # 0202 Desk
 
+주소: https://desk.0202production.com (GitHub Pages + CNAME, DNS는 아임웹 도메인 레코드에서 desk → onleeyoo.github.io)
+
 유정PD 전용 작업대 (Trello식 보드). 정적 페이지 하나(`index.html`) + Supabase.
 
 - 탭: 할 일 · 매출관리 · SNS 운영(블로그/릴스/유튜브) · 업무일지 · 가계부
