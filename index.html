@@ -193,6 +193,36 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .saved{font-size:11.5px;color:var(--muted);align-self:center}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--black);color:var(--on-black);padding:9px 16px;border-radius:10px;font-size:12.5px;z-index:40}
 .note-box{font-size:12.5px;color:var(--muted);background:var(--frame);border:1px dashed var(--line2);border-radius:12px;padding:12px 14px}
+.jgrid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:12px;align-items:start}
+.jcal h3{margin:16px 0 8px}
+.jcal .bar{grid-template-columns:104px 1fr 34px}
+.bar>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jweek,.jdays{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.jweek span{font-size:10.5px;color:var(--faint);padding-bottom:4px}
+.jd{aspect-ratio:1;border:0;border-radius:9px;background:none;font-size:12px;color:var(--muted);position:relative;font-variant-numeric:tabular-nums}
+.jd:hover{background:var(--side)}
+.jd.has{color:var(--fg);font-weight:600}
+.jd.has::after{content:"";position:absolute;left:50%;bottom:4px;width:4px;height:4px;border-radius:50%;background:var(--accent);transform:translateX(-50%)}
+.jd.today{box-shadow:inset 0 0 0 1px var(--line2)}
+.jd.on{background:var(--black);color:var(--on-black)}
+.jd.on::after{background:var(--on-black)}
+.jstat{margin-top:12px;font-size:12px;color:var(--muted)}.jstat b{color:var(--fg);font-size:14px}
+.jentry{padding:20px 22px;min-height:360px}
+.jhead small{color:var(--muted);font-size:11.5px}
+.jhead h2{margin:2px 0 10px;font-size:19px;letter-spacing:-.01em}
+.jsum{font-size:14.5px;line-height:1.6;margin:0 0 14px;padding:12px 14px;border-radius:12px;background:var(--purple);color:var(--fg)}
+.jsec{margin-top:16px}
+.jsec h4{margin:0 0 8px;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+.jsec ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.jsec li{display:flex;align-items:baseline;gap:8px;line-height:1.55;font-size:13px}
+.jsec li .pill{flex:none;border-color:transparent;font-weight:600}
+.jsec li>span:not(.pill){flex:1;min-width:0}
+.jsend{padding:2px 8px;font-size:11px;flex:none}
+.jchats{display:flex;flex-wrap:wrap;gap:6px}
+.jchats a{font-size:12px;color:var(--accent);text-decoration:none;border:1px solid var(--line2);border-radius:8px;padding:4px 9px}
+.jchats a:hover{border-color:var(--accent)}
+.jsec textarea{width:100%;min-height:90px;border:1px solid var(--line2);border-radius:10px;padding:10px;background:var(--frame);resize:vertical;line-height:1.6}
+.jempty{color:var(--muted);line-height:1.6}
 .bottomnav{display:none}
 #gate{position:fixed;inset:0;z-index:50;background:var(--ground);display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
 .gate-card{width:min(380px,100%);background:var(--frame);border:1px solid var(--line);border-radius:18px;padding:26px 24px;box-shadow:0 10px 40px rgba(30,20,60,.08)}
@@ -217,7 +247,7 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
   .sub .vr,.stack{display:none}
   .view{padding:6px max(16px,env(safe-area-inset-right,0px)) 16px max(16px,env(safe-area-inset-left,0px))}
   .col{flex-basis:240px;max-height:none}
-  .grid2{grid-template-columns:1fr}
+  .grid2,.jgrid{grid-template-columns:1fr}
   .quick{grid-template-columns:1fr 1fr}.quick .memo{grid-column:1/-1}
   .fields{grid-template-columns:1fr}
 }
@@ -243,6 +273,7 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
  <symbol id="i-clip" viewBox="0 0 24 24"><path d="m20 11-8 8a5 5 0 0 1-7-7l8-8a3.5 3.5 0 0 1 5 5l-8 8a2 2 0 0 1-3-3l7-7"/></symbol>
  <symbol id="i-side" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></symbol>
  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5h10.5A2.5 2.5 0 0 1 18 7v12.5H7.5A2.5 2.5 0 0 1 5 17z"/><path d="M5 17a2.5 2.5 0 0 1 2.5-2.5H18M9 8.5h5"/></symbol>
  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
 </svg>
 
@@ -296,7 +327,8 @@ const BOARDS={
  sns:{name:"SNS 운영",icon:"play",coll:"sns",view:"블로그 · 릴스 · 유튜브",
    cols:[{id:"idea",label:"아이디어"},{id:"prep",label:"준비"},{id:"make",label:"제작"},{id:"review",label:"검토"},{id:"upload",label:"업로드 예정"},{id:"done",label:"업로드 완료"}],
    newItem:col=>({title:"",channel:filt.sns!=="all"?filt.sns:"blog",col,date:"",next:"",draft:"",link:"",views:null})},
- ledger:{name:"가계부",icon:"wallet",coll:"ledger",view:"월별 수입·지출"}
+ ledger:{name:"가계부",icon:"wallet",coll:"ledger",view:"월별 수입·지출"},
+ journal:{name:"업무일지",icon:"book",coll:"journal",view:"클로드 대화로 쓰는 회고"}
 };
 const CH={blog:{label:"블로그",t:"green"},reels:{label:"릴스",t:"red"},youtube:{label:"유튜브",t:"orange"}};
 const KINDS=["영상 제작","편집 외주","촬영","플러그인 판매","공유오피스","강의","기타"];
@@ -305,8 +337,9 @@ const OUTC=["식비","카페·간식","교통","쇼핑","주거·관리비","통
 const INC=["급여·정산","매출 입금","부수입","환급","기타"];
 
 /* ---------- state ---------- */
-const data={tasks:new Map(),sales:new Map(),sns:new Map(),ledger:new Map()};
-let loaded={tasks:false,sales:false,sns:false,ledger:false};
+const data={tasks:new Map(),sales:new Map(),sns:new Map(),ledger:new Map(),journal:new Map()};
+let loaded={tasks:false,sales:false,sns:false,ledger:false,journal:false};
+let jday=TODAY;
 let db=null,offline=false,readOnly=false;
 let tab=(location.hash||"").slice(1);if(!BOARDS[tab])tab="todo";
 const filt={todo:"all",sales:"all",sns:"all"};
@@ -320,7 +353,7 @@ $("#themeBtn").onclick=()=>{const cur=document.documentElement.dataset.theme||"l
 const openCount=k=>k==="todo"?[...data.tasks.values()].filter(x=>x.col!=="done").length:k==="sns"?[...data.sns.values()].filter(x=>x.col!=="done").length:k==="sales"?[...data.sales.values()].filter(x=>x.col!=="paid").length:0;
 const navBtn=k=>{const b=BOARDS[k],ct=openCount(k);return `<button class="nav" data-tab="${k}" ${k===tab?'aria-current="page"':""}>${ic(b.icon)}${b.name}<span class="ct">${ct||""}</span></button>`};
 function renderNav(){
-  $("#navTop").innerHTML=navBtn("todo")+`<h6>Main</h6>`+navBtn("sales")+navBtn("sns")+`<h6>Records</h6>`+navBtn("ledger");
+  $("#navTop").innerHTML=navBtn("todo")+`<h6>Main</h6>`+navBtn("sales")+navBtn("sns")+`<h6>Records</h6>`+navBtn("journal")+navBtn("ledger");
   $("#navBottom").innerHTML=Object.keys(BOARDS).map(navBtn).join("");
   const late=[...data.tasks.values()].filter(x=>x.due&&x.due<TODAY&&x.col!=="done").length;
   $("#bell").innerHTML=ic("bell")+(late?`<span class="badge">${late}</span>`:"");
@@ -343,15 +376,16 @@ function filterOptions(){
 function renderSub(){
   const d=new Date(),b=BOARDS[tab];
   const fo=filterOptions();
-  const left=tab==="ledger"
-    ?`<div class="date"><b>${+month.slice(5)}월</b><small>${month.slice(0,4)}년 가계부</small></div>`
+  const rec=tab==="ledger"||tab==="journal";
+  const left=rec
+    ?`<div class="date"><b>${+month.slice(5)}월</b><small>${month.slice(0,4)}년 ${b.name}</small></div>`
     :`<div class="date"><b>${d.getMonth()+1}월</b><small>오늘은 ${d.getMonth()+1}월 ${d.getDate()}일 ${"일월화수목금토"[d.getDay()]}요일</small></div>`;
-  const right=tab==="ledger"
-    ?`<button class="btn ghost" data-m="-1" aria-label="이전 달">‹ 이전 달</button><button class="btn ghost" data-m="1" aria-label="다음 달">다음 달 ›</button>`
+  const right=rec
+    ?`<button class="btn ghost" data-m="-1" aria-label="이전 달">‹ 이전 달</button><button class="btn ghost" data-m="1" aria-label="다음 달">다음 달 ›</button>${tab==="journal"?`<button class="btn" data-jtoday>오늘</button>`:""}`
     :`<span class="stack"><span class="av">유</span></span>
       ${fo?`<label class="filter">${ic("filter")}<select id="fsel" aria-label="필터">${fo.map(([v,l])=>`<option value="${esc(v)}" ${filt[tab]===v?"selected":""}>${esc(l)}</option>`).join("")}</select></label>`:""}
       ${readOnly?"":`<button class="btn pri" data-new="${b.cols[0].id}">${ic("plus")}${tab==="sales"?"매출 추가":"카드 만들기"}</button>`}`;
-  $("#sub").innerHTML=`${left}<span class="vr"></span><div class="boardsel"><b>${tab==="ledger"?"Records":"Board"}</b><span style="color:var(--faint)">–</span>
+  $("#sub").innerHTML=`${left}<span class="vr"></span><div class="boardsel"><b>${rec?"Records":"Board"}</b><span style="color:var(--faint)">–</span>
     <select id="tabsel" aria-label="보드 바꾸기">${Object.entries(BOARDS).map(([k,v])=>`<option value="${k}" ${k===tab?"selected":""}>${v.name} · ${v.view}</option>`).join("")}</select></div><span class="sp"></span>${right}`;
   $("#tabsel").onchange=e=>go(e.target.value);
   const fs=$("#fsel");if(fs)fs.onchange=e=>{filt[tab]=e.target.value;renderView()};
@@ -359,6 +393,7 @@ function renderSub(){
 $("#sub").addEventListener("click",e=>{
   const m=e.target.closest("[data-m]");if(m){const[y,mo]=month.split("-").map(Number);const d=new Date(y,mo-1+Number(m.dataset.m),1);month=d.getFullYear()+"-"+pad(d.getMonth()+1);renderSub();renderView();return}
   const n=e.target.closest("[data-new]");if(n)openNew(n.dataset.new);
+  if(e.target.closest("[data-jtoday]")){jday=TODAY;month=TODAY.slice(0,7);renderSub();renderView()}
 });
 function match(x){if(!query)return true;return [x.title,x.tag,x.note,x.client,x.memo,x.next,x.cat].some(v=>String(v||"").toLowerCase().includes(query))}
 function passFilter(coll,x){const f=filt[{tasks:"todo",sales:"sales",sns:"sns"}[coll]];if(!f||f==="all")return true;
@@ -369,6 +404,7 @@ function renderView(){
   const v=$("#view");
   if(!db&&offline){v.innerHTML=`<div class="note-box">저장소에 연결하지 못했어요. 새로고침해 주세요.</div>`;return}
   if(tab==="ledger")return renderLedger(v);
+  if(tab==="journal")return renderJournal(v);
   const b=BOARDS[tab];const top=tab==="sales"?salesSummary():"";
   v.innerHTML=top+`<div class="board" id="board">${b.cols.map(c=>{
     const items=sorted(b.coll,c.id);
@@ -453,6 +489,43 @@ function salesSummary(){
    <div class="tile"><small>견적·제작 중</small><div class="v">${man(pipe)}원</div><div class="d">진행 중인 건 합계</div></div></div>
    <div class="grid2"><div class="panel chart"><h3>최근 6개월 입금</h3>${svg}</div>
    <div class="panel"><h3>${y}년 분야별</h3>${kk.length?`<div class="bars">${kk.map(([k,v])=>`<div class="bar"><span>${esc(k)}</span><span class="tr"><i style="width:${v/km*100}%"></i></span><span class="v">${man(v)}원</span></div>`).join("")}</div>`:`<p style="color:var(--muted);margin:0">입금 완료로 옮긴 건이 생기면 분야별로 쌓여요.</p>`}</div></div>`;
+}
+
+/* journal */
+const JSEC=[["done","한 일"],["decisions","결정한 것"],["issues","막힌 것 · 배운 것"],["next","다음 할 일"]];
+function renderJournal(v){
+  const [y,mo]=month.split("-").map(Number);const first=new Date(y,mo-1,1),days=new Date(y,mo,0).getDate();
+  const start=(first.getDay()+6)%7;
+  let cells="";for(let i=0;i<start;i++)cells+=`<span></span>`;
+  for(let d=1;d<=days;d++){const k=month+"-"+pad(d),has=data.journal.has(k);cells+=`<button class="jd${k===jday?" on":""}${k===TODAY?" today":""}${has?" has":""}" data-jd="${k}" aria-label="${d}일${has?" 기록 있음":""}">${d}</button>`}
+  const inMonth=[...data.journal.values()].filter(x=>(x.id||"").startsWith(month)).sort((a,b)=>b.id.localeCompare(a.id));
+  const projCount={};inMonth.forEach(e=>(e.done||[]).forEach(it=>{const p=it.project||"기타";projCount[p]=(projCount[p]||0)+1}));
+  const pc=Object.entries(projCount).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const e=data.journal.get(jday);
+  const dd=new Date(jday+"T00:00");const dLabel=`${dd.getMonth()+1}월 ${dd.getDate()}일 ${"일월화수목금토"[dd.getDay()]}요일`;
+  let body;
+  if(!e){body=`<div class="jhead"><div><small>${jday}</small><h2>${dLabel}</h2></div></div>
+    <p class="jempty">${loaded.journal?(jday>TODAY?"아직 오지 않은 날이에요.":"이 날은 기록이 없어요. 클로드와 대화한 날은 매일 밤 11시 40분쯤 자동으로 일지가 써져요."):"불러오는 중…"}</p>
+    ${readOnly||jday>TODAY?"":`<button class="btn" id="jNew">${ic("plus")}직접 쓰기</button>`}`}
+  else{
+    const sec=([k,l])=>{const arr=e[k]||[];if(!arr.length)return"";
+      return `<section class="jsec"><h4>${l}</h4><ul>${arr.map((it,i)=>{const t=typeof it==="string"?it:it.text;const pj=typeof it==="object"&&it.project?`<span class="pill" style="${tintStyle(tintOf(it.project))};background:var(--tint);color:var(--ink)">${esc(it.project)}</span>`:"";
+        return `<li>${pj}<span>${esc(t)}</span>${k==="next"&&!readOnly?`<button class="btn ghost jsend" data-send="${i}" title="할 일 보드 Todo에 카드로 추가">→ 할 일로</button>`:""}</li>`}).join("")}</ul></section>`};
+    const chats=(e.chats||[]).filter(c=>/^https:\/\//.test(c.url||""));
+    body=`<div class="jhead"><div><small>${jday}${e.source==="claude"?" · 클로드가 정리":""}</small><h2>${dLabel}</h2></div></div>
+      ${e.summary?`<p class="jsum">${esc(e.summary)}</p>`:""}
+      ${JSEC.map(sec).join("")}
+      ${chats.length?`<section class="jsec"><h4>관련 대화</h4><div class="jchats">${chats.map(c=>`<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.title||"대화")}</a>`).join("")}</div></section>`:""}
+      <section class="jsec"><h4>내 메모</h4><textarea id="jMemo" placeholder="오늘 느낀 점, 덧붙일 말"${readOnly?" disabled":""}>${esc(e.memo||"")}</textarea><small class="saved" id="jSaved"></small></section>`}
+  v.innerHTML=`<div class="jgrid"><aside class="panel jcal"><div class="jweek">${"월화수목금토일".split("").map(c=>`<span>${c}</span>`).join("")}</div><div class="jdays">${cells}</div>
+    <div class="jstat"><b>${inMonth.length}일</b> 기록</div>
+    ${pc.length?`<h3>이번 달 많이 한 일</h3><div class="bars">${pc.map(([k,n])=>`<div class="bar"><span>${esc(k)}</span><span class="tr"><i style="width:${n/pc[0][1]*100}%"></i></span><span class="v">${n}건</span></div>`).join("")}</div>`:""}</aside>
+    <article class="panel jentry">${body}</article></div>`;
+  v.querySelectorAll("[data-jd]").forEach(b=>b.onclick=()=>{jday=b.dataset.jd;renderView()});
+  const jn=$("#jNew");if(jn)jn.onclick=async()=>{const body={summary:"",done:[],decisions:[],issues:[],next:[],memo:"",chats:[],source:"me",updated:Date.now()};data.journal.set(jday,{...body,id:jday});renderView();try{await put("journal",jday,body)}catch(err){handleWriteErr(err)}};
+  const jm=$("#jMemo");if(jm){let t;jm.oninput=()=>{clearTimeout(t);$("#jSaved").textContent="저장 중…";t=setTimeout(async()=>{const cur=data.journal.get(jday);if(!cur)return;const{id,...rest}=cur;const body={...rest,memo:jm.value,updated:Date.now()};data.journal.set(jday,{...body,id:jday});try{await put("journal",jday,body);$("#jSaved").textContent="저장됐어요"}catch(err){handleWriteErr(err)}},700)}}
+  v.querySelectorAll("[data-send]").forEach(b=>b.onclick=()=>{const it=(e.next||[])[+b.dataset.send];const t=typeof it==="string"?it:it.text;
+    create("tasks",{title:t,col:"todo",tag:typeof it==="object"&&it.project?it.project:"",note:`${jday} 업무일지에서`,due:"",checks:[]});b.textContent="추가됨 ✓";b.disabled=true});
 }
 
 /* ledger */
@@ -557,7 +630,7 @@ let toastT;function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=doc
 async function loadAll(){
   const all=[];let from=0;
   for(;;){const{data:rows,error}=await sb.from("desk_items").select("coll,id,data").range(from,from+999);if(error){toast("불러오지 못했어요");break}all.push(...rows);if(rows.length<1000)break;from+=1000}
-  const m={tasks:new Map(),sales:new Map(),sns:new Map(),ledger:new Map()};
+  const m={tasks:new Map(),sales:new Map(),sns:new Map(),ledger:new Map(),journal:new Map()};
   all.forEach(r=>{if(m[r.coll])m[r.coll].set(r.id,{...r.data,id:r.id})});
   if(openId&&dirty)m[openColl]=data[openColl];
   Object.assign(data,m);Object.keys(loaded).forEach(k=>loaded[k]=true);render();
