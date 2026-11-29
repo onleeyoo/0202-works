@@ -17,11 +17,11 @@
   - 2026-11-29 노션 '공이공이 매출 관리'(PROJECT DB 176건, 외주/지출 DB 215건)에서 이관. 월별 수입 DB는 없앰
 - sns: 콘텐츠 1개 = 카드 1장. 업로드 후에도 카드에 원고가 남아서 원고 보관함 역할까지 함
   - brand(pd 유정PD | bok 복쩡이의 세계쩡복 | only 온니유쀼) — SNS 보드가 계정별 탭으로 나뉨. bok·only는 블로그만
-  - title, channel(reels|carousel|blog|youtube|etc), topic(주제: 0202Transition, AI 활용, 채널 이야기, 여행…)
+  - title, channel(reels|carousel|threads|blog|youtube|etc), topic(주제: 0202Transition, AI 활용, 채널 이야기, 여행…)
   - col(idea 아이디어 | prep 기획·대본 | make 촬영·제작 | review 검수 | upload 업로드 예정 | done 업로드 완료)
   - next(다음 할 일), date(업로드일), dm(댓글 키워드), link, result(성과 메모), hold(보류·폐기 → 보드에서 숨김), order
   - docs: plan(기획) · script(대본) · slides(캐러셀 장표) · caption(캡션·본문) · srt(자막) · blog(블로그 원고)
-    - 채널별로 보이는 칸: 릴스·유튜브 = 기획/대본/캡션/자막, 캐러셀 = 기획/장표/캡션, 블로그 = 기획/원고
+    - 채널별로 보이는 칸: 릴스·유튜브 = 기획/대본/캡션/자막, 캐러셀 = 기획/장표/캡션, 스레드 = 기획/본문, 블로그 = 기획/원고
   - notion: 옮겨 온 노션 페이지 주소 (2026-11-29 이관)
 - ledger: date, type(in|out), cat, amount, memo, created
 - journal (id = YYYY-MM-DD): summary, done[{project,text}], decisions[], issues[], next[{project,text}], chats[{title,url}], memo(직접 쓴 메모 — 자동 작성 때 덮어쓰지 않기), source(claude|me)

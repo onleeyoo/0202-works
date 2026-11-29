@@ -363,13 +363,13 @@ const BOARDS={
  ledger:{name:"가계부",icon:"wallet",coll:"ledger",view:"월별 수입·지출"},
  journal:{name:"업무일지",icon:"book",coll:"journal",view:"클로드 대화로 쓰는 회고"}
 };
-const CH={reels:{label:"릴스",t:"red"},carousel:{label:"캐러셀",t:"purple"},blog:{label:"블로그",t:"green"},youtube:{label:"쇼츠·유튜브",t:"orange"},etc:{label:"형식 미정",t:"blue"}};
+const CH={reels:{label:"릴스",t:"red"},carousel:{label:"캐러셀",t:"purple"},threads:{label:"스레드",t:"cyan"},blog:{label:"블로그",t:"green"},youtube:{label:"쇼츠·유튜브",t:"orange"},etc:{label:"형식 미정",t:"blue"}};
 /* 원고 칸: 채널마다 보이는 칸이 다름. 업로드 후에도 그대로 남아 '원고 보관함' 역할 */
 const DOCS={plan:"기획",script:"대본",slides:"장표",caption:"캡션·본문",srt:"자막 SRT",blog:"블로그 원고"};
-const DOCS_BY={reels:["plan","script","caption","srt"],carousel:["plan","slides","caption"],blog:["plan","blog"],youtube:["plan","script","caption","srt"],etc:["plan"]};
+const DOCS_BY={reels:["plan","script","caption","srt"],carousel:["plan","slides","caption"],threads:["plan","caption"],blog:["plan","blog"],youtube:["plan","script","caption","srt"],etc:["plan"]};
 let docTab="plan";
 /* 계정(브랜드) 탭: 섞이지 않게 SNS 보드를 계정별로 나눔 */
-const BRANDS={pd:{label:"유정PD",desc:"영상제작 · AI — 블로그 / 릴스 / 쇼츠"},bok:{label:"복쩡이의 세계쩡복",desc:"여행 블로그"},only:{label:"온니유쀼",desc:"부부 · 결혼 생활 블로그"}};
+const BRANDS={pd:{label:"유정PD",desc:"영상제작 · AI — 블로그 / 릴스 / 스레드 / 쇼츠"},bok:{label:"복쩡이의 세계쩡복",desc:"여행 블로그"},only:{label:"온니유쀼",desc:"부부 · 결혼 생활 블로그"}};
 const brandOf=x=>BRANDS[x.brand]?x.brand:(x.topic==="여행"?"bok":"pd");
 const BLOGLBL={idea:"아이디어",prep:"준비 (사진·자료)",make:"초안 작성",review:"검토",upload:"발행 예정",done:"발행 완료"};
 let brand="pd",showHold=false;try{const b=localStorage.getItem("desk-brand");if(BRANDS[b])brand=b}catch(_){}
@@ -465,7 +465,7 @@ function snsBar(){
   const live=[...data.sns.values()].filter(x=>!x.hold&&x.col!=="done");
   const cnt=k=>live.filter(x=>brandOf(x)===k).length;
   const inB=[...data.sns.values()].filter(x=>brandOf(x)===brand);
-  const chs=[["all","전체"],["blog","블로그"],["reels","릴스"],["carousel","캐러셀"],["youtube","쇼츠·유튜브"],["etc","형식 미정"]];
+  const chs=[["all","전체"],["blog","블로그"],["reels","릴스"],["carousel","캐러셀"],["threads","스레드"],["youtube","쇼츠·유튜브"],["etc","형식 미정"]];
   const nh=inB.filter(x=>x.hold).length;
   return `<div class="btabs" role="tablist">${Object.entries(BRANDS).map(([k,v])=>`<button role="tab" data-brand="${k}" aria-selected="${k===brand}"><b>${v.label}</b><small>${v.desc}</small><span class="n">${cnt(k)}</span></button>`).join("")}</div>
   <div class="chrow">${brand==="pd"?chs.map(([k,l])=>{const n=k==="all"?"":inB.filter(x=>!x.hold&&(x.channel||"etc")===k).length;return `<button class="chip" data-ch="${k}" aria-pressed="${!showHold&&filt.sns===k}">${l}${n!==""?` ${n}`:""}</button>`}).join(""):""}
