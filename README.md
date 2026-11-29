@@ -4,13 +4,15 @@
 
 - 탭: 할 일 · 매출관리 · SNS 운영(블로그/릴스/유튜브) · 업무일지 · 가계부
 - 저장: Supabase 프로젝트 `0202transition-stats` 의 `public.desk_items` (user_id, coll, id, data jsonb)
-  - coll: `tasks` | `sales` | `sns` | `ledger` | `journal`
+  - coll: `tasks` | `sales` | `sns` | `ledger` | `journal` | `expense`
   - RLS: 본인 행만, 그리고 `public.desk_owner`에 등록된 계정만 읽기·쓰기
 - 로그인: Supabase 이메일+비밀번호
 
 ## 카드 데이터 모양 (data jsonb)
 - tasks: title, col(todo|doing|review|done), tag, note, due, checks[{t,done}], order
-- sales: title, client, kind, amount(공급가 원), date, col(quote|doing|billed|paid), memo, order
+- sales(수입): title, client, kind, tax(세금계산서|원천징수|포인트|기타(현금)), amount(받는 금액·VAT 포함), paid(bool), date(입금일 — 이 날짜의 달에 자동 집계), status, memo
+- expense(외주·지출): title, worker, type, tax, amount, sent(bool), date(지출일), project(연결된 sales id), memo, wm(원천징수 월), dateGuess(노션에 지출일이 없어 그 달 1일로 넣은 것)
+  - 2026-11-29 노션 '공이공이 매출 관리'(PROJECT DB 176건, 외주/지출 DB 215건)에서 이관. 월별 수입 DB는 없앰
 - sns: 콘텐츠 1개 = 카드 1장. 업로드 후에도 카드에 원고가 남아서 원고 보관함 역할까지 함
   - brand(pd 유정PD | bok 복쩡이의 세계쩡복 | only 온니유쀼) — SNS 보드가 계정별 탭으로 나뉨. bok·only는 블로그만
   - title, channel(reels|carousel|blog|youtube|etc), topic(주제: 0202Transition, AI 활용, 채널 이야기, 여행…)
