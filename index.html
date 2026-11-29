@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -313,8 +313,8 @@ const filt={todo:"all",sales:"all",sns:"all"};
 let month=TODAY.slice(0,7),query="",openId=null,openColl=null;
 
 /* theme toggle (per viewer) */
-try{const t=localStorage.getItem("desk-theme");if(t)document.documentElement.dataset.theme=t}catch(_){}
-$("#themeBtn").onclick=()=>{const cur=document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");const n=cur==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("desk-theme",n)}catch(_){}};
+document.documentElement.dataset.theme="light";try{const t=localStorage.getItem("desk-theme");if(t)document.documentElement.dataset.theme=t}catch(_){}
+$("#themeBtn").onclick=()=>{const cur=document.documentElement.dataset.theme||"light";const n=cur==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("desk-theme",n)}catch(_){}};
 
 /* ---------- nav ---------- */
 const openCount=k=>k==="todo"?[...data.tasks.values()].filter(x=>x.col!=="done").length:k==="sns"?[...data.sns.values()].filter(x=>x.col!=="done").length:k==="sales"?[...data.sales.values()].filter(x=>x.col!=="paid").length:0;
