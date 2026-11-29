@@ -193,6 +193,12 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .saved{font-size:11.5px;color:var(--muted);align-self:center}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--black);color:var(--on-black);padding:9px 16px;border-radius:10px;font-size:12.5px;z-index:40}
 .note-box{font-size:12.5px;color:var(--muted);background:var(--frame);border:1px dashed var(--line2);border-radius:12px;padding:12px 14px}
+.holdck{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.doctabs{display:flex;gap:4px;align-items:center;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.doctabs [data-doc]{border:0;background:none;padding:8px 10px;font-size:12.5px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
+.doctabs [data-doc][aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.doctabs .sp{flex:1}
+textarea.doc{width:100%;min-height:320px;border:1px solid var(--line2);border-radius:10px;padding:12px;background:var(--frame);resize:vertical;line-height:1.65;font-size:13px}
 .jgrid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:12px;align-items:start}
 .jcal h3{margin:16px 0 8px}
 .jcal .bar{grid-template-columns:104px 1fr 34px}
@@ -324,13 +330,17 @@ const BOARDS={
  sales:{name:"매출관리",icon:"chart",coll:"sales",view:"공이공이 매출",
    cols:[{id:"quote",label:"견적"},{id:"doing",label:"제작 중"},{id:"billed",label:"청구·입금 대기"},{id:"paid",label:"입금 완료"}],
    newItem:col=>({title:"",client:"",kind:"영상 제작",amount:0,date:TODAY,col,memo:""})},
- sns:{name:"SNS 운영",icon:"play",coll:"sns",view:"블로그 · 릴스 · 유튜브",
-   cols:[{id:"idea",label:"아이디어"},{id:"prep",label:"준비"},{id:"make",label:"제작"},{id:"review",label:"검토"},{id:"upload",label:"업로드 예정"},{id:"done",label:"업로드 완료"}],
-   newItem:col=>({title:"",channel:filt.sns!=="all"?filt.sns:"blog",col,date:"",next:"",draft:"",link:"",views:null})},
+ sns:{name:"SNS 운영",icon:"play",coll:"sns",view:"릴스 · 캐러셀 · 블로그 · 유튜브",
+   cols:[{id:"idea",label:"아이디어"},{id:"prep",label:"기획·대본"},{id:"make",label:"촬영·제작"},{id:"review",label:"검수"},{id:"upload",label:"업로드 예정"},{id:"done",label:"업로드 완료"}],
+   newItem:col=>({title:"",channel:CH[filt.sns]?filt.sns:"reels",topic:"",col,date:"",next:"",link:"",dm:"",result:"",hold:false,docs:{}})},
  ledger:{name:"가계부",icon:"wallet",coll:"ledger",view:"월별 수입·지출"},
  journal:{name:"업무일지",icon:"book",coll:"journal",view:"클로드 대화로 쓰는 회고"}
 };
-const CH={blog:{label:"블로그",t:"green"},reels:{label:"릴스",t:"red"},youtube:{label:"유튜브",t:"orange"}};
+const CH={reels:{label:"릴스",t:"red"},carousel:{label:"캐러셀",t:"purple"},blog:{label:"블로그",t:"green"},youtube:{label:"유튜브",t:"orange"},etc:{label:"형식 미정",t:"blue"}};
+/* 원고 칸: 채널마다 보이는 칸이 다름. 업로드 후에도 그대로 남아 '원고 보관함' 역할 */
+const DOCS={plan:"기획",script:"대본",slides:"장표",caption:"캡션·본문",srt:"자막 SRT",blog:"블로그 원고"};
+const DOCS_BY={reels:["plan","script","caption","srt"],carousel:["plan","slides","caption"],blog:["plan","blog"],youtube:["plan","script","caption","srt"],etc:["plan"]};
+let docTab="plan";
 const KINDS=["영상 제작","편집 외주","촬영","플러그인 판매","공유오피스","강의","기타"];
 const KIND_T={"영상 제작":"purple","편집 외주":"blue","촬영":"orange","플러그인 판매":"red","공유오피스":"green","강의":"cyan","기타":"peach"};
 const OUTC=["식비","카페·간식","교통","쇼핑","주거·관리비","통신·구독","여행","의료·건강","경조사·선물","업무","기타"];
@@ -350,7 +360,7 @@ document.documentElement.dataset.theme="light";try{const t=localStorage.getItem(
 $("#themeBtn").onclick=()=>{const cur=document.documentElement.dataset.theme||"light";const n=cur==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("desk-theme",n)}catch(_){}};
 
 /* ---------- nav ---------- */
-const openCount=k=>k==="todo"?[...data.tasks.values()].filter(x=>x.col!=="done").length:k==="sns"?[...data.sns.values()].filter(x=>x.col!=="done").length:k==="sales"?[...data.sales.values()].filter(x=>x.col!=="paid").length:0;
+const openCount=k=>k==="todo"?[...data.tasks.values()].filter(x=>x.col!=="done").length:k==="sns"?[...data.sns.values()].filter(x=>x.col!=="done"&&!x.hold).length:k==="sales"?[...data.sales.values()].filter(x=>x.col!=="paid").length:0;
 const navBtn=k=>{const b=BOARDS[k],ct=openCount(k);return `<button class="nav" data-tab="${k}" ${k===tab?'aria-current="page"':""}>${ic(b.icon)}${b.name}<span class="ct">${ct||""}</span></button>`};
 function renderNav(){
   $("#navTop").innerHTML=navBtn("todo")+`<h6>Main</h6>`+navBtn("sales")+navBtn("sns")+`<h6>Records</h6>`+navBtn("journal")+navBtn("ledger");
@@ -368,7 +378,7 @@ addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()===
 /* ---------- render ---------- */
 function render(){renderNav();renderSub();renderView()}
 function filterOptions(){
-  if(tab==="sns")return [["all","전체 채널"],...Object.entries(CH).map(([k,v])=>[k,v.label])];
+  if(tab==="sns"){const tp=new Set();data.sns.forEach(x=>{if(x.topic)tp.add(x.topic)});return [["all","전체"],...Object.entries(CH).map(([k,v])=>[k,v.label]),...[...tp].sort().map(t=>["t:"+t,"주제 · "+t]),["hold","보류·폐기만"]]}
   if(tab==="sales")return [["all","전체 분야"],...KINDS.map(k=>[k,k])];
   if(tab==="todo"){const tags=new Set();data.tasks.forEach(x=>String(x.tag||"").split(/[,·]/).map(s=>s.trim()).filter(Boolean).forEach(t=>tags.add(t)));return [["all","전체 태그"],...[...tags].sort().map(t=>[t,"#"+t])]}
   return null;
@@ -396,8 +406,9 @@ $("#sub").addEventListener("click",e=>{
   if(e.target.closest("[data-jtoday]")){jday=TODAY;month=TODAY.slice(0,7);renderSub();renderView()}
 });
 function match(x){if(!query)return true;return [x.title,x.tag,x.note,x.client,x.memo,x.next,x.cat].some(v=>String(v||"").toLowerCase().includes(query))}
-function passFilter(coll,x){const f=filt[{tasks:"todo",sales:"sales",sns:"sns"}[coll]];if(!f||f==="all")return true;
-  if(coll==="sns")return x.channel===f;if(coll==="sales")return (x.kind||"기타")===f;return String(x.tag||"").split(/[,·]/).map(s=>s.trim()).includes(f)}
+function passFilter(coll,x){const f=filt[{tasks:"todo",sales:"sales",sns:"sns"}[coll]];
+  if(coll==="sns"){if(f==="hold")return !!x.hold;if(x.hold)return false;if(!f||f==="all")return true;if(f.startsWith("t:"))return x.topic===f.slice(2);return (x.channel||"etc")===f}
+  if(!f||f==="all")return true;if(coll==="sales")return (x.kind||"기타")===f;return String(x.tag||"").split(/[,·]/).map(s=>s.trim()).includes(f)}
 function sorted(coll,col){return [...data[coll].values()].filter(x=>x.col===col&&match(x)&&passFilter(coll,x)).sort((a,b)=>(a.order??0)-(b.order??0))}
 
 function renderView(){
@@ -436,13 +447,14 @@ function cardHTML(x){
       ${x.memo?`<div class="note"><b>Note:</b> ${esc(String(x.memo).split("\n")[0]).slice(0,60)}</div>`:""}
       ${footer(x.date?`<span>${ic("cal")}${x.col==="paid"?"입금 ":""}${fmtD(x.date)}</span>`:"")}`;
   }else{
-    const chn=CH[x.channel]||CH.blog;t=chn.t;
+    const chn=CH[x.channel]||CH.etc;t=x.hold?"peach":chn.t;
     const idx=BOARDS.sns.cols.findIndex(k=>k.id===x.col),pct=Math.round((idx+1)/BOARDS.sns.cols.length*100);
-    body=`<div class="row1"><span class="pill">#${chn.label}</span><span class="dots3">···</span></div>
+    const nd=Object.values(x.docs||{}).filter(v=>String(v||"").trim()).length;
+    body=`<div class="row1"><span class="pill">#${chn.label}</span>${x.topic?`<span class="pill">#${esc(x.topic)}</span>`:""}${x.hold?`<span class="pill">보류</span>`:""}<span class="dots3">···</span></div>
       <div class="tt">${esc(x.title)||"제목 없음"}</div>
-      ${x.next&&x.col!=="done"?`<div class="note"><b>Next:</b> ${esc(x.next)}</div>`:""}
-      <div class="prog-h"><span>Progress</span><span>${pct}%</span></div>${dots(pct)}
-      ${footer(`${x.date?`<span>${ic("cal")}${fmtD(x.date)}</span>`:""}${x.views?`<span>${ic("play")}${man(x.views)}</span>`:""}${x.draft?`<span>${ic("clip")}1</span>`:""}`)}`;
+      ${x.col==="done"&&x.result?`<div class="note"><b>성과:</b> ${esc(x.result)}</div>`:x.next?`<div class="note"><b>Next:</b> ${esc(x.next)}</div>`:""}
+      ${x.col==="done"?"":`<div class="prog-h"><span>Progress</span><span>${pct}%</span></div>${dots(pct)}`}
+      ${footer(`${x.date?`<span>${ic("cal")}${fmtD(x.date)}</span>`:""}${x.dm?`<span title="댓글 키워드">${ic("msg")}${esc(x.dm)}</span>`:""}${nd?`<span title="원고 ${nd}개">${ic("clip")}${nd}</span>`:""}`)}`;
   }
   return `<button class="card" draggable="${!readOnly}" data-id="${esc(x.id)}" style="${tintStyle(t)}">${body}</button>`;
 }
@@ -555,7 +567,7 @@ function renderLedger(v){
 
 /* ---------- drawer ---------- */
 function openNew(col){const b=BOARDS[tab];openDrawer(b.coll,null,b.newItem(col))}
-function openItem(coll,id){const it=data[coll].get(id);if(it)openDrawer(coll,id,{...it,checks:it.checks?it.checks.map(c=>({...c})):undefined})}
+function openItem(coll,id){const it=data[coll].get(id);if(it){if(coll==="sns")docTab="plan";openDrawer(coll,id,{...it,checks:it.checks?it.checks.map(c=>({...c})):undefined,docs:it.docs?{...it.docs}:undefined})}}
 let draft=null,dirty=false,saveTimer=null;
 function openDrawer(coll,id,it){openColl=coll;openId=id;draft=it;dirty=false;drawDrawer()}
 function closeDrawer(){flush();$("#layer").innerHTML="";openId=null;openColl=null;draft=null}
@@ -572,11 +584,16 @@ function drawDrawer(){
     <div class="field"><span>체크리스트</span><div class="checks">${(x.checks||[]).map((k,i)=>`<label><input type="checkbox" data-ci="${i}" ${k.done?"checked":""}${readOnly?" disabled":""}><input type="text" data-ct="${i}" value="${esc(k.t)}"${readOnly?" disabled":""}></label>`).join("")}</div>${readOnly?"":`<button class="btn ghost" type="button" id="addCheck" style="align-self:flex-start">${ic("plus")}항목 추가</button>`}</div>`}
   else if(c==="sales"){sub="매출 건";
     body=`<div class="fields">${F("클라이언트","client","text",{ph:"예: KK"})}${F("분야","kind","select",{items:KINDS})}${F("금액 (원, 공급가)","amount","number")}${F(x.col==="paid"?"입금일":"기준일 (계약·청구)","date","date")}${F("메모","memo","area",{full:1,ph:"계약 조건, 세금계산서 발행 여부 등"})}</div>`}
-  else if(c==="sns"){sub=(CH[x.channel]||CH.blog).label;
-    body=`<div class="nextbox"><label for="nextIn">다음 할 일</label><input id="nextIn" data-k="next" value="${esc(x.next||"")}" placeholder="예: 초안 검토 → 사진 축소본 만들기"${readOnly?" disabled":""}></div>
-    <div class="fields">${F("채널","channel","select",{items:Object.entries(CH).map(([k,v])=>[k,v.label])})}${F(x.col==="done"?"업로드일":"업로드 예정일","date","date")}${F("링크","link","url",{ph:"https://"})}${F("조회수","views","number")}
-    ${F(x.channel==="blog"?"원고":x.channel==="youtube"?"대본·구성":"대본·캡션","draft","area",{full:1,big:1,ph:"초안을 붙여넣거나 여기서 바로 써요. [사진: 설명] 처럼 사진 자리를 표시해도 좋아요."})}</div>
-    ${x.link&&/^https:\/\//.test(x.link)?`<a class="btn" href="${esc(x.link)}" target="_blank" rel="noopener" style="align-self:flex-start">올린 글 열기 ↗</a>`:""}`}
+  else if(c==="sns"){sub=(CH[x.channel]||CH.etc).label;
+    x.docs=x.docs||{};const tabs=DOCS_BY[x.channel]||DOCS_BY.etc;if(!tabs.includes(docTab))docTab=tabs[0];
+    body=`<div class="nextbox"><label for="nextIn">다음 할 일</label><input id="nextIn" data-k="next" value="${esc(x.next||"")}" placeholder="예: 대본 확정 → 촬영"${readOnly?" disabled":""}></div>
+    <div class="fields">${F("채널","channel","select",{items:Object.entries(CH).map(([k,v])=>[k,v.label])})}${F("주제","topic","text",{ph:"0202Transition, AI 활용, 여행…"})}
+    ${F(x.col==="done"?"업로드일":"업로드 예정일","date","date")}${F("댓글 키워드 (DM)","dm","text",{ph:"예: 카메라"})}
+    ${F("링크","link","url",{ph:"https://"})}${F("성과","result","text",{ph:"조회 9.3만 · 저장 456"})}</div>
+    <label class="holdck"><input type="checkbox" id="holdCk" ${x.hold?"checked":""}${readOnly?" disabled":""}> 보류·폐기 (보드에서 숨김)</label>
+    <div class="doctabs" role="tablist">${tabs.map(k=>`<button type="button" role="tab" data-doc="${k}" aria-selected="${k===docTab}">${DOCS[k]}${String(x.docs[k]||"").trim()?" ●":""}</button>`).join("")}<span class="sp"></span><button type="button" class="btn ghost" id="docCopy">복사</button></div>
+    <textarea class="doc" id="docArea" placeholder="${DOCS[docTab]}을 붙여넣거나 여기서 바로 써요."${readOnly?" disabled":""}>${esc(x.docs[docTab]||"")}</textarea>
+    ${x.link&&/^https:\/\//.test(x.link)?`<a class="btn" href="${esc(x.link)}" target="_blank" rel="noopener" style="align-self:flex-start">올린 게시물 열기 ↗</a>`:""}`}
   else{sub="가계부";
     body=`<div class="fields">${F("날짜","date","date")}${F("구분","type","select",{items:[["out","지출"],["in","수입"]]})}${F("분류","cat","select",{items:x.type==="in"?INC:OUTC})}${F("금액 (원)","amount","number")}${F("내용","memo","text",{full:1})}</div>`}
   const isNew=!openId;
@@ -592,6 +609,10 @@ function drawDrawer(){
   L.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{draft.col=b.dataset.step;if(openColl==="sales"&&draft.col==="paid"&&!draft.date)draft.date=TODAY;if(openColl==="sns"&&draft.col==="done"&&!draft.date)draft.date=TODAY;change(true)});
   L.querySelectorAll("[data-ci]").forEach(b=>b.onchange=()=>{draft.checks[+b.dataset.ci].done=b.checked;change()});
   L.querySelectorAll("[data-ct]").forEach(b=>b.oninput=()=>{draft.checks[+b.dataset.ct].t=b.value;change()});
+  L.querySelectorAll("[data-doc]").forEach(b=>b.onclick=()=>{docTab=b.dataset.doc;change(true)});
+  const da=$("#docArea");if(da)da.oninput=()=>{draft.docs={...(draft.docs||{}),[docTab]:da.value};change()};
+  const hc=$("#holdCk");if(hc)hc.onchange=()=>{draft.hold=hc.checked;change()};
+  const dc=$("#docCopy");if(dc)dc.onclick=()=>{const t=da?da.value:"";const done=()=>toast("복사했어요");if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>{da.select();toast("선택됐어요. ⌘C로 복사해 주세요")});else{da.select();toast("선택됐어요. ⌘C로 복사해 주세요")}};
   const ac=$("#addCheck");if(ac)ac.onclick=()=>{draft.checks=draft.checks||[];draft.checks.push({t:"",done:false});change(true);setTimeout(()=>{const ins=L.querySelectorAll("[data-ct]");ins[ins.length-1]?.focus()},0)};
   const cb=$("#createBtn");if(cb)cb.onclick=()=>{if(openColl!=="ledger"&&!String(draft.title||"").trim()){toast("제목을 적어주세요");L.querySelector('[data-k="title"]').focus();return}create(openColl,draft);closeDrawer()};
   const cn=$("#cancelBtn");if(cn)cn.onclick=()=>{$("#layer").innerHTML="";draft=null;openColl=null};
