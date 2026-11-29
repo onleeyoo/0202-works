@@ -226,6 +226,20 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .btabs button .n{position:absolute;right:12px;top:12px;font-size:12px;font-weight:700;color:var(--muted);background:var(--col);border-radius:8px;padding:2px 7px}
 .btabs button[aria-selected="true"]{border-color:var(--black);box-shadow:inset 0 0 0 1px var(--black)}
 .btabs button[aria-selected="true"] .n{background:var(--black);color:var(--on-black)}
+.psec{background:var(--frame);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.psh{display:flex;align-items:baseline;gap:10px;margin:0 2px 10px;flex-wrap:wrap}.psh b{font-size:13.5px}.psh span{font-size:11.5px;color:var(--muted)}
+.ptiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:6px}
+.ptiles.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:6px}
+.pt{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;display:flex;align-items:center;gap:7px;min-width:0;cursor:pointer;font:inherit;color:var(--fg)}
+.pt b{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+.pt small{font-size:11.5px;font-weight:700;color:var(--fg);flex:none}.pt small span{color:var(--faint);font-weight:500}
+.sd{display:inline-block;flex:none;width:7px;height:7px;border-radius:50%;background:var(--line2)}.sd.on{background:var(--green-ink)}
+.psh .sp{flex:1}.plink{font-size:12px;font-weight:600;color:var(--fg);text-decoration:none;border:1px solid var(--line2);background:var(--card);border-radius:8px;padding:4px 10px}.plink:hover{border-color:var(--black)}
+.psh .sd{margin:0 3px 0 6px;vertical-align:1px}
+.pt.empty{opacity:.55}.pt.empty:hover{opacity:1}
+.pt[aria-selected="true"]{border-color:var(--black);box-shadow:inset 0 0 0 1px var(--black);opacity:1}
+.phead{display:flex;align-items:baseline;gap:10px;margin:2px 2px 10px;flex-wrap:wrap}.phead b{font-size:17px;letter-spacing:-.01em}.phead span{font-size:12px;color:var(--muted)}
+@media (max-width:700px){.ptiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .chrow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;min-height:4px}
 .chip{border:1px solid var(--line2);background:var(--frame);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:500;color:var(--muted)}
 .chip[aria-pressed="true"]{background:var(--black);color:var(--on-black);border-color:var(--black)}
@@ -398,7 +412,7 @@ const BOARDS={
    newItem:()=>({title:"",client:"",kind:"영상 편집",tax:"세금계산서",amount:0,paid:false,date:month===TODAY.slice(0,7)?TODAY:month+"-01",status:"진행 중",memo:""})},
  sns:{name:"SNS 운영",icon:"play",coll:"sns",view:"유정PD · 세계쩡복 · 온니유쀼",
    cols:[{id:"idea",label:"아이디어"},{id:"prep",label:"기획·대본"},{id:"make",label:"촬영·제작"},{id:"review",label:"검수"},{id:"upload",label:"업로드 예정"},{id:"done",label:"업로드 완료"}],
-   newItem:col=>({title:"",brand,channel:brand==="pd"?(CH[filt.sns]?filt.sns:"reels"):"blog",topic:"",col,date:"",next:"",link:"",dm:"",result:"",hold:false,docs:{}})},
+   newItem:col=>({title:"",brand,program:brand==="pd"&&prog!=="all"?prog:(brand==="pd"?"other":""),channel:brand==="pd"?(CH[filt.sns]?filt.sns:"reels"):"blog",topic:"",col,date:"",next:"",link:"",dm:"",result:"",hold:false,docs:{}})},
  ledger:{name:"가계부",icon:"wallet",coll:"ledger",view:"월별 수입·지출"},
  journal:{name:"업무일지",icon:"book",coll:"journal",view:"클로드 대화로 쓰는 회고"}
 };
@@ -409,6 +423,16 @@ const DOCS_BY={reels:["plan","script","caption","srt"],carousel:["plan","slides"
 let docTab="plan";
 /* 계정(브랜드) 탭: 섞이지 않게 SNS 보드를 계정별로 나눔 */
 const BRANDS={pd:{label:"유정PD",desc:"영상제작 · AI — 블로그 / 릴스 / 스레드 / 쇼츠"},bok:{label:"복쩡이의 세계쩡복",desc:"여행 블로그"},only:{label:"온니유쀼",desc:"부부 · 결혼 생활 블로그"}};
+/* 유정PD: 배포하는 프로그램별로 콘텐츠를 묶음. program 없는 카드는 topic으로 추정, 그 외는 "other" */
+const PROGRAMS=[
+ ["transition","0202Transition","배포 중"],["swatch","0202Swatch","배포 중"],["camera","카메라 앵글 시뮬레이터","배포 중"],["typewriter","Korean Typewriter","준비 중"],
+ ["lumetri","0202Lumetri","준비 중"],["analyzer","영상분석기","준비 중"],["feedback","영상피드백","준비 중"],["fontsearch","한글 폰트 검색 패널","준비 중"],["videohelper","0202VideoHelper","준비 중"],["subtitle","반응형 자막","준비 중"]];
+/* 유정PD 바로가기 */
+const PD_LINKS=[["0202Transition 대시보드","https://onleeyoo.github.io/0202transition/dashboard.html"]];
+const PROG=Object.fromEntries(PROGRAMS.map(([k,l,st])=>[k,{label:l,st}]));
+const TOPIC2PROG={"0202Transition":"transition","0202Swatch":"swatch","Korean Typewriter":"typewriter","카메라 앵글":"camera","0202Lumetri":"lumetri"};
+const progOf=x=>PROG[x.program]?x.program:x.program==="other"?"other":(TOPIC2PROG[x.topic]||"other");
+let prog="transition";try{const v=localStorage.getItem("desk-prog");if(v&&(PROG[v]||v==="other"||v==="all"))prog=v}catch(_){}
 const brandOf=x=>BRANDS[x.brand]?x.brand:(x.topic==="여행"?"bok":"pd");
 const BLOGLBL={idea:"아이디어",prep:"준비 (사진·자료)",make:"초안 작성",review:"검토",upload:"발행 예정",done:"발행 완료"};
 let brand="pd",showHold=false,showAllDone=false,todoView="cal",calM=TODAY.slice(0,7),calDay=null;try{const v=localStorage.getItem("desk-tview");if(v==="board"||v==="cal")todoView=v}catch(_){}try{const b=localStorage.getItem("desk-brand");if(BRANDS[b])brand=b}catch(_){}
@@ -484,7 +508,7 @@ $("#sub").addEventListener("click",e=>{
 });
 function match(x){if(!query)return true;return [x.title,x.tag,x.note,x.client,x.memo,x.next,x.cat].some(v=>String(v||"").toLowerCase().includes(query))}
 function passFilter(coll,x){const f=filt[{tasks:"todo",sales:"sales",sns:"sns"}[coll]];
-  if(coll==="sns"){if(brandOf(x)!==brand)return false;if(showHold)return !!x.hold;if(x.hold)return false;if(brand!=="pd"||!f||f==="all")return true;return (x.channel||"etc")===f}
+  if(coll==="sns"){if(brandOf(x)!==brand)return false;if(showHold)return !!x.hold;if(x.hold)return false;if(brand!=="pd")return true;if(prog!=="all"&&progOf(x)!==prog)return false;if(!f||f==="all")return true;return (x.channel||"etc")===f}
   if(coll==="tasks"&&x.archived)return false;
   if(!f||f==="all")return true;if(coll==="sales")return (x.kind||"기타")===f;return String(x.tag||"").split(/[,·]/).map(s=>s.trim()).includes(f)}
 function sorted(coll,col){return [...data[coll].values()].filter(x=>x.col===col&&match(x)&&passFilter(coll,x)).sort((a,b)=>(a.order??0)-(b.order??0))}
@@ -540,12 +564,21 @@ function snsBar(){
   const inB=[...data.sns.values()].filter(x=>brandOf(x)===brand);
   const chs=[["all","전체"],["blog","블로그"],["reels","릴스"],["carousel","캐러셀"],["threads","스레드"],["youtube","쇼츠·유튜브"],["etc","형식 미정"]];
   const nh=inB.filter(x=>x.hold).length;
+  const live2=inB.filter(x=>!x.hold);
+  const pst=k=>{const a=live2.filter(x=>k==="all"||progOf(x)===k);return {ing:a.filter(x=>x.col!=="done").length,dn:a.filter(x=>x.col==="done").length}};
+  const ptile=(k,l,st)=>{const c=pst(k);return `<button role="tab" class="pt${c.ing+c.dn?"":" empty"}" data-prog="${k}" aria-selected="${!showHold&&prog===k}" title="${st?st+" · ":""}진행 ${c.ing} · 완료 ${c.dn}">${st?`<span class="sd${st==="배포 중"?" on":""}" aria-label="${st}"></span>`:""}<b>${esc(l)}</b><small>${c.ing+c.dn?`${c.ing}<span>/${c.ing+c.dn}</span>`:"–"}</small></button>`};
+  const inProg=inB.filter(x=>!x.hold&&(prog==="all"||progOf(x)===prog));
+  const strip=brand==="pd"?`<div class="psec"><div class="psh"><b>배포 프로그램</b><span><i class="sd on"></i>배포 중 <i class="sd"></i>준비 중 · 숫자는 진행 중/전체</span><span class="sp"></span>${PD_LINKS.map(([l,u])=>`<a class="plink" href="${u}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join("")}</div>
+    <div class="ptiles" role="tablist">${PROGRAMS.map(([k,l,st])=>ptile(k,l,st)).join("")}</div>
+    <div class="ptiles two">${ptile("other","그 외 콘텐츠·아이디어","")}${ptile("all","전체 보기","")}</div></div>
+    ${prog!=="all"&&!showHold?`<div class="phead"><b>${esc(prog==="other"?"그 외 콘텐츠·아이디어":PROG[prog].label)}</b><span>${prog==="other"?"AI 활용·채널 이야기·힉스필드 등 프로그램과 상관없는 콘텐츠":"이 프로그램 홍보 콘텐츠"}</span></div>`:""}`:"";
   return `<div class="btabs" role="tablist">${Object.entries(BRANDS).map(([k,v])=>`<button role="tab" data-brand="${k}" aria-selected="${k===brand}"><b>${v.label}</b><small>${v.desc}</small><span class="n">${cnt(k)}</span></button>`).join("")}</div>
-  <div class="chrow">${brand==="pd"?chs.map(([k,l])=>{const n=k==="all"?"":inB.filter(x=>!x.hold&&(x.channel||"etc")===k).length;return `<button class="chip" data-ch="${k}" aria-pressed="${!showHold&&filt.sns===k}">${l}${n!==""?` ${n}`:""}</button>`}).join(""):""}
+  ${strip}<div class="chrow">${brand==="pd"?chs.map(([k,l])=>{const n=k==="all"?"":inProg.filter(x=>(x.channel||"etc")===k).length;if(n===0&&k!==filt.sns)return "";return `<button class="chip" data-ch="${k}" aria-pressed="${!showHold&&filt.sns===k}">${l}${n!==""?` ${n}`:""}</button>`}).join(""):""}
   ${nh||showHold?`<button class="chip" data-hold aria-pressed="${showHold}">보류·폐기 ${nh}</button>`:""}</div>`;
 }
 $("#view").addEventListener("click",e=>{
   const b=e.target.closest("[data-brand]");if(b){brand=b.dataset.brand;showHold=false;filt.sns="all";try{localStorage.setItem("desk-brand",brand)}catch(_){}renderSub();renderView();return}
+  const pg=e.target.closest("[data-prog]");if(pg){prog=pg.dataset.prog;filt.sns="all";showHold=false;try{localStorage.setItem("desk-prog",prog)}catch(_){}renderView();return}
   const c=e.target.closest("[data-ch]");if(c){filt.sns=c.dataset.ch;showHold=false;renderView();return}
   if(e.target.closest("[data-hold]")){showHold=!showHold;renderView()}
 });
@@ -574,7 +607,8 @@ function cardHTML(x){
     const chn=CH[x.channel]||CH.etc;t=x.hold?"peach":chn.t;
     const idx=BOARDS.sns.cols.findIndex(k=>k.id===x.col),pct=Math.round((idx+1)/BOARDS.sns.cols.length*100);
     const nd=Object.values(x.docs||{}).filter(v=>String(v||"").trim()).length;
-    body=`<div class="row1"><span class="pill">#${chn.label}</span>${x.topic?`<span class="pill">#${esc(x.topic)}</span>`:""}${x.hold?`<span class="pill">보류</span>`:""}<span class="dots3">···</span></div>
+    const pk=progOf(x),showP=brandOf(x)==="pd"&&prog==="all"&&PROG[pk],showT=x.topic&&!(PROG[pk]&&PROG[pk].label===x.topic)&&!(TOPIC2PROG[x.topic]===pk);
+    body=`<div class="row1"><span class="pill">#${chn.label}</span>${showP?`<span class="pill">#${esc(PROG[pk].label)}</span>`:""}${showT?`<span class="pill">#${esc(x.topic)}</span>`:""}${x.hold?`<span class="pill">보류</span>`:""}<span class="dots3">···</span></div>
       <div class="tt">${esc(x.title)||"제목 없음"}</div>
       ${x.col==="done"&&x.result?`<div class="note"><b>성과:</b> ${esc(x.result)}</div>`:x.next?`<div class="note"><b>Next:</b> ${esc(x.next)}</div>`:""}
       ${x.col==="done"?"":`<div class="prog-h"><span>Progress</span><span>${pct}%</span></div>${dots(pct)}`}
@@ -777,7 +811,7 @@ function drawDrawer(){
   else if(c==="sns"){x.brand=brandOf(x);if(x.brand!=="pd")x.channel="blog";sub=BRANDS[x.brand].label+" · "+(CH[x.channel]||CH.etc).label;
     x.docs=x.docs||{};const tabs=DOCS_BY[x.channel]||DOCS_BY.etc;if(!tabs.includes(docTab))docTab=tabs[0];
     body=`<div class="nextbox"><label for="nextIn">다음 할 일</label><input id="nextIn" data-k="next" value="${esc(x.next||"")}" placeholder="예: 대본 확정 → 촬영"${readOnly?" disabled":""}></div>
-    <div class="fields">${F("계정","brand","select",{items:Object.entries(BRANDS).map(([k,v])=>[k,v.label])})}${x.brand==="pd"?F("채널","channel","select",{items:Object.entries(CH).map(([k,v])=>[k,v.label])}):F("주제","topic","text",{ph:"마쓰야마, 신혼집, 결혼 준비…"})}${x.brand==="pd"?F("주제","topic","text",{full:1,ph:"0202Transition, AI 활용, 채널 이야기…"}):""}
+    <div class="fields">${F("계정","brand","select",{items:Object.entries(BRANDS).map(([k,v])=>[k,v.label])})}${x.brand==="pd"?F("채널","channel","select",{items:Object.entries(CH).map(([k,v])=>[k,v.label])}):F("주제","topic","text",{ph:"마쓰야마, 신혼집, 결혼 준비…"})}${x.brand==="pd"?F("프로그램","program","select",{items:[...PROGRAMS.map(([k,l])=>[k,l]),["other","그 외 콘텐츠·아이디어"]]}):""}${x.brand==="pd"?F("주제","topic","text",{ph:"AI 활용, 채널 이야기, 힉스필드…"}):""}
     ${F(x.col==="done"?"업로드일":"업로드 예정일","date","date")}${F("댓글 키워드 (DM)","dm","text",{ph:"예: 카메라"})}
     ${F("링크","link","url",{ph:"https://"})}${F("성과","result","text",{ph:"조회 9.3만 · 저장 456"})}</div>
     <label class="holdck"><input type="checkbox" id="holdCk" ${x.hold?"checked":""}${readOnly?" disabled":""}> 보류·폐기 (보드에서 숨김)</label>
