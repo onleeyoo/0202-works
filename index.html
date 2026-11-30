@@ -305,8 +305,10 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .pc-m{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:4px;flex-wrap:wrap}.pc-m .plink{padding:2px 8px;font-size:11px}
 .back{border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;padding:4px 2px;margin-bottom:8px}.back:hover{color:var(--fg)}
 .srows{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-.srow{display:grid;grid-template-columns:auto minmax(0,1fr) auto 44px;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;font:inherit;color:var(--fg);cursor:pointer}
-.srow:hover{border-color:var(--line2)}.st-t{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st-c{font-size:11.5px;color:var(--muted);font-weight:600}.st-c.dn{color:var(--green-ink)}.st-d{font-size:11.5px;color:var(--muted);text-align:right}
+.srow{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content 48px;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;font:inherit;color:var(--fg);cursor:pointer}
+.srow:hover{border-color:var(--line2)}.st-n{font-weight:400;color:var(--muted);font-size:12px}
+.srow>.st-c{min-width:max-content}
+.st-t{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st-c{font-size:11.5px;color:var(--muted);font-weight:600}.st-c.dn{color:var(--green-ink)}.st-d{font-size:11.5px;color:var(--muted);text-align:right}
 .pd-h .sp,.vbar .sp{flex:1}.st-c,.stg2{white-space:nowrap}.pboard .col-h{flex-wrap:nowrap}.pboard .col-h .lbl{max-width:150px;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:700px){.acct{display:flex;width:100%}.acct button{flex:1;min-width:0;justify-content:center;font-size:12.5px;padding:7px 6px;white-space:nowrap}.acct .al{overflow:hidden;text-overflow:ellipsis}.acct .n{flex:none}.vbar .plink{display:none}.vtabs button small{display:none}.vbar.views{gap:4px}.srow{grid-template-columns:auto minmax(0,1fr) auto}.st-d{display:none}}
 .psh .sp{flex:1}.plink{font-size:12px;font-weight:600;color:var(--fg);text-decoration:none;border:1px solid var(--line2);background:var(--card);border-radius:8px;padding:4px 10px}.plink:hover{border-color:var(--black)}
@@ -811,25 +813,38 @@ function renderProjects(v){
   <h4 class="pgrp">운영 중 <small>${order.filter(isLive).length}</small></h4><div class="phome">${order.filter(isLive).map(card).join("")}</div>
   <h4 class="pgrp">준비 중 <small>${order.filter(k=>!isLive(k)).length}</small></h4><div class="phome">${order.filter(k=>!isLive(k)).map(card).join("")}</div>`;
 }
+/* 프로젝트 페이지: 개발 과정(할 일·단계 기록 + 업무일지의 그날 작업)과 콘텐츠(SNS·블로그)를 탭으로 분리 */
+let projTab="dev";
+const JMATCH={transition:/transition/i,swatch:/swatch|스와치/i,camera:/카메라/,typewriter:/typewriter|타자/i,lumetri:/lumetri|루메트리/i,analyzer:/분석/,feedback:/피드백/,fontsearch:/폰트/,videohelper:/videohelper/i,subtitle:/반응형|responsive/i};
+function projJournal(k){const re=JMATCH[k],out=[];if(!re)return out;
+  data.journal.forEach(j=>{const add=(arr,kind)=>(arr||[]).forEach(it=>{const pj=typeof it==="object"?it.project||"":"",t=typeof it==="string"?it:it.text||"";if(re.test(pj)||(!pj&&re.test(t)))out.push({date:j.id,kind,text:t})});
+    add(j.done,"작업");add(j.decisions,"결정");add(j.issues,"문제")});
+  return out}
 function renderProjectPage(v,k){
-  const sn=psns(k).filter(x=>x.channel!=="threads"),th=psns(k).filter(x=>x.channel==="threads");
-  const colL=c=>{const f=BOARDS.sns.cols.find(z=>z.id===c);return f?f.label:c};
-  const order=c=>BOARDS.sns.cols.findIndex(z=>z.id===c);
-  const srow=x=>{const chn=CH[x.channel]||CH.etc;return `<button class="srow" data-nopen="sns:${esc(x.id)}"><span class="lbl plain">${chn.label}</span><span class="st-t">${esc(x.title)||"제목 없음"}</span><span class="st-c ${x.col==="done"?"dn":""}">${colL(x.col)}</span><span class="st-d">${x.date?fmtD(x.date):""}</span></button>`};
-  const list=[...sn,...th].sort((a,b)=>(a.col==="done")-(b.col==="done")||order(b.col)-order(a.col)||(b.date||"").localeCompare(a.date||""));
-  v.innerHTML=`<button class="back" data-popen="">‹ 프로젝트</button>`+progDetail(k)+`<div class="pdet"><div class="pd-h"><b style="font-size:15px">SNS 콘텐츠</b><small class="hint">${list.length}개 · 스레드 포함</small><span class="sp"></span><button class="btn ghost" data-psns="${k}">SNS 보드에서 보기 →</button></div><div class="srows">${list.map(srow).join("")||`<div class="pc-e">아직 콘텐츠가 없어요</div>`}</div></div>`;
+  const colL=c=>{const f=BOARDS.sns.cols.find(z=>z.id===c);return f?f.label:c},order=c=>BOARDS.sns.cols.findIndex(z=>z.id===c);
+  const sns=psns(k).sort((a,b)=>(a.col==="done")-(b.col==="done")||order(b.col)-order(a.col)||(b.date||"").localeCompare(a.date||""));
+  const todo=nextItems(k).filter(i=>i.coll==="tasks");
+  const doneT=ptasks(k).filter(x=>x.col==="done").map(x=>({t:"task",x,date:x.doneAt||x.due||""}));
+  const jr=projJournal(k).map(j=>({t:"j",...j}));
+  const log=[...doneT,...jr].sort((a,b)=>(b.date||"0").localeCompare(a.date||"0"));
+  const row=o=>{if(o.t==="j")return `<button class="tl" data-jgo="${o.date}"><span class="tl-d">${fmtD(o.date)}</span><span class="nk">${o.kind}</span><span class="tl-t"><b style="font-weight:500">${esc(o.text)}</b></span></button>`;
+    const x=o.x,ch=x.checks||[],dn=ch.filter(c=>c.done).length,rf=parseRefs(x.refs).length;
+    return `<button class="tl" data-nopen="tasks:${esc(x.id)}"><span class="tl-d">${o.date?fmtD(o.date):"—"}</span><span class="tl-o">✓</span><span class="nk">${esc(x.kind||"할 일")}</span><span class="tl-t"><b>${esc(x.title)}</b>${ch.length||rf?`<small>${[ch.length?`체크 ${dn}/${ch.length}`:"",rf?`자료 ${rf}`:""].filter(Boolean).join(" · ")}</small>`:""}</span></button>`};
+  const srow=x=>{const chn=CH[x.channel]||CH.etc;return `<button class="srow" data-nopen="sns:${esc(x.id)}"><span class="lbl plain">${chn.label}</span><span class="st-t">${esc(x.title)||"제목 없음"}${x.col!=="done"&&x.next?`<small class="st-n"> — ${esc(x.next)}</small>`:""}</span><span class="st-c ${x.col==="done"?"dn":""}">${colL(x.col)}</span><span class="st-d">${x.date?fmtD(x.date):""}</span></button>`};
+  const ing=sns.filter(x=>x.col!=="done"),up=sns.filter(x=>x.col==="done");
+  v.innerHTML=`<button class="back" data-popen="">‹ 프로젝트</button>
+  <div class="pdet"><div class="pd-h"><span class="sd${isLive(k)?" on":""}"></span><b>${esc(PROG[k].label)}</b>${stageSel(k)}<span class="sp"></span>${plinks(k)}</div>
+   <div class="vbar views" style="margin:10px 0 14px"><div class="vtabs" role="tablist"><button role="tab" data-ptab="dev" aria-selected="${projTab==="dev"}">개발 과정<small>할 일 ${todo.length} · 기록 ${log.length}</small></button><button role="tab" data-ptab="content" aria-selected="${projTab==="content"}">콘텐츠<small>진행 ${ing.length} · 업로드 ${up.length}</small></button></div></div>
+   ${projTab==="dev"?`<div class="pd-g" style="margin-top:0"><section><h5>다음 개발 할 일 <small>${todo.length}</small></h5>${todo.map(nextHTML).join("")||`<div class="pc-e">다음 할 일이 없어요</div>`}</section>
+    <section><h5>개발 과정 <small>최근 순 · 업무일지 기록 포함</small></h5><div class="tls">${log.map(row).join("")||`<div class="pc-e">아직 기록이 없어요</div>`}</div></section></div>`
+   :`<div class="pd-h" style="margin-bottom:4px"><h5 style="margin:0;font-size:13px">진행 중 <small style="color:var(--muted);font-weight:500">${ing.length}</small></h5><span class="sp"></span><button class="btn ghost" data-psns="${k}">SNS 보드에서 보기 →</button></div>
+    <div class="srows">${ing.map(srow).join("")||`<div class="pc-e">진행 중인 콘텐츠가 없어요</div>`}</div>
+    <h5 style="margin:16px 2px 0;font-size:13px">업로드 완료 <small style="color:var(--muted);font-weight:500">${up.length}</small></h5><div class="srows">${up.map(srow).join("")||`<div class="pc-e">아직 없어요</div>`}</div>`}
+  </div>`;
 }
-function progDetail(k){
-  const ts=ptasks(k).map(x=>({coll:"tasks",x,date:x.col==="done"?(x.doneAt||x.due||""):(x.due||""),done:x.col==="done",kind:x.kind||"할 일"}));
-  const ss=psns(k).filter(x=>x.col==="done").map(x=>({coll:"sns",x,date:x.date||"",done:true,kind:"SNS · "+(CH[x.channel]||CH.etc).label}));
-  const doneL=[...ts.filter(t=>t.done),...ss].sort((a,b)=>(a.date||"0").localeCompare(b.date||"0"));
-  const todo=nextItems(k);
-  const row=t=>{const x=t.x,ch=x.checks||[],dn=ch.filter(c=>c.done).length,rf=parseRefs(x.refs).length;
-    return `<button class="tl" data-nopen="${t.coll}:${esc(x.id)}"><span class="tl-d">${t.date?fmtD(t.date):"—"}</span><span class="tl-o">✓</span><span class="nk ${t.coll==="sns"?"s":""}">${esc(t.kind)}</span><span class="tl-t"><b>${esc(x.title)}</b>${ch.length||rf||x.result?`<small>${[ch.length?`체크 ${dn}/${ch.length}`:"",rf?`자료 ${rf}`:"",x.result||""].filter(Boolean).map(esc).join(" · ")}</small>`:""}</span></button>`};
-  return `<div class="pdet"><div class="pd-h"><span class="sd${isLive(k)?" on":""}"></span><b>${esc(PROG[k].label)}</b>${stageSel(k)}<span class="sp"></span>${plinks(k)}</div>
-   <div class="pd-g"><section><h5>다음 할 일 <small>${todo.length}</small></h5>${todo.map(nextHTML).join("")||`<div class="pc-e">다음 할 일이 없어요</div>`}</section>
-   <section><h5>지나온 과정 <small>${doneL.length}</small></h5><div class="tls">${doneL.map(row).join("")||`<div class="pc-e">아직 기록이 없어요</div>`}</div></section></div></div>`;
-}
+$("#view").addEventListener("click",e=>{if(tab!=="projects")return;
+  const t=e.target.closest("[data-ptab]");if(t){projTab=t.dataset.ptab;renderView();return}
+  const j=e.target.closest("[data-jgo]");if(j){jday=j.dataset.jgo;month=jday.slice(0,7);go("journal")}});
 function parseRefs(t){return String(t||"").split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.lastIndexOf("|");const n=(i>0?l.slice(0,i):l).trim(),u=(i>0?l.slice(i+1):"").trim();const m=!u&&/^https:\/\//.test(n);return {t:m?n:n,u:m?n:(/^https:\/\//.test(u)?u:"")}})}
 $("#view").addEventListener("click",e=>{
   if(tab!=="sns"&&tab!=="projects"&&tab!=="home")return;
