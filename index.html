@@ -410,6 +410,13 @@ textarea.doc{width:100%;min-height:90px;overflow:hidden;border:1px solid var(--l
 .jsec li{display:flex;align-items:baseline;gap:8px;line-height:1.55;font-size:13px}
 .jsec li .pill{flex:none;border-color:transparent;font-weight:600}
 .jsec li>span:not(.pill){flex:1;min-width:0}
+.jcnt{font-weight:500;color:var(--muted);margin-left:4px}
+.jgrp{border:1px solid var(--line2);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:var(--card,#fff)}
+.jgrp h5{display:flex;align-items:center;gap:7px;margin:0 0 6px;font-size:13px;font-weight:650}
+.jgrp h5 small{color:var(--muted);font-weight:500}
+.jdot{width:8px;height:8px;border-radius:50%;flex:none}
+.jgrp li{padding-left:15px;position:relative}
+.jgrp li:before{content:"";position:absolute;left:3px;top:.7em;width:4px;height:4px;border-radius:50%;background:var(--muted)}
 .jsend{padding:2px 8px;font-size:11px;flex:none}
 .jchats{display:flex;flex-wrap:wrap;gap:6px}
 .jchats a{font-size:12px;color:var(--accent);text-decoration:none;border:1px solid var(--line2);border-radius:8px;padding:4px 9px}
@@ -1251,9 +1258,13 @@ function renderJournal(v){
     <p class="jempty">${loaded.journal?(jday>TODAY?"아직 오지 않은 날이에요.":"이 날은 기록이 없어요. 클로드와 대화한 날은 매일 밤 11시 40분쯤 자동으로 일지가 써져요."):"불러오는 중…"}</p>
     ${readOnly||jday>TODAY?"":`<button class="btn" id="jNew">${ic("plus")}직접 쓰기</button>`}`}
   else{
+    const li=(k,it,i)=>{const t=typeof it==="string"?it:it.text;return `<li><span>${esc(t)}</span>${k==="next"&&!readOnly?`<button class="btn ghost jsend" data-send="${i}" title="할 일 보드 Todo에 카드로 추가">→ 할 일로</button>`:""}</li>`};
     const sec=([k,l])=>{const arr=e[k]||[];if(!arr.length)return"";
-      return `<section class="jsec"><h4>${l}</h4><ul>${arr.map((it,i)=>{const t=typeof it==="string"?it:it.text;const pj=typeof it==="object"&&it.project?`<span class="pill" style="${tintStyle(tintOf(it.project))};background:var(--tint);color:var(--ink)">${esc(it.project)}</span>`:"";
-        return `<li>${pj}<span>${esc(t)}</span>${k==="next"&&!readOnly?`<button class="btn ghost jsend" data-send="${i}" title="할 일 보드 Todo에 카드로 추가">→ 할 일로</button>`:""}</li>`}).join("")}</ul></section>`};
+      const grouped=arr.some(it=>typeof it==="object"&&it.project);
+      if(!grouped)return `<section class="jsec"><h4>${l}</h4><ul>${arr.map((it,i)=>li(k,it,i)).join("")}</ul></section>`;
+      const g=new Map();arr.forEach((it,i)=>{const p=(typeof it==="object"&&it.project)||"기타";if(!g.has(p))g.set(p,[]);g.get(p).push([it,i])});
+      const gs=[...g.entries()].sort((a,b)=>a[0]==="기타"?1:b[0]==="기타"?-1:b[1].length-a[1].length);
+      return `<section class="jsec"><h4>${l} <small class="jcnt">${arr.length}</small></h4>${gs.map(([p,items])=>`<div class="jgrp"><h5><span class="jdot" style="${tintStyle(tintOf(p))};background:var(--ink)"></span>${esc(p)}<small>${items.length}</small></h5><ul>${items.map(([it,i])=>li(k,it,i)).join("")}</ul></div>`).join("")}</section>`};
     const chats=(e.chats||[]).filter(c=>/^https:\/\//.test(c.url||""));
     body=`<div class="jhead"><div><small>${jday}${e.source==="claude"?" · 클로드가 정리":""}</small><h2>${dLabel}</h2></div></div>
       ${e.summary?`<p class="jsum">${esc(e.summary)}</p>`:""}
