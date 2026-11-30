@@ -344,6 +344,14 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .doctabs [data-doc][aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
 .doctabs .sp{flex:1}
 .docpre{font-size:12.5px;color:var(--muted);margin:0 2px 8px;line-height:1.5}
+.abintro{font-size:14px;line-height:1.7;background:var(--frame);border:1px solid var(--line2);border-radius:12px;padding:14px 16px}
+.abintro .docpre{font-size:14px!important}
+.abg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;align-items:start}
+.abc{border:1px solid var(--line2);border-radius:12px;padding:12px 14px;background:var(--card,#fff)}
+.abc h5{margin:0 0 8px;font-size:13px;display:flex;gap:6px;align-items:baseline}.abc h5 small{color:var(--muted);font-weight:500}
+.abc.soon{border-style:dashed}.abc.soon h5{color:var(--muted)}
+.abc .docul{margin:0;padding-left:18px}.abc .docul li{margin:2px 0}
+.abtxt{width:100%;min-height:60vh;border:1px solid var(--line2);border-radius:10px;padding:12px;font:13px/1.6 ui-monospace,Menlo,monospace;background:var(--frame);resize:vertical}
 .doch{margin:14px 2px 6px;font-size:13px;font-weight:700}.doch:first-child{margin-top:0}.docul{margin:0 0 8px;padding-left:20px;font-size:13px;line-height:1.6}.docpre{color:var(--fg)!important;font-size:13px!important;line-height:1.6}
 .dtab{width:100%;border-collapse:collapse;font-size:13px;line-height:1.5}
 .dtab th{text-align:left;font-size:11.5px;font-weight:600;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line2);white-space:nowrap}
@@ -897,7 +905,19 @@ function renderProjects(v){
   ${dead.length?`<details class="pdead"><summary class="pgrp">폐기 <small>${dead.length}</small><span class="pgd">단계를 다시 바꾸면 돌아와요</span></summary><div class="phome">${dead.map(card).join("")}</div></details>`:""}`;
 }
 /* 프로젝트 페이지: 개발 과정(할 일·단계 기록 + 업무일지의 그날 작업)과 콘텐츠(SNS·블로그)를 탭으로 분리 */
-let projTab="dev";
+let projTab="about",aboutEdit=false;
+const aboutOf=k=>(data.program.get(k)||{}).about||"";
+const aboutSecs=k=>(aboutOf(k).match(/^##\s/mg)||[]).length;
+function aboutHTML(k){
+  const a=aboutOf(k),pr=data.program.get(k)||{};
+  if(aboutEdit)return `<div class="abx"><div class="pd-h" style="margin-bottom:8px"><small style="color:var(--muted)">## 묶음 제목 · - 기능 한 줄 · **굵게**</small><span class="sp"></span><button class="btn ghost" data-abcancel>취소</button><button class="btn pri" data-absave="${k}">저장</button></div><textarea id="abTxt" class="abtxt">${esc(a)}</textarea></div>`;
+  if(!a)return `<div class="pc-e">아직 소개가 없어요${readOnly?"":` · <button class="btn ghost" data-abedit>쓰기</button>`}</div>`;
+  const parts=a.split(/\n(?=##\s)/),intro=parts[0].startsWith("##")?"":parts.shift();
+  const card=sec=>{const [h,...rest]=sec.split("\n");const test=/테스트|계획|예정|남은|확인|아이디어/.test(h);
+    return `<section class="abc${test?" soon":""}"><h5>${esc(h.replace(/^##\s+/,""))}</h5>${docTable("## x\n"+rest.join("\n")).replace(/^<h5 class="doch">x<\/h5>/,"")}</section>`};
+  return `<div class="abx"><div class="abintro">${docTable("## x\n"+intro).replace(/^<h5 class="doch">x<\/h5>/,"")}</div>
+   <div class="pd-h" style="margin:14px 2px 8px"><small style="color:var(--muted)">기능이 바뀔 때마다 고쳐요${pr.updated?` · 마지막 수정 ${fmtD(new Date(pr.updated).toISOString().slice(0,10))}`:""}</small><span class="sp"></span>${readOnly?"":`<button class="btn ghost" data-abcopy="${k}">전체 복사</button><button class="btn ghost" data-abedit>편집</button>`}</div>
+   <div class="abg">${parts.map(card).join("")}</div></div>`}
 const JMATCH={transition:/transition/i,swatch:/swatch|스와치/i,camera:/카메라/,typewriter:/typewriter|타자/i,lumetri:/lumetri|루메트리/i,analyzer:/분석/,feedback:/피드백/,fontsearch:/폰트/,videohelper:/videohelper/i,subtitle:/반응형|responsive/i};
 function projJournal(k){const re=JMATCH[k],out=[];if(!re)return out;
   data.journal.forEach(j=>{const add=(arr,kind)=>(arr||[]).forEach(it=>{const pj=typeof it==="object"?it.project||"":"",t=typeof it==="string"?it:it.text||"";if(re.test(pj)||(!pj&&re.test(t)))out.push({date:j.id,kind,text:t})});
@@ -917,8 +937,8 @@ function renderProjectPage(v,k){
   const ing=sns.filter(x=>x.col!=="done"),up=sns.filter(x=>x.col==="done");
   v.innerHTML=`<button class="back" data-popen="">‹ 프로젝트</button>
   <div class="pdet"><div class="pd-h"><span class="sd${isLive(k)?" on":""}"></span><b>${esc(PROG[k].label)}</b>${stageSel(k)}<span class="sp"></span>${plinks(k)}</div>
-   <div class="vbar views" style="margin:10px 0 14px"><div class="vtabs" role="tablist"><button role="tab" data-ptab="dev" aria-selected="${projTab==="dev"}">개발 과정<small>할 일 ${todo.length} · 기록 ${log.length}</small></button><button role="tab" data-ptab="content" aria-selected="${projTab==="content"}">콘텐츠<small>진행 ${ing.length} · 업로드 ${up.length}</small></button></div></div>
-   ${projTab==="dev"?`<div class="pd-g" style="margin-top:0"><section><h5>다음 개발 할 일 <small>${todo.length}</small></h5>${todo.map(nextHTML).join("")||`<div class="pc-e">다음 할 일이 없어요</div>`}</section>
+   <div class="vbar views" style="margin:10px 0 14px"><div class="vtabs" role="tablist"><button role="tab" data-ptab="about" aria-selected="${projTab==="about"}">소개 · 기능<small>${aboutSecs(k)}개 묶음</small></button><button role="tab" data-ptab="dev" aria-selected="${projTab==="dev"}">개발 과정<small>할 일 ${todo.length} · 기록 ${log.length}</small></button><button role="tab" data-ptab="content" aria-selected="${projTab==="content"}">콘텐츠<small>진행 ${ing.length} · 업로드 ${up.length}</small></button></div></div>
+   ${projTab==="about"?aboutHTML(k):projTab==="dev"?`<div class="pd-g" style="margin-top:0"><section><h5>다음 개발 할 일 <small>${todo.length}</small></h5>${todo.map(nextHTML).join("")||`<div class="pc-e">다음 할 일이 없어요</div>`}</section>
     <section><h5>개발 과정 <small>최근 순 · 업무일지 기록 포함</small></h5><div class="tls">${log.map(row).join("")||`<div class="pc-e">아직 기록이 없어요</div>`}</div></section></div>`
    :`<div class="pd-h" style="margin-bottom:4px"><h5 style="margin:0;font-size:13px">진행 중 <small style="color:var(--muted);font-weight:500">${ing.length}</small></h5><span class="sp"></span><button class="btn ghost" data-psns="${k}">SNS 보드에서 보기 →</button></div>
     <div class="srows">${ing.map(srow).join("")||`<div class="pc-e">진행 중인 콘텐츠가 없어요</div>`}</div>
@@ -926,7 +946,11 @@ function renderProjectPage(v,k){
   </div>`;
 }
 $("#view").addEventListener("click",e=>{if(tab!=="projects")return;
-  const t=e.target.closest("[data-ptab]");if(t){projTab=t.dataset.ptab;renderView();return}
+  const t=e.target.closest("[data-ptab]");if(t){projTab=t.dataset.ptab;aboutEdit=false;renderView();return}
+  if(e.target.closest("[data-abedit]")){aboutEdit=true;renderView();const ta=$("#abTxt");if(ta)ta.focus();return}
+  if(e.target.closest("[data-abcancel]")){aboutEdit=false;renderView();return}
+  const cp=e.target.closest("[data-abcopy]");if(cp){const k=cp.dataset.abcopy;navigator.clipboard.writeText(PROG[k].label+"\n\n"+aboutOf(k)).then(()=>toast("소개를 복사했어요"),()=>toast("복사가 안 됐어요"));return}
+  const sv=e.target.closest("[data-absave]");if(sv){const k=sv.dataset.absave;const body={...(data.program.get(k)||{}),about:$("#abTxt").value,updated:Date.now()};delete body.id;data.program.set(k,{...body,id:k});aboutEdit=false;renderView();put("program",k,body).then(()=>toast("소개를 저장했어요")).catch(handleWriteErr);return}
   const j=e.target.closest("[data-jgo]");if(j){jday=j.dataset.jgo;month=jday.slice(0,7);go("journal")}});
 function parseRefs(t){return String(t||"").split("\n").map(l=>l.trim()).filter(Boolean).map(l=>{const i=l.lastIndexOf("|");const n=(i>0?l.slice(0,i):l).trim(),u=(i>0?l.slice(i+1):"").trim();const m=!u&&/^https:\/\//.test(n);return {t:m?n:n,u:m?n:(/^https:\/\//.test(u)?u:"")}})}
 $("#view").addEventListener("click",e=>{
