@@ -432,6 +432,8 @@ textarea.doc{width:100%;min-height:320px;border:1px solid var(--line2);border-ra
 .ttl{display:flex;align-items:baseline;gap:10px;min-width:0}.ttl b{font-size:20px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}.ttl small{color:var(--muted);font-size:12.5px;white-space:nowrap}
 .top{border-bottom:0;padding-bottom:0}.search{margin:0;max-width:360px}
 .st th{white-space:nowrap}
+.dist{display:flex;gap:10px;font-size:11.5px;color:var(--faint);font-weight:600}.dist .on{color:var(--green-ink)}
+.thr-row .pub+.pub{margin-left:-4px}
 /* ---- 오늘 ---- */
 .home{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:16px;align-items:start;max-width:1180px}
 .hcol{display:flex;flex-direction:column;gap:16px;min-width:0}
@@ -563,7 +565,7 @@ const KINDS_T=["","제작","배포","운영"];
 const PROG=Object.fromEntries(PROGRAMS.map(([k,l,st])=>[k,{label:l,st}]));
 const TOPIC2PROG={"0202Transition":"transition","0202Swatch":"swatch","Korean Typewriter":"typewriter","카메라 앵글":"camera","0202Lumetri":"lumetri"};
 const progOf=x=>PROG[x.program]?x.program:x.program==="other"?"other":(TOPIC2PROG[x.topic]||"other");
-let prog="all",snsView="board",projOpen=null;try{const v=localStorage.getItem("desk-prog");if(v&&(PROG[v]||v==="other"))prog=v;const w=localStorage.getItem("desk-sview");if(w==="board"||w==="project"||w==="threads")snsView=w}catch(_){}
+let prog="all",snsView="board",projOpen=null;try{const v=localStorage.getItem("desk-prog");if(v&&(PROG[v]||v==="other"))prog=v;const w=localStorage.getItem("desk-sview");if(w==="board"||w==="project"||w==="threads"||w==="youtube")snsView=w}catch(_){}
 /* 프로젝트 라벨 색 (트렐로 라벨처럼) */
 const PCOL={transition:"purple",swatch:"peach",camera:"cyan",typewriter:"orange",lumetri:"blue",analyzer:"green",feedback:"red",fontsearch:"orange",videohelper:"blue",subtitle:"green"};
 const brandOf=x=>BRANDS[x.brand]?x.brand:(x.topic==="여행"?"bok":"pd");
@@ -643,13 +645,13 @@ $("#sub").addEventListener("click",e=>{
 });
 function match(x){if(!query)return true;return [x.title,x.tag,x.note,x.client,x.memo,x.next,x.cat].some(v=>String(v||"").toLowerCase().includes(query))}
 function passFilter(coll,x){const f=filt[{tasks:"todo",sales:"sales",sns:"sns"}[coll]];
-  if(coll==="sns"){if(brandOf(x)!==brand)return false;if(showHold)return !!x.hold;if(x.hold)return false;if(brand!=="pd")return true;const th=x.channel==="threads";if(snsView==="threads")return th;if(th)return false;if(snsView==="board"&&prog!=="all"&&progOf(x)!==prog)return false;if(!f||f==="all")return true;return (x.channel||"etc")===f}
+  if(coll==="sns"){if(brandOf(x)!==brand)return false;if(showHold)return !!x.hold;if(x.hold)return false;if(brand!=="pd")return true;const th=x.channel==="threads";if(snsView==="threads")return th;if(snsView==="youtube")return true;if(th)return false;if(snsView==="board"&&prog!=="all"&&progOf(x)!==prog)return false;if(!f||f==="all")return true;return (x.channel||"etc")===f}
   if(coll==="tasks"){if(f==="__arch")return !!x.archived;if(x.archived)return false}
   if(!f||f==="all")return true;if(coll==="sales")return (x.kind||"기타")===f;return String(x.tag||"").split(/[,·]/).map(s=>s.trim()).includes(f)}
 function sorted(coll,col){return [...data[coll].values()].filter(x=>x.col===col&&match(x)&&passFilter(coll,x)).sort((a,b)=>(a.order??0)-(b.order??0))}
 
 function renderView(){
-  const vv=$("#view");if(vv)vv.classList.toggle("fixed",(tab==="todo"&&todoView==="board")||(tab==="sns"&&!(brand==="pd"&&snsView==="threads"&&!showHold)));
+  const vv=$("#view");if(vv)vv.classList.toggle("fixed",(tab==="todo"&&todoView==="board")||(tab==="sns"&&!(brand==="pd"&&(snsView==="threads"||snsView==="youtube")&&!showHold)));
   const v=$("#view");
   if(!db&&offline){v.innerHTML=`<div class="note-box">저장소에 연결하지 못했어요. 새로고침해 주세요.</div>`;return}
   if(tab==="ledger")return renderLedger(v);
@@ -659,6 +661,7 @@ function renderView(){
   if(tab==="home")return renderHomeToday(v);
   if(tab==="projects")return renderProjects(v);
   if(tab==="sns"&&brand==="pd"&&snsView==="threads"&&!showHold)return renderThreads(v);
+  if(tab==="sns"&&brand==="pd"&&snsView==="youtube"&&!showHold)return renderYoutube(v);
   if(tab==="sns"&&brand==="pd"&&snsView==="project"&&!showHold)return renderProjBoard(v);
   const b=BOARDS[tab];const top=tab==="sales"?salesSummary():tab==="sns"?snsBar():"";const blogB=tab==="sns"&&brand!=="pd";
   v.innerHTML=top+`<div class="board" id="board">${b.cols.map(c=>{
@@ -743,7 +746,7 @@ let hideDone=false;try{hideDone=localStorage.getItem("desk-hidedone")==="1"}catc
 let staleOpen=false,staleShow=30,staleArm=false;
 function taskRow(x,mode){
   const ch=x.checks||[],dn=ch.filter(c=>c.done).length;
-  const meta=[PROG[x.program]?PROG[x.program].label:"",x.tag&&!(PROG[x.program]&&PROG[x.program].label===x.tag)?x.tag:"",ch.length?`체크 ${dn}/${ch.length}`:""].filter(Boolean).map(esc).join(" · ");
+  const ln=x.snsId&&data.sns.get(x.snsId);const meta=[ln?`→ ${ln.title}`:"",PROG[x.program]?PROG[x.program].label:"",x.tag&&!(PROG[x.program]&&PROG[x.program].label===x.tag)?x.tag:"",ch.length?`체크 ${dn}/${ch.length}`:""].filter(Boolean).map(esc).join(" · ");
   const late=mode==="over"||mode==="stale";
   const act=readOnly||mode==="done"?"":mode==="today"||mode==="doing"?`<button class="tr-a" data-hmove="${esc(x.id)}|1">내일로</button>`:mode==="week"?"":`<button class="tr-a" data-hmove="${esc(x.id)}|0">오늘로</button>${mode==="stale"?`<button class="tr-a" data-harch="${esc(x.id)}">보관</button>`:""}`;
   return `<div class="trow${late?" late":""}${mode==="done"?" dn":""}">${readOnly?"":`<input type="checkbox" data-hdone="${esc(x.id)}" ${mode==="done"?"checked":""} aria-label="${esc(x.title)} 완료">`}<button class="tr-t" data-hopen="${esc(x.id)}"><b>${esc(x.title)||"제목 없음"}</b>${meta?`<small>${meta}</small>`:""}</button>${x.due&&mode!=="today"&&mode!=="done"?`<span class="tr-d">${fmtD(x.due)}${mode==="week"?` ${WD(x.due)}`:""}${x.dueEnd&&x.dueEnd>x.due?"~"+fmtD(x.dueEnd):""}</span>`:""}${act}</div>`}
@@ -774,7 +777,7 @@ function renderHomeToday(v){
   </div><div class="hcol">
    <section class="hsec"><h3>콘텐츠 다음 단계 <small>${sn.length}</small><span class="sp"></span><button class="hlink" data-tab="sns">SNS 운영 →</button></h3>
     ${sn.slice(0,6).map(x=>`<button class="crow" data-nopen="sns:${esc(x.id)}"><b><em>${colL(x.col)}</em>${esc(x.title)||"제목 없음"}</b>${x.next?`<small>${esc(x.next)}</small>`:""}</button>`).join("")||`<div class="hempty">진행 중인 콘텐츠가 없어요.</div>`}
-    ${sn.length>6?`<div class="hempty">외 ${sn.length-6}개</div>`:""}${thr?`<button class="crow" data-hthreads><b>스레드 쓸 글 ${thr}개</b></button>`:""}</section>
+    ${sn.length>6?`<div class="hempty">외 ${sn.length-6}개</div>`:""}${ytQueue().length?`<button class="crow" data-hyt><b>유튜브에 올릴 릴스 ${ytQueue().length}개</b><small>${esc(ytQueue().slice(0,2).map(x=>x.title).join(" · "))}</small></button>`:""}${thr?`<button class="crow" data-hthreads><b>스레드 쓸 글 ${thr}개</b></button>`:""}</section>
    <section class="hsec"><h3>돈</h3>
     <button class="mrow" data-hsales="pay"><span>보낼 인건비<small>${unsent.length}건</small></span><b>${won(unsent.reduce((t,x)=>t+netPay(x),0))}</b></button>
     <button class="mrow" data-hsales="unpaid"><span>받을 돈 (미입금)<small>${unpaid.length}건</small></span><b>${won(sum(unpaid))}</b></button></section>
@@ -798,6 +801,7 @@ $("#view").addEventListener("click",e=>{
     render();Promise.all(jobs).then(()=>toast(`${list.length}개를 보관했어요`)).catch(handleWriteErr);return}
   const hs=e.target.closest("[data-hsales]");if(hs){salesTab=hs.dataset.hsales;salesMode="month";month=TODAY.slice(0,7);go("sales");return}
   if(e.target.closest("[data-hthreads]")){brand="pd";snsView="threads";go("sns");return}
+  if(e.target.closest("[data-hyt]")){brand="pd";snsView="youtube";go("sns");return}
   const hp=e.target.closest("[data-hproj]");if(hp){projOpen=hp.dataset.hproj;go("projects");return}
 });
 function renderProjects(v){
@@ -858,6 +862,26 @@ $("#view").addEventListener("change",e=>{
   if(e.target.id==="fch"){filt.sns=e.target.value;renderView();return}
 });
 $("#view").addEventListener("change",e=>{const s=e.target.closest("[data-pstage]");if(!s)return;const k=s.dataset.pstage;const body={...(data.program.get(k)||{}),stage:s.value,updated:Date.now()};delete body.id;data.program.set(k,{...body,id:k});renderView();put("program",k,body).then(()=>toast("단계를 바꿨어요")).catch(handleWriteErr)});
+/* 유튜브: 릴스로 만든 영상을 유튜브 쇼츠로도 올리는 흐름 */
+const ytQueue=()=>[...data.sns.values()].filter(x=>!x.hold&&brandOf(x)==="pd"&&x.channel==="reels"&&x.col==="done"&&!x.yt).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+function renderYoutube(v){
+  const q=ytQueue().filter(match);
+  const only=[...data.sns.values()].filter(x=>!x.hold&&brandOf(x)==="pd"&&x.channel==="youtube"&&x.col!=="done"&&match(x));
+  const soon=[...data.sns.values()].filter(x=>!x.hold&&brandOf(x)==="pd"&&x.channel==="reels"&&x.col!=="done"&&x.yt!=="skip"&&["make","review","upload"].includes(x.col)&&match(x));
+  const done=[...data.sns.values()].filter(x=>!x.hold&&brandOf(x)==="pd"&&((x.channel==="reels"&&x.yt==="done")||(x.channel==="youtube"&&x.col==="done"))&&match(x)).map(x=>({x,d:x.channel==="reels"?x.ytDate||"":x.date||""})).sort((a,b)=>(b.d||"").localeCompare(a.d||""));
+  const tg=x=>{const k=progOf(x);return PROG[k]?PROG[k].label:(x.topic||"")};
+  const row=(x,btn,d)=>`<div class="thr-row" data-topen="${esc(x.id)}" role="button" tabindex="0">${d!==undefined?`<span class="dt">${d?fmtD(d):"-"}</span>`:""}<div class="tx"><b>${esc(x.title)||"제목 없음"}</b><small>${[tg(x),x.channel==="reels"&&x.date?`인스타 ${fmtD(x.date)}`:"",d===undefined?x.next:""].filter(Boolean).map(esc).join(" · ")||"&nbsp;"}</small></div>${btn&&!readOnly?btn:""}</div>`;
+  v.innerHTML=snsBar()+`<div class="thl"><div><section class="thc"><h4>유튜브에 올릴 릴스 <small>${q.length}</small></h4>${q.map(x=>row(x,`<button class="btn pri pub" data-ytdone="${esc(x.id)}">유튜브 올림</button><button class="btn ghost pub" data-ytskip="${esc(x.id)}">안 올림</button>`)).join("")||`<div class="empty-col">인스타에 올린 릴스는 다 유튜브에도 올렸어요</div>`}</section>
+   ${soon.length||only.length?`<section class="thc" style="margin-top:14px"><h4>곧 올릴 것 <small>${soon.length+only.length}</small></h4>${soon.map(x=>row(x,"")).join("")}${only.map(x=>row(x,`<button class="btn ghost pub" data-ytonly="${esc(x.id)}">올림</button>`)).join("")}</section>`:""}</div>
+   <section class="thc"><h4>유튜브에 올린 것 <small>${done.length}</small></h4>${done.map(o=>row(o.x,"",o.d)).join("")||`<div class="empty-col">아직 없어요</div>`}</section></div>`;
+}
+$("#view").addEventListener("click",e=>{
+  if(tab!=="sns"||snsView!=="youtube")return;
+  const a=e.target.closest("[data-ytdone]");if(a){save("sns",a.dataset.ytdone,{yt:"done",ytDate:TODAY});toast("유튜브에 올림으로 표시했어요");return}
+  const k=e.target.closest("[data-ytskip]");if(k){save("sns",k.dataset.ytskip,{yt:"skip"});toast("유튜브엔 안 올리는 걸로 했어요");return}
+  const y=e.target.closest("[data-ytonly]");if(y){save("sns",y.dataset.ytonly,{col:"done",date:TODAY});toast("올림으로 표시했어요");return}
+  const o=e.target.closest("[data-topen]");if(o)openItem("sns",o.dataset.topen);
+});
 function renderThreads(v){
   const all=[...data.sns.values()].filter(x=>brandOf(x)==="pd"&&x.channel==="threads"&&!x.hold&&match(x));
   const todo=all.filter(x=>x.col!=="done").sort((a,b)=>(a.order??0)-(b.order??0));
@@ -881,10 +905,11 @@ function snsBar(){
   const acct=`<div class="acct" role="tablist" aria-label="계정">${Object.entries(BRANDS).map(([k,v])=>`<button role="tab" data-brand="${k}" aria-selected="${k===brand}" title="${esc(v.desc)}"><span class="al">${v.label}</span><span class="n">${cnt(k)}</span></button>`).join("")}</div>`;
   if(brand!=="pd")return `<div class="vbar">${acct}<span class="sp"></span>${nh||showHold?`<button class="chip" data-hold aria-pressed="${showHold}">보류·폐기 ${nh}</button>`:""}</div>`;
   const nt=inB.filter(x=>!x.hold&&x.channel==="threads"&&x.col!=="done").length;
-  const views=[["board","보드","단계별"],["project","프로젝트별","프로그램마다 한 칸"],["threads","스레드",nt?`쓸 글 ${nt}`:"목록"]];
+  const ny=ytQueue().length;
+  const views=[["board","보드","단계별"],["project","프로젝트별","프로그램마다 한 칸"],["youtube","유튜브",ny?`올릴 것 ${ny}`:"쇼츠 배포"],["threads","스레드",nt?`쓸 글 ${nt}`:"목록"]];
   const chs=[["all","모든 채널"],["reels","릴스"],["carousel","캐러셀"],["youtube","쇼츠·유튜브"],["blog","블로그"],["etc","형식 미정"]];
   const fsel=snsView==="board"&&!showHold?`<label class="filter">${ic("filter")}<select id="fprog" aria-label="프로젝트 필터"><option value="all">모든 프로젝트</option>${PROGRAMS.map(([k,l])=>`<option value="${k}" ${prog===k?"selected":""}>${esc(l)}</option>`).join("")}<option value="other" ${prog==="other"?"selected":""}>그 외 콘텐츠</option></select></label>`:"";
-  const csel=snsView!=="threads"&&!showHold?`<label class="filter"><select id="fch" aria-label="채널 필터">${chs.map(([k,l])=>`<option value="${k}" ${filt.sns===k?"selected":""}>${l}</option>`).join("")}</select></label>`:"";
+  const csel=snsView!=="threads"&&snsView!=="youtube"&&!showHold?`<label class="filter"><select id="fch" aria-label="채널 필터">${chs.map(([k,l])=>`<option value="${k}" ${filt.sns===k?"selected":""}>${l}</option>`).join("")}</select></label>`:"";
   return `<div class="vbar">${acct}</div>
   <div class="vbar views"><div class="vtabs" role="tablist" aria-label="보기">${views.map(([k,l,d])=>`<button role="tab" data-sview="${k}" aria-selected="${!showHold&&snsView===k}">${l}<small>${d}</small></button>`).join("")}</div><span class="sp"></span>${fsel}${csel}${nh||showHold?`<button class="chip" data-hold aria-pressed="${showHold}">보류·폐기 ${nh}</button>`:""}<a class="plink" href="${PD_LINKS[0][1]}" target="_blank" rel="noopener">${esc(PD_LINKS[0][0])} ↗</a></div>`;
 }
@@ -951,6 +976,7 @@ function cardHTML(x){
     body=`<div class="lbls">${showP?`<span class="lbl" style="${tintStyle(PCOL[pk]||"blue")}">${esc(PROG[pk].label)}</span>`:""}<span class="lbl plain">${chn.label}</span>${showT?`<span class="lbl plain">${esc(x.topic)}</span>`:""}${x.hold?`<span class="lbl plain">보류</span>`:""}</div>
       <div class="tt">${esc(x.title)||"제목 없음"}</div>
       ${tab==="sns"&&snsView==="project"?stepsRow(x):""}
+      ${x.channel==="reels"&&(x.col==="done"||x.col==="upload")?`<div class="dist"><span class="${x.col==="done"?"on":""}">인스타 ${x.col==="done"?"✓"+(x.date?" "+fmtD(x.date):""):"–"}</span><span class="${x.yt==="done"?"on":""}">유튜브 ${x.yt==="done"?"✓"+(x.ytDate?" "+fmtD(x.ytDate):""):x.yt==="skip"?"안 올림":"–"}</span></div>`:""}
       ${x.col==="done"&&x.result?`<div class="note"><b>성과:</b> ${esc(x.result)}</div>`:x.next?`<div class="note"><b>다음</b> ${esc(x.next)}</div>`:""}
       ${footer(`${x.date?`<span>${ic("cal")}${fmtD(x.date)}</span>`:""}${x.dm?`<span title="댓글 키워드">${ic("msg")}${esc(x.dm)}</span>`:""}${nd?`<span title="원고 ${nd}개">${ic("clip")}${nd}</span>`:""}`)}`;
   }
@@ -1173,7 +1199,7 @@ function drawDrawer(){
   if(cols){const idx=cols.findIndex(k=>k.id===x.col);const bl=c==="sns"&&brandOf(x)!=="pd";steps=`<div class="steps">${cols.map((k,i)=>`<button type="button" data-step="${k.id}" class="${i<idx?"done":i===idx?"cur":""}"${readOnly?" disabled":""}><i></i>${bl?BLOGLBL[k.id].replace(/ \(.*/,""):k.label}</button>`).join("")}</div>`}
   if(c==="tasks"){sub="할 일";
     const rfs=parseRefs(x.refs).filter(r=>r.u);
-    body=`<div class="fields">${F("프로젝트","program","select",{items:[["","(없음)"],...PROGRAMS.map(([k,l])=>[k,l])]})}${F("구분","kind","select",{items:KINDS_T.map(k=>[k,k||"(없음)"])})}${F("태그 (쉼표로 구분)","tag","text",{ph:"0202Swatch, 촬영"})}${F("날짜 (시작)","due","date")}${F("끝나는 날 (기간일 때)","dueEnd","date")}${x.archived?F("보관","archived","select",{items:[["true","보관함에 있음"],["","다시 꺼내기"]]}):""}${F("메모","note","area",{full:1,ph:"자세한 내용"})}${F("자료 (한 줄에 하나: 이름 | 링크)","refs","area",{full:1,ph:"상세페이지 | https://...\n설치 가이드 PDF"})}</div>
+    body=`<div class="fields">${F("프로젝트","program","select",{items:[["","(없음)"],...PROGRAMS.map(([k,l])=>[k,l])]})}${F("구분","kind","select",{items:KINDS_T.map(k=>[k,k||"(없음)"])})}${F("태그 (쉼표로 구분)","tag","text",{ph:"0202Swatch, 촬영"})}${F("날짜 (시작)","due","date")}${F("끝나는 날 (기간일 때)","dueEnd","date")}${F("연결된 콘텐츠","snsId","select",{full:1,items:[["","(없음)"],...[...data.sns.values()].filter(z=>!z.hold&&brandOf(z)==="pd"&&z.channel!=="threads").sort((a,b)=>(a.title||"").localeCompare(b.title||"")).map(z=>[z.id,`[${(CH[z.channel]||CH.etc).label}] ${z.title||"제목 없음"}`])]})}${x.snsId?F("이 할 일을 끝내면","snsAct","select",{items:[["yt","콘텐츠에 '유튜브 올림' 표시"],["insta","콘텐츠를 '업로드 완료'로"]]}):""}${x.archived?F("보관","archived","select",{items:[["true","보관함에 있음"],["","다시 꺼내기"]]}):""}${F("메모","note","area",{full:1,ph:"자세한 내용"})}${F("자료 (한 줄에 하나: 이름 | 링크)","refs","area",{full:1,ph:"상세페이지 | https://...\n설치 가이드 PDF"})}</div>
     ${rfs.length?`<div class="reflinks">${rfs.map(r=>`<a class="plink" href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t)} ↗</a>`).join("")}</div>`:""}
     <div class="field"><span>체크리스트</span><div class="checks">${(x.checks||[]).map((k,i)=>`<label><input type="checkbox" data-ci="${i}" ${k.done?"checked":""}${readOnly?" disabled":""}><input type="text" data-ct="${i}" value="${esc(k.t)}"${readOnly?" disabled":""}></label>`).join("")}</div>${readOnly?"":`<button class="btn ghost" type="button" id="addCheck" style="align-self:flex-start">${ic("plus")}항목 추가</button>`}</div>`}
   else if(c==="sales"){sub="수입";
@@ -1197,7 +1223,8 @@ function drawDrawer(){
     body=`<div class="nextbox"><label for="nextIn">다음 할 일</label><input id="nextIn" data-k="next" value="${esc(x.next||"")}" placeholder="예: 대본 확정 → 촬영"${readOnly?" disabled":""}></div>
     <div class="fields">${F("계정","brand","select",{items:Object.entries(BRANDS).map(([k,v])=>[k,v.label])})}${x.brand==="pd"?F("채널","channel","select",{items:Object.entries(CH).map(([k,v])=>[k,v.label])}):F("주제","topic","text",{ph:"마쓰야마, 신혼집, 결혼 준비…"})}${x.brand==="pd"?F("프로그램","program","select",{items:[...PROGRAMS.map(([k,l])=>[k,l]),["other","그 외 콘텐츠·아이디어"]]}):""}${x.brand==="pd"?F("주제","topic","text",{ph:"AI 활용, 채널 이야기, 힉스필드…"}):""}
     ${F(x.col==="done"?"업로드일":"업로드 예정일","date","date")}${F("댓글 키워드 (DM)","dm","text",{ph:"예: 카메라"})}
-    ${F("링크","link","url",{ph:"https://"})}${F("성과","result","text",{ph:"조회 9.3만 · 저장 456"})}</div>
+    ${F("링크","link","url",{ph:"https://"})}${F("성과","result","text",{ph:"조회 9.3만 · 저장 456"})}
+    ${x.channel==="reels"?`${F("유튜브 쇼츠","yt","select",{items:[["","아직 안 올림"],["done","올림"],["skip","유튜브엔 안 올림"]]})}${x.yt==="done"?`${F("유튜브 올린 날","ytDate","date")}${F("유튜브 링크","ytLink","url",{ph:"https://youtube.com/shorts/…"})}`:""}`:""}</div>
     <label class="holdck"><input type="checkbox" id="holdCk" ${x.hold?"checked":""}${readOnly?" disabled":""}> 보류·폐기 (보드에서 숨김)</label>
     <div class="doctabs" role="tablist">${tabs.map(k=>`<button type="button" role="tab" data-doc="${k}" aria-selected="${k===docTab}">${DOCS[k]}${String(x.docs[k]||"").trim()?" ●":""}</button>`).join("")}<span class="sp"></span><button type="button" class="btn ghost" id="docCopy">복사</button></div>
     <textarea class="doc" id="docArea" placeholder="${DOCS[docTab]}을 붙여넣거나 여기서 바로 써요."${readOnly?" disabled":""}>${esc(x.docs[docTab]||"")}</textarea>
@@ -1213,7 +1240,7 @@ function drawDrawer(){
    <div class="dr-f">${isNew?`<button class="btn pri" id="createBtn">만들기</button><button class="btn ghost" id="cancelBtn">취소</button>`:`${readOnly?"":`<button class="btn ghost danger" id="delBtn">삭제</button>`}<span class="sp"></span><span class="saved" id="savedMsg">변경하면 자동 저장돼요</span>`}</div></aside>`;
   const L=$("#layer");
   $("#scrim").onclick=closeDrawer;$("#xBtn").onclick=closeDrawer;
-  L.querySelectorAll("[data-k]").forEach(el=>el.addEventListener("input",()=>{let v=el.value;const k=el.dataset.k;if(el.type==="number")v=v===""?null:Number(v);draft[k]=v;change(k==="type"||k==="channel"||k==="brand"||k==="tax"||k==="amount")}));
+  L.querySelectorAll("[data-k]").forEach(el=>el.addEventListener("input",()=>{let v=el.value;const k=el.dataset.k;if(el.type==="number")v=v===""?null:Number(v);draft[k]=v;change(k==="snsId"||k==="yt"||k==="type"||k==="channel"||k==="brand"||k==="tax"||k==="amount")}));
   L.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{draft.col=b.dataset.step;if(openColl==="sales"&&draft.col==="paid"&&!draft.date)draft.date=TODAY;if(openColl==="sns"&&draft.col==="done"&&!draft.date)draft.date=TODAY;change(true)});
   L.querySelectorAll("[data-ci]").forEach(b=>b.onchange=()=>{draft.checks[+b.dataset.ci].done=b.checked;change()});
   L.querySelectorAll("[data-ct]").forEach(b=>b.oninput=()=>{draft.checks[+b.dataset.ct].t=b.value;change()});
@@ -1238,7 +1265,14 @@ const SB_URL="https://dmpfjmcxnvslzsjvhmjh.supabase.co",SB_KEY="sb_publishable_b
 const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true}}):null;
 let uid=null;
 const newId=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)).replace(/-/g,"").slice(0,16);
-async function put(coll,id,body){const{error}=await sb.from("desk_items").upsert({user_id:uid,coll,id,data:body,updated_at:new Date().toISOString()});if(error)throw error}
+async function put(coll,id,body){const{error}=await sb.from("desk_items").upsert({user_id:uid,coll,id,data:body,updated_at:new Date().toISOString()});if(error)throw error;setTimeout(()=>syncLinks(coll,id,body),0)}
+/* 할 일 ↔ 콘텐츠 연결: 할 일을 끝내면 연결된 콘텐츠에 '유튜브 올림'(또는 인스타 업로드 완료)을 표시하고, 반대로 콘텐츠에서 표시하면 연결된 할 일도 완료 */
+function syncLinks(coll,id,b){
+  if(coll==="tasks"&&b.snsId&&b.col==="done"){const x=data.sns.get(b.snsId);if(!x)return;
+    if(b.snsAct==="insta"){if(x.col!=="done")save("sns",x.id,{col:"done",date:x.date||TODAY})}
+    else if(x.yt!=="done")save("sns",x.id,{yt:"done",ytDate:x.ytDate||TODAY})}
+  if(coll==="sns")data.tasks.forEach(t=>{if(t.snsId!==id||t.col==="done")return;const act=t.snsAct||"yt";if((act==="yt"&&b.yt==="done")||(act==="insta"&&b.col==="done"))save("tasks",t.id,{col:"done"})});
+}
 async function save(coll,id,patch){
   if(!db||readOnly)return;
   const cur=data[coll].get(id)||{};const body={...cur,...patch,updated:Date.now()};delete body.id;
