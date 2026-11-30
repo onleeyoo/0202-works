@@ -342,7 +342,8 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .doctabs [data-doc]{border:0;background:none;padding:8px 10px;font-size:12.5px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
 .doctabs [data-doc][aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
 .doctabs .sp{flex:1}
-textarea.doc{width:100%;min-height:320px;border:1px solid var(--line2);border-radius:10px;padding:12px;background:var(--frame);resize:vertical;line-height:1.65;font-size:13px}
+.docstack{display:flex;flex-direction:column;gap:16px}.docsec-h{display:flex;align-items:center;gap:6px;padding:0 2px 6px;border-bottom:1px solid var(--line);margin-bottom:8px}.docsec-h b{font-size:13px}.docsec-h .sp{flex:1}.docsec-h .btn{padding:4px 10px;font-size:12px}
+textarea.doc{width:100%;min-height:90px;overflow:hidden;border:1px solid var(--line2);border-radius:10px;padding:12px;background:var(--frame);resize:vertical;line-height:1.65;font-size:13px}
 .st{width:100%;border-collapse:collapse;font-size:12.5px}
 .st tr{border-bottom:1px solid var(--line);cursor:pointer}
 .st tr:last-child{border-bottom:0}
@@ -1292,8 +1293,8 @@ function drawDrawer(){
     ${F("링크","link","url",{ph:"https://"})}${F("성과","result","text",{ph:"조회 9.3만 · 저장 456"})}
     ${x.channel==="reels"?`${F("유튜브 쇼츠","yt","select",{items:[["","아직 안 올림"],["done","올림"],["skip","유튜브엔 안 올림"]]})}${x.yt==="done"?`${F("유튜브 올린 날","ytDate","date")}${F("유튜브 링크","ytLink","url",{ph:"https://youtube.com/shorts/…"})}`:""}`:""}</div>
     <label class="holdck"><input type="checkbox" id="holdCk" ${x.hold?"checked":""}${readOnly?" disabled":""}> 보류·폐기 (보드에서 숨김)</label>
-    <div class="doctabs" role="tablist">${tabs.map(k=>`<button type="button" role="tab" data-doc="${k}" aria-selected="${k===docTab}">${DOCS[k]}${String(x.docs[k]||"").trim()?" ●":""}</button>`).join("")}<span class="sp"></span><button type="button" class="btn ghost" id="docCopy">복사</button></div>
-    <textarea class="doc" id="docArea" placeholder="${DOCS[docTab]}을 붙여넣거나 여기서 바로 써요."${readOnly?" disabled":""}>${esc(x.docs[docTab]||"")}</textarea>
+    <div class="docstack">${tabs.map(k=>{const v=String(x.docs[k]||"");return `<section class="docsec"><div class="docsec-h"><b>${DOCS[k]}</b><span class="sp"></span><button type="button" class="btn ghost" data-doccopy="${k}">복사</button></div>
+    <textarea class="doc${v.trim()?"":" empty"}" data-docarea="${k}" placeholder="${DOCS[k]}을 붙여넣거나 여기서 바로 써요."${readOnly?" disabled":""}>${esc(v)}</textarea></section>`}).join("")}</div>
     ${x.link&&/^https:\/\//.test(x.link)?`<a class="btn" href="${esc(x.link)}" target="_blank" rel="noopener" style="align-self:flex-start">올린 게시물 열기 ↗</a>`:""}`}
   else{sub="가계부";
     body=`<div class="fields">${F("날짜","date","date")}${F("구분","type","select",{items:[["out","지출"],["in","수입"]]})}${F("분류","cat","select",{items:x.type==="in"?INC:OUTC})}${F("금액 (원)","amount","number")}${F("내용","memo","text",{full:1})}</div>`}
@@ -1310,12 +1311,12 @@ function drawDrawer(){
   L.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{draft.col=b.dataset.step;if(openColl==="sales"&&draft.col==="paid"&&!draft.date)draft.date=TODAY;if(openColl==="sns"&&draft.col==="done"&&!draft.date)draft.date=TODAY;change(true)});
   L.querySelectorAll("[data-ci]").forEach(b=>b.onchange=()=>{draft.checks[+b.dataset.ci].done=b.checked;change()});
   L.querySelectorAll("[data-ct]").forEach(b=>b.oninput=()=>{draft.checks[+b.dataset.ct].t=b.value;change()});
-  L.querySelectorAll("[data-doc]").forEach(b=>b.onclick=()=>{docTab=b.dataset.doc;change(true)});
-  const da=$("#docArea");if(da)da.oninput=()=>{draft.docs={...(draft.docs||{}),[docTab]:da.value};change()};
+  const fit=t=>{t.style.height="auto";t.style.height=Math.max(t.classList.contains("empty")?90:160,t.scrollHeight+4)+"px"};
+  L.querySelectorAll("[data-docarea]").forEach(t=>{fit(t);t.oninput=()=>{t.classList.toggle("empty",!t.value.trim());fit(t);draft.docs={...(draft.docs||{}),[t.dataset.docarea]:t.value};change()}});
+  L.querySelectorAll("[data-doccopy]").forEach(b=>b.onclick=()=>{const da=L.querySelector(`[data-docarea="${b.dataset.doccopy}"]`);const t=da?da.value:"";const done=()=>toast("복사했어요");if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>{da.select();toast("선택됐어요. ⌘C로 복사해 주세요")});else{da.select();toast("선택됐어요. ⌘C로 복사해 주세요")}});
   const pc=$("#paidCk");if(pc)pc.onchange=()=>{draft.paid=pc.checked;if(pc.checked){draft.status="종료";if(!draft.date||draft.date>TODAY)draft.date=TODAY}change(true)};
   const sc2=$("#sentCk");if(sc2)sc2.onchange=()=>{draft.sent=sc2.checked;change()};
   const hc=$("#holdCk");if(hc)hc.onchange=()=>{draft.hold=hc.checked;change()};
-  const dc=$("#docCopy");if(dc)dc.onclick=()=>{const t=da?da.value:"";const done=()=>toast("복사했어요");if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>{da.select();toast("선택됐어요. ⌘C로 복사해 주세요")});else{da.select();toast("선택됐어요. ⌘C로 복사해 주세요")}};
   const ac=$("#addCheck");if(ac)ac.onclick=()=>{draft.checks=draft.checks||[];draft.checks.push({t:"",done:false});change(true);setTimeout(()=>{const ins=L.querySelectorAll("[data-ct]");ins[ins.length-1]?.focus()},0)};
   const cb=$("#createBtn");if(cb)cb.onclick=()=>{if(openColl!=="ledger"&&!String(draft.title||"").trim()){toast("제목을 적어주세요");L.querySelector('[data-k="title"]').focus();return}create(openColl,draft);closeDrawer()};
   const cn=$("#cancelBtn");if(cn)cn.onclick=()=>{$("#layer").innerHTML="";draft=null;openColl=null};
