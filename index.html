@@ -327,7 +327,7 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .srow:hover{border-color:var(--line2)}.st-n{font-weight:400;color:var(--muted);font-size:12px}
 .srow>.st-c{min-width:max-content}
 .st-t{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.st-c{font-size:11.5px;color:var(--muted);font-weight:600}.st-c.dn{color:var(--green-ink)}.st-d{font-size:11.5px;color:var(--muted);text-align:right}
-.pd-h .sp,.vbar .sp{flex:1}.st-c,.stg2{white-space:nowrap}.pboard .col-h{flex-wrap:nowrap}.pboard .col-h .lbl{max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.pd-h .sp,.vbar .sp{flex:1}.st-c,.stg2{white-space:nowrap}.pboard .col-h{flex-wrap:wrap;row-gap:2px}.pboard .col-h .lbl{max-width:100%;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:0}
 @media (max-width:700px){.acct{display:flex;width:100%}.acct button{flex:1;min-width:0;justify-content:center;font-size:12.5px;padding:7px 6px;white-space:nowrap}.acct .al{overflow:hidden;text-overflow:ellipsis}.acct .n{flex:none}.vbar .plink{display:none}.vtabs button small{display:none}.vbar.views{gap:4px}.srow{grid-template-columns:auto minmax(0,1fr) auto}.st-d{display:none}}
 .psh .sp{flex:1}.plink{font-size:12px;font-weight:600;color:var(--fg);text-decoration:none;border:1px solid var(--line2);background:var(--card);border-radius:8px;padding:4px 10px}.plink:hover{border-color:var(--black)}
 .psh .sd{margin:0 3px 0 6px;vertical-align:1px}
@@ -343,6 +343,13 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .doctabs [data-doc]{border:0;background:none;padding:8px 10px;font-size:12.5px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px}
 .doctabs [data-doc][aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
 .doctabs .sp{flex:1}
+.docpre{font-size:12.5px;color:var(--muted);margin:0 2px 8px;line-height:1.5}
+.dtab{width:100%;border-collapse:collapse;font-size:13px;line-height:1.5}
+.dtab th{text-align:left;font-size:11.5px;font-weight:600;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.dtab td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.dtab td.no{width:28px;color:var(--muted);font-weight:700;text-align:center}
+.dtab td:nth-child(2){width:32%;color:var(--muted);font-size:12.5px}
+.dtab td:nth-child(4){width:22%;color:var(--muted);font-size:12.5px}
 .docstack{display:flex;flex-direction:column;gap:16px}.docsec-h{display:flex;align-items:center;gap:6px;padding:0 2px 6px;border-bottom:1px solid var(--line);margin-bottom:8px}.docsec-h b{font-size:13px}.docsec-h .sp{flex:1}.docsec-h .btn{padding:4px 10px;font-size:12px}
 textarea.doc{width:100%;min-height:90px;overflow:hidden;border:1px solid var(--line2);border-radius:10px;padding:12px;background:var(--frame);resize:vertical;line-height:1.65;font-size:13px}
 .st{width:100%;border-collapse:collapse;font-size:12.5px}
@@ -969,7 +976,7 @@ function snsBar(){
   const acct=`<div class="acct" role="tablist" aria-label="계정">${Object.entries(BRANDS).map(([k,v])=>`<button role="tab" data-brand="${k}" aria-selected="${k===brand}" title="${esc(v.desc)}"><span class="al">${v.label}</span><span class="n">${cnt(k)}</span></button>`).join("")}</div>`;
   if(brand!=="pd")return `<div class="vbar">${acct}<span class="sp"></span>${nh||showHold?`<button class="chip" data-hold aria-pressed="${showHold}">보류·폐기 ${nh}</button>`:""}</div>`;
   const nt=inB.filter(x=>!x.hold&&x.channel==="threads"&&x.col!=="done").length;
-  const ny=ytQueue().length;
+  const ny=ytQueue().length+[...data.sns.values()].filter(x=>!x.hold&&brandOf(x)==="pd"&&x.channel==="youtube"&&x.col!=="done").length;
   const views=[["board","보드","개발 · 배포 · 콘텐츠"],["project","프로젝트별","프로그램마다 한 칸"],["youtube","유튜브",ny?`올릴 것 ${ny}`:"쇼츠 배포"],["threads","스레드",nt?`쓸 글 ${nt}`:"목록"]];
   const chs=[["all","모든 채널"],["reels","릴스"],["carousel","캐러셀"],["youtube","쇼츠·유튜브"],["blog","블로그"],["etc","형식 미정"]];
   const fsel=snsView==="board"&&!showHold?`<label class="filter">${ic("filter")}<select id="fprog" aria-label="프로젝트 필터"><option value="all">모든 프로젝트</option>${PROGRAMS.filter(([k])=>!isDead(k)||prog===k).map(([k,l])=>`<option value="${k}" ${prog===k?"selected":""}>${esc(l)}</option>`).join("")}<option value="other" ${prog==="other"?"selected":""}>그 외 콘텐츠</option></select></label>`:"";
@@ -1292,12 +1299,21 @@ function renderLedger(v){
 function openNew(col){const b=BOARDS[tab];openDrawer(b.coll,null,b.newItem(col))}
 function openItem(coll,id){const it=data[coll].get(id);if(it){if(coll==="sns")docTab="plan";openDrawer(coll,id,{...it,checks:it.checks?it.checks.map(c=>({...c})):undefined,docs:it.docs?{...it.docs}:undefined})}}
 let draft=null,dirty=false,saveTimer=null;
-function openDrawer(coll,id,it){openColl=coll;openId=id;draft=it;dirty=false;drawDrawer()}
+function openDrawer(coll,id,it){docEdit=new Set();openColl=coll;openId=id;draft=it;dirty=false;drawDrawer()}
 function closeDrawer(){flush();$("#layer").innerHTML="";openId=null;openColl=null;draft=null}
 function F(label,key,type="text",opts){const v=draft[key]??"";const full=opts&&opts.full?" full":"";const dis=readOnly?" disabled":"";
   if(type==="select")return `<label class="field${full}"><span>${label}</span><select data-k="${key}"${dis}>${opts.items.map(o=>{const[val,l]=Array.isArray(o)?o:[o,o];return `<option value="${esc(val)}" ${String(v)===String(val)?"selected":""}>${esc(l)}</option>`}).join("")}</select></label>`;
   if(type==="area")return `<label class="field${full}"><span>${label}</span><textarea data-k="${key}" class="${opts&&opts.big?"big":""}" placeholder="${esc(opts&&opts.ph||"")}"${dis}>${esc(v)}</textarea></label>`;
   return `<label class="field${full}"><span>${label}</span><input data-k="${key}" type="${type}" value="${esc(v??"")}" ${opts&&opts.list?`list="${opts.list}"`:""} ${type==="number"?'inputmode="numeric"':""} placeholder="${esc(opts&&opts.ph||"")}"${dis}></label>`}
+/* 대본·장표: "# | 화면 | 대사 | 얼터" 형식이면 표로 보여주기 (번호로 시작하지 않는 줄은 앞 줄에 이어 붙임) */
+let docEdit=new Set();
+function docTable(v){
+  const lines=String(v||"").split("\n");const hi=lines.findIndex(l=>/^\s*#\s*\|/.test(l)||/^\s*장\s*\|/.test(l));if(hi<0)return "";
+  const head=lines[hi].split("|").map(c=>c.trim());const pre=lines.slice(0,hi).join("\n").trim();
+  const rows=[];lines.slice(hi+1).forEach(l=>{if(/^\s*\d+\s*\|/.test(l))rows.push(l);else if(rows.length&&l.trim())rows[rows.length-1]+="\n"+l;else if(l.trim())rows.push(l)});
+  if(!rows.length)return "";
+  const cell=c=>esc(c.trim()==="—"||c.trim()==="-"?"":c.trim()).replace(/\n/g,"<br>");
+  return `${pre?`<div class="docpre">${esc(pre).replace(/\n/g,"<br>")}</div>`:""}<div class="tw"><table class="dtab"><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>{const c=r.split("|");while(c.length<head.length)c.push("");const fixed=c.slice(0,head.length-1).concat([c.slice(head.length-1).join("|")]);return `<tr>${fixed.map((x,i)=>`<td class="${i===0?"no":""}">${cell(x)}</td>`).join("")}</tr>`}).join("")}</tbody></table></div>`}
 function drawDrawer(){
   const c=openColl,x=draft;let steps="",body="",sub="";
   const cols=BOARDS[{tasks:"todo",sales:"sales",sns:"sns"}[c]]?.cols;
@@ -1331,8 +1347,8 @@ function drawDrawer(){
     ${F("링크","link","url",{ph:"https://"})}${F("성과","result","text",{ph:"조회 9.3만 · 저장 456"})}
     ${x.channel==="reels"?`${F("유튜브 쇼츠","yt","select",{items:[["","아직 안 올림"],["done","올림"],["skip","유튜브엔 안 올림"]]})}${x.yt==="done"?`${F("유튜브 올린 날","ytDate","date")}${F("유튜브 링크","ytLink","url",{ph:"https://youtube.com/shorts/…"})}`:""}`:""}</div>
     <label class="holdck"><input type="checkbox" id="holdCk" ${x.hold?"checked":""}${readOnly?" disabled":""}> 보류·폐기 (보드에서 숨김)</label>
-    <div class="docstack">${tabs.map(k=>{const v=String(x.docs[k]||"");return `<section class="docsec"><div class="docsec-h"><b>${DOCS[k]}</b><span class="sp"></span><button type="button" class="btn ghost" data-doccopy="${k}">복사</button></div>
-    <textarea class="doc${v.trim()?"":" empty"}" data-docarea="${k}" placeholder="${DOCS[k]}을 붙여넣거나 여기서 바로 써요."${readOnly?" disabled":""}>${esc(v)}</textarea></section>`}).join("")}</div>
+    <div class="docstack">${tabs.map(k=>{const v=String(x.docs[k]||"");const tb=docTable(v),edit=!tb||docEdit.has(k);return `<section class="docsec"><div class="docsec-h"><b>${DOCS[k]}</b><span class="sp"></span>${tb&&!readOnly?`<button type="button" class="btn ghost" data-docedit="${k}">${edit?"표로 보기":"편집"}</button>`:""}<button type="button" class="btn ghost" data-doccopy="${k}">복사</button></div>
+    ${tb&&!edit?tb:""}<textarea ${edit?"":"hidden "}class="doc${v.trim()?"":" empty"}" data-docarea="${k}" placeholder="${DOCS[k]}을 붙여넣거나 여기서 바로 써요."${readOnly?" disabled":""}>${esc(v)}</textarea></section>`}).join("")}</div>
     ${x.link&&/^https:\/\//.test(x.link)?`<a class="btn" href="${esc(x.link)}" target="_blank" rel="noopener" style="align-self:flex-start">올린 게시물 열기 ↗</a>`:""}`}
   else{sub="가계부";
     body=`<div class="fields">${F("날짜","date","date")}${F("구분","type","select",{items:[["out","지출"],["in","수입"]]})}${F("분류","cat","select",{items:x.type==="in"?INC:OUTC})}${F("금액 (원)","amount","number")}${F("내용","memo","text",{full:1})}</div>`}
@@ -1351,6 +1367,7 @@ function drawDrawer(){
   L.querySelectorAll("[data-ct]").forEach(b=>b.oninput=()=>{draft.checks[+b.dataset.ct].t=b.value;change()});
   const fit=t=>{t.style.height="auto";t.style.height=Math.max(t.classList.contains("empty")?90:160,t.scrollHeight+4)+"px"};
   L.querySelectorAll("[data-docarea]").forEach(t=>{fit(t);t.oninput=()=>{t.classList.toggle("empty",!t.value.trim());fit(t);draft.docs={...(draft.docs||{}),[t.dataset.docarea]:t.value};change()}});
+  L.querySelectorAll("[data-docedit]").forEach(b=>b.onclick=()=>{const k=b.dataset.docedit;docEdit.has(k)?docEdit.delete(k):docEdit.add(k);const sc=$("#drb")?.scrollTop;drawDrawer();if(sc)$("#drb").scrollTop=sc});
   L.querySelectorAll("[data-doccopy]").forEach(b=>b.onclick=()=>{const da=L.querySelector(`[data-docarea="${b.dataset.doccopy}"]`);const t=da?da.value:"";const done=()=>toast("복사했어요");if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>{da.select();toast("선택됐어요. ⌘C로 복사해 주세요")});else{da.select();toast("선택됐어요. ⌘C로 복사해 주세요")}});
   const pc=$("#paidCk");if(pc)pc.onchange=()=>{draft.paid=pc.checked;if(pc.checked){draft.status="종료";if(!draft.date||draft.date>TODAY)draft.date=TODAY}change(true)};
   const sc2=$("#sentCk");if(sc2)sc2.onchange=()=>{draft.sent=sc2.checked;change()};
