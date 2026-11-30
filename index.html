@@ -292,6 +292,8 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .lbl{display:inline-flex;align-items:center;font-size:11px;font-weight:700;line-height:1;padding:4px 7px;border-radius:5px;background:var(--tint);color:var(--ink);white-space:nowrap}
 .lbl.plain{background:var(--side);color:var(--muted);font-weight:600}
 .pboard .col-h .lbl{font-size:12.5px;padding:5px 8px}
+.dtog{white-space:nowrap;flex:none;border:1px solid var(--line2);background:var(--card);border-radius:6px;font:inherit;font-size:11px;font-weight:700;color:var(--green-ink);padding:1px 6px;cursor:pointer}.dtog[aria-pressed=true]{background:var(--green);border-color:transparent}
+.addc{display:flex;align-items:center;gap:6px;width:100%;border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;color:var(--muted);padding:9px 10px;border-radius:10px;cursor:pointer;text-align:left}.addc:hover{background:var(--side);color:var(--fg)}
 .stg2{font-style:normal;font-size:11px;color:var(--muted);font-weight:600}
 .phint{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:2px 2px 6px}.phint b{font-size:17px}.phint span{font-size:12px;color:var(--muted)}
 .pgrp{margin:16px 2px 8px;font-size:13px;color:var(--muted);font-weight:700}.pgrp small{font-weight:500}
@@ -760,9 +762,9 @@ function renderProjBoard(v){
     const all=items.filter(x=>progOf(x)===k).sort((a,b)=>ord(b.col)-ord(a.col)||(a.order??0)-(b.order??0));
     const ing=all.filter(x=>x.col!=="done"),dn=all.filter(x=>x.col==="done").sort((a,b)=>(b.date||"").localeCompare(a.date||""));
     const showD=showDoneP.has(k);const nm=PROG[k]?PROG[k].label:"그 외 콘텐츠";
-    return `<section class="col" data-pcol="${k}"><div class="col-h"><span class="lbl" style="${tintStyle(PCOL[k]||"blue")}">${esc(nm)}</span>${PROG[k]?`<em class="stg2">${stageOf(k)}</em>`:""}<span class="n">${ing.length}</span>
+    return `<section class="col" data-pcol="${k}"><div class="col-h"><span class="lbl" style="${tintStyle(PCOL[k]||"blue")}">${esc(nm)}</span>${PROG[k]?`<em class="stg2">${stageOf(k)}</em>`:""}<span class="n">${ing.length}</span>${dn.length?`<button class="dtog" data-pdone="${k}" aria-pressed="${showD}" title="업로드 완료 ${dn.length}개 ${showD?"숨기기":"보기"}">✓ ${dn.length}</button>`:""}
       <span class="acts">${readOnly?"":`<button data-pnewsns="${k}" aria-label="${esc(nm)}에 콘텐츠 추가">${ic("plus")}</button>`}</span></div>
-      <div class="cards">${ing.map(cardHTML).join("")}${dn.length?`<button class="btn ghost moreb" data-pdone="${k}">${showD?"업로드 완료 접기":`업로드 완료 ${dn.length}개 보기`}</button>`:""}${showD?dn.map(cardHTML).join(""):""}${all.length?"":`<div class="empty-col">카드를 끌어오거나 + 로 추가</div>`}</div></section>`}).join("")}</div>`;
+      <div class="cards">${ing.map(cardHTML).join("")}${showD?dn.map(cardHTML).join(""):""}${readOnly?"":`<button class="addc" data-pnewsns="${k}">${ic("plus")}콘텐츠 추가</button>`}</div></section>`}).join("")}</div>`;
   const pb=$("#pboard");let did=null;
   pb.onclick=e=>{const d=e.target.closest("[data-pdone]");if(d){const k=d.dataset.pdone;showDoneP.has(k)?showDoneP.delete(k):showDoneP.add(k);renderView();return}
     const n=e.target.closest("[data-pnewsns]");if(n){const k=n.dataset.pnewsns;openDrawer("sns",null,{...BOARDS.sns.newItem("idea"),program:k});return}
