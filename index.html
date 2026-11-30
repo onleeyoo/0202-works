@@ -138,6 +138,7 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .p3board>.pcol3{flex:1 1 0;max-width:none;min-width:260px}
 .view.fixed>.p3board>.pcol3,.p3board>.pcol3{align-self:stretch}
 .yth{font-size:11.5px;font-weight:500;color:var(--muted);margin-left:8px}
+.pdead{margin-top:6px}.pdead>summary{cursor:pointer;list-style:none}.pdead>summary::-webkit-details-marker{display:none}.pdead .pcard{opacity:.6}
 .p3d{font-size:11px;color:var(--muted);font-weight:500;margin-left:2px}
 .pgrp2{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 .pg-h{display:flex;align-items:center;gap:6px;padding:0 0 4px;flex-wrap:nowrap;min-width:0}.pg-h .lbl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pg-h .stg2,.pg-h .n{white-space:nowrap;flex:none}.pg-h .lbl{font-size:12px;padding:3px 7px}.pg-h .n{font-size:11.5px;color:var(--muted);font-weight:600}
@@ -586,11 +587,12 @@ const PROGRAMS=[
 /* 유정PD 바로가기 */
 const PD_LINKS=[["0202Transition 대시보드","https://onleeyoo.github.io/0202transition/dashboard.html"]];
 /* 프로젝트 단계 (퍼센트 대신 지금 어느 단계인지) — program 컬렉션에 저장, 없으면 기본값 */
-const STAGES=["아이디어","기획","제작","테스트","배포 준비","운영·업데이트"];
+const STAGES=["아이디어","기획","제작","테스트","배포 준비","운영·업데이트","폐기"];
 const STAGE_DEF={transition:"운영·업데이트",swatch:"운영·업데이트",camera:"운영·업데이트",typewriter:"제작",lumetri:"테스트",analyzer:"제작",feedback:"제작",fontsearch:"아이디어",videohelper:"제작",subtitle:"기획"};
 const PLINKS={transition:PD_LINKS};
 const stageOf=k=>(data.program.get(k)||{}).stage||STAGE_DEF[k]||"아이디어";
 const isLive=k=>stageOf(k)==="운영·업데이트";
+const isDead=k=>stageOf(k)==="폐기";
 const KINDS_T=["","제작","배포","운영"];
 const PROG=Object.fromEntries(PROGRAMS.map(([k,l,st])=>[k,{label:l,st}]));
 const TOPIC2PROG={"0202Transition":"transition","0202Swatch":"swatch","Korean Typewriter":"typewriter","카메라 앵글":"camera","0202Lumetri":"lumetri"};
@@ -820,7 +822,7 @@ function renderHomeToday(v){
   const sn=[...data.sns.values()].filter(x=>!x.hold&&x.channel!=="threads"&&["upload","review","make","prep"].includes(x.col)).sort((p,q)=>ord(q.col)-ord(p.col)||(p.order??0)-(q.order??0));
   const thr=[...data.sns.values()].filter(x=>!x.hold&&x.channel==="threads"&&x.col!=="done").length;
   const unsent=[...data.expense.values()].filter(x=>!x.sent),unpaid=[...data.sales.values()].filter(x=>!x.paid);
-  const pj=PROGRAMS.map(([k])=>k).map(k=>({k,open:ptasks(k).filter(x=>x.col!=="done").sort((p,q)=>(p.due||"9").localeCompare(q.due||"9"))})).filter(o=>o.open.length);
+  const pj=PROGRAMS.map(([k])=>k).filter(k=>!isDead(k)).map(k=>({k,open:ptasks(k).filter(x=>x.col!=="done").sort((p,q)=>(p.due||"9").localeCompare(q.due||"9"))})).filter(o=>o.open.length);
   v.innerHTML=`<div class="home"><div class="hcol">
    <section class="hsec"><h3>지금 할 일 <small>${nNow}</small></h3>
     ${readOnly?"":`<label class="hq">${ic("plus")}<input id="hq" placeholder="오늘 할 일을 적고 Enter" autocomplete="off" aria-label="오늘 할 일 추가"></label>`}
@@ -867,8 +869,8 @@ $("#view").addEventListener("click",e=>{
 });
 function renderProjects(v){
   if(projOpen&&PROG[projOpen])return renderProjectPage(v,projOpen);
-  const ks=PROGRAMS.map(([k])=>k);
-  const order=ks.filter(k=>isLive(k)).concat(ks.filter(k=>!isLive(k)));
+  const ks=PROGRAMS.map(([k])=>k),dead=ks.filter(isDead);
+  const order=ks.filter(k=>isLive(k)).concat(ks.filter(k=>!isLive(k)&&!isDead(k)));
   const card=k=>{const its=nextItems(k);const p=PROG[k];const sn=psns(k).filter(x=>x.channel!=="threads");
     return `<section class="pcard${its.length?"":" quiet"}"><div class="pc-h"><span class="sd${isLive(k)?" on":""}"></span><button class="pc-t" data-popen="${k}">${esc(p.label)}</button>${stageSel(k)}</div>
     <div class="pc-m">SNS 진행 ${sn.filter(x=>x.col!=="done").length} · 업로드 ${sn.filter(x=>x.col==="done").length}${plinks(k)?` · ${plinks(k)}`:""}</div>
@@ -876,7 +878,8 @@ function renderProjects(v){
     <div class="pc-f">${readOnly?"":`<button class="btn ghost" data-pnew="${k}">${ic("plus")}할 일</button>`}<span class="sp"></span><button class="btn ghost" data-popen="${k}">열기 →</button></div></section>`};
   v.innerHTML=`<div class="phint"><b>배포 프로그램</b><span>카드 이름을 누르면 프로젝트 페이지가 열려요 · 단계는 오른쪽 위에서 바꿔요</span></div>
   <h4 class="pgrp">운영 중 <small>${order.filter(isLive).length}</small></h4><div class="phome">${order.filter(isLive).map(card).join("")}</div>
-  <h4 class="pgrp">준비 중 <small>${order.filter(k=>!isLive(k)).length}</small></h4><div class="phome">${order.filter(k=>!isLive(k)).map(card).join("")}</div>`;
+  <h4 class="pgrp">준비 중 <small>${order.filter(k=>!isLive(k)).length}</small></h4><div class="phome">${order.filter(k=>!isLive(k)).map(card).join("")}</div>
+  ${dead.length?`<details class="pdead"><summary class="pgrp">폐기 <small>${dead.length}</small><span class="pgd">단계를 다시 바꾸면 돌아와요</span></summary><div class="phome">${dead.map(card).join("")}</div></details>`:""}`;
 }
 /* 프로젝트 페이지: 개발 과정(할 일·단계 기록 + 업무일지의 그날 작업)과 콘텐츠(SNS·블로그)를 탭으로 분리 */
 let projTab="dev";
@@ -969,7 +972,7 @@ function snsBar(){
   const ny=ytQueue().length;
   const views=[["board","보드","개발 · 배포 · 콘텐츠"],["project","프로젝트별","프로그램마다 한 칸"],["youtube","유튜브",ny?`올릴 것 ${ny}`:"쇼츠 배포"],["threads","스레드",nt?`쓸 글 ${nt}`:"목록"]];
   const chs=[["all","모든 채널"],["reels","릴스"],["carousel","캐러셀"],["youtube","쇼츠·유튜브"],["blog","블로그"],["etc","형식 미정"]];
-  const fsel=snsView==="board"&&!showHold?`<label class="filter">${ic("filter")}<select id="fprog" aria-label="프로젝트 필터"><option value="all">모든 프로젝트</option>${PROGRAMS.map(([k,l])=>`<option value="${k}" ${prog===k?"selected":""}>${esc(l)}</option>`).join("")}<option value="other" ${prog==="other"?"selected":""}>그 외 콘텐츠</option></select></label>`:"";
+  const fsel=snsView==="board"&&!showHold?`<label class="filter">${ic("filter")}<select id="fprog" aria-label="프로젝트 필터"><option value="all">모든 프로젝트</option>${PROGRAMS.filter(([k])=>!isDead(k)||prog===k).map(([k,l])=>`<option value="${k}" ${prog===k?"selected":""}>${esc(l)}</option>`).join("")}<option value="other" ${prog==="other"?"selected":""}>그 외 콘텐츠</option></select></label>`:"";
   const csel=snsView!=="threads"&&snsView!=="youtube"&&!showHold?`<label class="filter"><select id="fch" aria-label="채널 필터">${chs.map(([k,l])=>`<option value="${k}" ${filt.sns===k?"selected":""}>${l}</option>`).join("")}</select></label>`:"";
   return `<div class="vbar acctbar">${acct}</div>
   <div class="vbar views"><div class="vtabs" role="tablist" aria-label="보기">${views.map(([k,l,d])=>`<button role="tab" data-sview="${k}" aria-selected="${!showHold&&snsView===k}">${l}<small>${d}</small></button>`).join("")}</div><span class="sp"></span>${fsel}${csel}${nh||showHold?`<button class="chip" data-hold aria-pressed="${showHold}">보류·폐기 ${nh}</button>`:""}<a class="plink" href="${PD_LINKS[0][1]}" target="_blank" rel="noopener">${esc(PD_LINKS[0][0])} ↗</a></div>`;
@@ -978,7 +981,7 @@ function snsBar(){
 let showDoneP=new Set();
 function renderProjBoard(v){
   const items=[...data.sns.values()].filter(x=>match(x)&&passFilter("sns",x)&&(filt.sns==="all"||(x.channel||"etc")===filt.sns));
-  const pk=PROGRAMS.map(([k])=>k),liveK=pk.filter(isLive),newK=pk.filter(k=>!isLive(k)&&(prog==="all"||prog===k||items.some(x=>progOf(x)===k)||ptasks(k).some(t=>t.col!=="done")));
+  const pk=PROGRAMS.map(([k])=>k).filter(k=>!isDead(k)),liveK=pk.filter(isLive),newK=pk.filter(k=>!isLive(k)&&(prog==="all"||prog===k||items.some(x=>progOf(x)===k)||ptasks(k).some(t=>t.col!=="done")));
   const ord=c=>BOARDS.sns.cols.findIndex(z=>z.id===c);
   const colH=k=>{
     const all=items.filter(x=>progOf(x)===k).sort((a,b)=>ord(b.col)-ord(a.col)||(a.order??0)-(b.order??0));
@@ -1012,7 +1015,7 @@ function renderProjBoard(v){
 /* 보드: 개발 · 배포 · 콘텐츠 세 칸. 칸 안에서 프로젝트별로 묶어 지금 해야 하는 일만 보여줌 */
 function renderWorkBoard(v){
   const inP=k=>prog==="all"||prog===k;
-  const pk=PROGRAMS.map(([k])=>k).filter(inP);
+  const pk=PROGRAMS.map(([k])=>k).filter(k=>inP(k)&&!isDead(k));
   const tasks=[...data.tasks.values()].filter(t=>PROG[t.program]&&inP(t.program)&&t.col!=="done"&&!t.archived&&match(t));
   const isDep=t=>t.kind==="배포"||t.kind==="운영";
   const sns=[...data.sns.values()].filter(x=>match(x)&&passFilter("sns",x)&&x.col!=="done"&&(filt.sns==="all"||(x.channel||"etc")===filt.sns)&&(prog==="all"||progOf(x)===prog));
@@ -1301,7 +1304,7 @@ function drawDrawer(){
   if(cols){const idx=cols.findIndex(k=>k.id===x.col);const bl=c==="sns"&&brandOf(x)!=="pd";steps=`<div class="steps">${cols.map((k,i)=>`<button type="button" data-step="${k.id}" class="${i<idx?"done":i===idx?"cur":""}"${readOnly?" disabled":""}><i></i>${bl?BLOGLBL[k.id].replace(/ \(.*/,""):k.label}</button>`).join("")}</div>`}
   if(c==="tasks"){sub="할 일";
     const rfs=parseRefs(x.refs).filter(r=>r.u);
-    body=`<div class="fields">${F("프로젝트","program","select",{items:[["","(없음)"],...PROGRAMS.map(([k,l])=>[k,l])]})}${F("구분","kind","select",{items:KINDS_T.map(k=>[k,k||"(없음)"])})}${F("태그 (쉼표로 구분)","tag","text",{ph:"0202Swatch, 촬영"})}${F("날짜 (시작)","due","date")}${F("끝나는 날 (기간일 때)","dueEnd","date")}${F("연결된 콘텐츠","snsId","select",{full:1,items:[["","(없음)"],...[...data.sns.values()].filter(z=>!z.hold&&brandOf(z)==="pd"&&z.channel!=="threads").sort((a,b)=>(a.title||"").localeCompare(b.title||"")).map(z=>[z.id,`[${(CH[z.channel]||CH.etc).label}] ${z.title||"제목 없음"}`])]})}${x.snsId?F("이 할 일을 끝내면","snsAct","select",{items:[["yt","콘텐츠에 '유튜브 올림' 표시"],["insta","콘텐츠를 '업로드 완료'로"]]}):""}${x.archived?F("보관","archived","select",{items:[["true","보관함에 있음"],["","다시 꺼내기"]]}):""}${F("메모","note","area",{full:1,ph:"자세한 내용"})}${F("자료 (한 줄에 하나: 이름 | 링크)","refs","area",{full:1,ph:"상세페이지 | https://...\n설치 가이드 PDF"})}</div>
+    body=`<div class="fields">${F("프로젝트","program","select",{items:[["","(없음)"],...PROGRAMS.filter(([k])=>!isDead(k)||x.program===k).map(([k,l])=>[k,l])]})}${F("구분","kind","select",{items:KINDS_T.map(k=>[k,k||"(없음)"])})}${F("태그 (쉼표로 구분)","tag","text",{ph:"0202Swatch, 촬영"})}${F("날짜 (시작)","due","date")}${F("끝나는 날 (기간일 때)","dueEnd","date")}${F("연결된 콘텐츠","snsId","select",{full:1,items:[["","(없음)"],...[...data.sns.values()].filter(z=>!z.hold&&brandOf(z)==="pd"&&z.channel!=="threads").sort((a,b)=>(a.title||"").localeCompare(b.title||"")).map(z=>[z.id,`[${(CH[z.channel]||CH.etc).label}] ${z.title||"제목 없음"}`])]})}${x.snsId?F("이 할 일을 끝내면","snsAct","select",{items:[["yt","콘텐츠에 '유튜브 올림' 표시"],["insta","콘텐츠를 '업로드 완료'로"]]}):""}${x.archived?F("보관","archived","select",{items:[["true","보관함에 있음"],["","다시 꺼내기"]]}):""}${F("메모","note","area",{full:1,ph:"자세한 내용"})}${F("자료 (한 줄에 하나: 이름 | 링크)","refs","area",{full:1,ph:"상세페이지 | https://...\n설치 가이드 PDF"})}</div>
     ${rfs.length?`<div class="reflinks">${rfs.map(r=>`<a class="plink" href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t)} ↗</a>`).join("")}</div>`:""}
     <div class="field"><span>체크리스트</span><div class="checks">${(x.checks||[]).map((k,i)=>`<label><input type="checkbox" data-ci="${i}" ${k.done?"checked":""}${readOnly?" disabled":""}><input type="text" data-ct="${i}" value="${esc(k.t)}"${readOnly?" disabled":""}></label>`).join("")}</div>${readOnly?"":`<button class="btn ghost" type="button" id="addCheck" style="align-self:flex-start">${ic("plus")}항목 추가</button>`}</div>`}
   else if(c==="sales"){sub="수입";
@@ -1323,7 +1326,7 @@ function drawDrawer(){
   else if(c==="sns"){x.brand=brandOf(x);if(x.brand!=="pd")x.channel="blog";sub=BRANDS[x.brand].label+" · "+(CH[x.channel]||CH.etc).label;
     x.docs=x.docs||{};const tabs=DOCS_BY[x.channel]||DOCS_BY.etc;if(!tabs.includes(docTab))docTab=tabs[0];
     body=`<div class="nextbox"><label for="nextIn">다음 할 일</label><input id="nextIn" data-k="next" value="${esc(x.next||"")}" placeholder="예: 대본 확정 → 촬영"${readOnly?" disabled":""}></div>
-    <div class="fields">${F("계정","brand","select",{items:Object.entries(BRANDS).map(([k,v])=>[k,v.label])})}${x.brand==="pd"?F("채널","channel","select",{items:Object.entries(CH).map(([k,v])=>[k,v.label])}):F("주제","topic","text",{ph:"마쓰야마, 신혼집, 결혼 준비…"})}${x.brand==="pd"?F("프로그램","program","select",{items:[...PROGRAMS.map(([k,l])=>[k,l]),["other","그 외 콘텐츠·아이디어"]]}):""}${x.brand==="pd"?F("주제","topic","text",{ph:"AI 활용, 채널 이야기, 힉스필드…"}):""}
+    <div class="fields">${F("계정","brand","select",{items:Object.entries(BRANDS).map(([k,v])=>[k,v.label])})}${x.brand==="pd"?F("채널","channel","select",{items:Object.entries(CH).map(([k,v])=>[k,v.label])}):F("주제","topic","text",{ph:"마쓰야마, 신혼집, 결혼 준비…"})}${x.brand==="pd"?F("프로그램","program","select",{items:[...PROGRAMS.filter(([k])=>!isDead(k)||x.program===k).map(([k,l])=>[k,l]),["other","그 외 콘텐츠·아이디어"]]}):""}${x.brand==="pd"?F("주제","topic","text",{ph:"AI 활용, 채널 이야기, 힉스필드…"}):""}
     ${F(x.col==="done"?"업로드일":"업로드 예정일","date","date")}${F("댓글 키워드 (DM)","dm","text",{ph:"예: 카메라"})}
     ${F("링크","link","url",{ph:"https://"})}${F("성과","result","text",{ph:"조회 9.3만 · 저장 456"})}
     ${x.channel==="reels"?`${F("유튜브 쇼츠","yt","select",{items:[["","아직 안 올림"],["done","올림"],["skip","유튜브엔 안 올림"]]})}${x.yt==="done"?`${F("유튜브 올린 날","ytDate","date")}${F("유튜브 링크","ytLink","url",{ph:"https://youtube.com/shorts/…"})}`:""}`:""}</div>
