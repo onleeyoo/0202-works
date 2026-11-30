@@ -137,6 +137,7 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .pgrid>.col{max-width:none;height:480px;max-height:none!important;align-self:stretch!important}
 .p3board>.pcol3{flex:1 1 0;max-width:none;min-width:260px}
 .view.fixed>.p3board>.pcol3,.p3board>.pcol3{align-self:stretch}
+.yth{font-size:11.5px;font-weight:500;color:var(--muted);margin-left:8px}
 .p3d{font-size:11px;color:var(--muted);font-weight:500;margin-left:2px}
 .pgrp2{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 .pg-h{display:flex;align-items:center;gap:6px;padding:0 0 4px;flex-wrap:nowrap;min-width:0}.pg-h .lbl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pg-h .stg2,.pg-h .n{white-space:nowrap;flex:none}.pg-h .lbl{font-size:12px;padding:3px 7px}.pg-h .n{font-size:11.5px;color:var(--muted);font-weight:600}
@@ -929,8 +930,8 @@ function renderYoutube(v){
   const done=[...data.sns.values()].filter(x=>!x.hold&&brandOf(x)==="pd"&&((x.channel==="reels"&&x.yt==="done")||(x.channel==="youtube"&&x.col==="done"))&&match(x)).map(x=>({x,d:x.channel==="reels"?x.ytDate||"":x.date||""})).sort((a,b)=>(b.d||"").localeCompare(a.d||""));
   const tg=x=>{const k=progOf(x);return PROG[k]?PROG[k].label:(x.topic||"")};
   const row=(x,btn,d)=>`<div class="thr-row" data-topen="${esc(x.id)}" role="button" tabindex="0">${d!==undefined?`<span class="dt">${d?fmtD(d):"-"}</span>`:""}<div class="tx"><b>${esc(x.title)||"제목 없음"}</b><small>${[tg(x),x.channel==="reels"&&x.date?`인스타 ${fmtD(x.date)}`:"",d===undefined?x.next:""].filter(Boolean).map(esc).join(" · ")||"&nbsp;"}</small></div>${btn&&!readOnly?btn:""}</div>`;
-  v.innerHTML=snsBar()+`<div class="thl"><div><section class="thc"><h4>유튜브에 올릴 릴스 <small>${q.length}</small></h4>${q.map(x=>row(x,`<button class="btn pri pub" data-ytdone="${esc(x.id)}">유튜브 올림</button><button class="btn ghost pub" data-ytskip="${esc(x.id)}">안 올림</button>`)).join("")||`<div class="empty-col">인스타에 올린 릴스는 다 유튜브에도 올렸어요</div>`}</section>
-   ${soon.length||only.length?`<section class="thc" style="margin-top:14px"><h4>곧 올릴 것 <small>${soon.length+only.length}</small></h4>${soon.map(x=>row(x,"")).join("")}${only.map(x=>row(x,`<button class="btn ghost pub" data-ytonly="${esc(x.id)}">올림</button>`)).join("")}</section>`:""}</div>
+  v.innerHTML=snsBar()+`<div class="thl"><div><section class="thc"><h4>유튜브에 올릴 릴스 <small>${q.length+only.length}</small><span class="yth">인스타 업로드 완료 · 유튜브는 아직</span></h4>${q.map(x=>row(x,`<button class="btn pri pub" data-ytdone="${esc(x.id)}">유튜브 올림</button><button class="btn ghost pub" data-ytskip="${esc(x.id)}">안 올림</button>`)).join("")}${only.map(x=>row(x,`<button class="btn pri pub" data-ytonly="${esc(x.id)}">유튜브 올림</button>`)).join("")}${q.length||only.length?"":`<div class="empty-col">인스타에 올린 릴스는 다 유튜브에도 올렸어요</div>`}</section>
+   <section class="thc" style="margin-top:14px"><h4>곧 올릴 것 <small>${soon.length}</small><span class="yth">릴스 제작 중 · 인스타 올리고 나면 위로 올라가요</span></h4>${soon.map(x=>row(x,"")).join("")||`<div class="empty-col">제작 중인 릴스가 없어요</div>`}</section></div>
    <section class="thc"><h4>유튜브에 올린 것 <small>${done.length}</small></h4>${done.map(o=>row(o.x,"",o.d)).join("")||`<div class="empty-col">아직 없어요</div>`}</section></div>`;
 }
 $("#view").addEventListener("click",e=>{
