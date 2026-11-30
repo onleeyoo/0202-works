@@ -122,6 +122,8 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .filter{position:relative;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:9px;padding:0 10px;font-weight:600;font-size:12.5px;background:var(--frame)}
 .filter select{border:0;background:none;padding:7px 0;font-weight:600;cursor:pointer;max-width:130px}
 .view{flex:1;min-height:0;overflow:auto;padding:8px 22px 22px}
+/* 보드 화면: 페이지는 고정, 각 칸 안에서만 스크롤 */
+@media (min-width:701px){.view.fixed{display:flex;flex-direction:column;overflow:hidden}.view.fixed>*{flex:none}.view.fixed>.board{flex:1 1 auto;min-height:0;align-items:stretch;padding-bottom:6px}.view.fixed>.board>.col{max-height:100%;align-self:flex-start}.view.fixed .cards{overscroll-behavior:contain}}
 /* board */
 .board{display:flex;gap:12px;align-items:flex-start;overflow-x:auto;padding-bottom:10px}
 .col{flex:1 0 228px;max-width:300px;background:var(--col);border:1px solid var(--line);border-radius:14px;padding:10px 8px 10px;display:flex;flex-direction:column;max-height:calc(100vh - 250px)}
@@ -604,6 +606,7 @@ function passFilter(coll,x){const f=filt[{tasks:"todo",sales:"sales",sns:"sns"}[
 function sorted(coll,col){return [...data[coll].values()].filter(x=>x.col===col&&match(x)&&passFilter(coll,x)).sort((a,b)=>(a.order??0)-(b.order??0))}
 
 function renderView(){
+  const vv=$("#view");if(vv)vv.classList.toggle("fixed",(tab==="todo"&&todoView==="board")||(tab==="sns"&&!(brand==="pd"&&snsView==="threads"&&!showHold)));
   const v=$("#view");
   if(!db&&offline){v.innerHTML=`<div class="note-box">저장소에 연결하지 못했어요. 새로고침해 주세요.</div>`;return}
   if(tab==="ledger")return renderLedger(v);
