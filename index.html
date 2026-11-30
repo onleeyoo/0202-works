@@ -58,6 +58,8 @@ body{margin:0}
 .cet{border:0;background:transparent;color:inherit;font:inherit;font-size:12px;text-align:left;padding:0;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
 .ce.isd{opacity:.5}.ce.isd .cet{text-decoration:line-through}
 .cmore{border:0;background:transparent;font:inherit;font-size:11px;color:var(--muted);text-align:left;cursor:pointer;padding:1px 4px}
+.ce[draggable=true]{cursor:grab}.ce.dragging{opacity:.4}
+.cd.cdrop{background:var(--purple);box-shadow:inset 0 0 0 2px var(--purple-ink)}.cal-nd.cdrop{box-shadow:inset 0 0 0 2px var(--purple-ink)}
 .cal-nd{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .cal-nd b{font-size:13px}.cal-ndl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cal-ndl .ce{max-width:260px}
 @media (max-width:700px){.cd{min-height:78px;padding:3px}.cal-w span{padding:6px 4px;text-align:center}.ce{padding:1px 3px}.ce input{display:none}.cet{font-size:10.5px}.cadd{display:none}.seg button{padding:5px 8px}}
@@ -105,6 +107,7 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .sub .date b{font-size:15px;font-weight:700;letter-spacing:-.01em}
 .sub .date small{display:block;color:var(--muted);font-size:11px}
 .vr{width:1px;align-self:stretch;background:var(--line)}
+.bname{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .boardsel{display:flex;align-items:center;gap:8px}
 .boardsel b{font-size:15px;font-weight:700}
 .boardsel select{border:0;background:none;color:var(--muted);font-size:12.5px;font-weight:500;padding:2px 2px;cursor:pointer}
@@ -544,8 +547,8 @@ function renderSub(){
       ${fo?`<label class="filter">${ic("filter")}<select id="fsel" aria-label="필터">${fo.map(([v,l])=>`<option value="${esc(v)}" ${filt[tab]===v?"selected":""}>${esc(l)}</option>`).join("")}</select></label>`:""}
       ${readOnly?"":`<button class="btn pri" data-new="${b.cols[0].id}">${ic("plus")}${tab==="sales"?"매출 추가":"카드 만들기"}</button>`}`;
   $("#sub").innerHTML=`${left}<span class="vr"></span><div class="boardsel"><b>${tab==="sales"?"Sales":rec?"Records":"Board"}</b><span style="color:var(--faint)">–</span>
-    <select id="tabsel" aria-label="보드 바꾸기">${Object.entries(BOARDS).map(([k,v])=>`<option value="${k}" ${k===tab?"selected":""}>${v.name} · ${v.view}</option>`).join("")}</select></div><span class="sp"></span>${right}`;
-  $("#tabsel").onchange=e=>go(e.target.value);
+    <span class="bname">${esc(BOARDS[tab].name)} · ${esc(BOARDS[tab].view)}</span></div><span class="sp"></span>${right}`;
+
   const fs=$("#fsel");if(fs)fs.onchange=e=>{filt[tab]=e.target.value;renderView()};
 }
 $("#sub").addEventListener("click",e=>{
@@ -595,13 +598,13 @@ function renderCal(v){
   Object.values(by).forEach(a=>a.sort((p,q)=>(p.col==="done")-(q.col==="done")||(p.order??0)-(q.order??0)));
   const nodate=items.filter(x=>!x.due&&x.col!=="done");
   const chip=x=>{const tags=String(x.tag||"").split(/[,·]/).map(s=>s.trim()).filter(Boolean);const t=tags[0]?tintOf(tags[0]):"blue";const dn=x.col==="done";
-    return `<div class="ce${dn?" isd":""}" style="${tintStyle(t)}">${readOnly?"":`<input type="checkbox" data-cdone="${esc(x.id)}" ${dn?"checked":""} aria-label="완료">`}<button class="cet" data-copen="${esc(x.id)}" title="${esc(x.title)}">${esc(x.title)||"제목 없음"}</button></div>`};
+    return `<div class="ce${dn?" isd":""}" style="${tintStyle(t)}"${readOnly?"":` draggable="true" data-cdrag="${esc(x.id)}"`}>${readOnly?"":`<input type="checkbox" data-cdone="${esc(x.id)}" ${dn?"checked":""} aria-label="완료">`}<button class="cet" data-copen="${esc(x.id)}" title="${esc(x.title)}">${esc(x.title)||"제목 없음"}</button></div>`};
   const MAX=4;
   v.innerHTML=`<div class="cal" role="grid" aria-label="${y}년 ${mo}월 할 일 달력"><div class="cal-w">${"일월화수목금토".split("").map((w,i)=>`<span class="${i===0?"sun":i===6?"sat":""}">${w}</span>`).join("")}</div>
   <div class="cal-g">${days.map(d=>{const k=iso(d),a=by[k]||[],out=d.getMonth()!==mo-1,open=calDay===k,show=open?a:a.slice(0,MAX);
     return `<div class="cd${out?" out":""}${k===TODAY?" today":""}" data-cday="${k}" role="gridcell"><div class="cd-h"><span class="dn ${d.getDay()===0?"sun":d.getDay()===6?"sat":""}">${d.getDate()}</span>${readOnly?"":`<button class="cadd" data-cnew="${k}" aria-label="${d.getMonth()+1}월 ${d.getDate()}일에 할 일 추가">+</button>`}</div>
     ${show.map(chip).join("")}${!open&&a.length>MAX?`<button class="cmore" data-cmore="${k}">+${a.length-MAX}개 더</button>`:""}${open&&a.length>MAX?`<button class="cmore" data-cmore="">접기</button>`:""}</div>`}).join("")}</div></div>
-  ${nodate.length?`<div class="cal-nd"><b>날짜 없는 할 일 ${nodate.length}</b><div class="cal-ndl">${nodate.map(chip).join("")}</div></div>`:""}`;
+  ${nodate.length||!readOnly?`<div class="cal-nd" data-cday=""><b>날짜 없는 할 일 ${nodate.length}</b>${readOnly?"":`<small class="hint"> · 여기로 끌어오면 날짜가 빠져요</small>`}<div class="cal-ndl">${nodate.map(chip).join("")}</div></div>`:""}`;
   v.onclick=null;
 }
 $("#view").addEventListener("click",e=>{
@@ -611,6 +614,18 @@ $("#view").addEventListener("click",e=>{
   const m=e.target.closest("[data-cmore]");if(m){calDay=m.dataset.cmore||null;renderView();return}
   const n=e.target.closest("[data-cnew]");if(n){openDrawer("tasks",null,{...BOARDS.todo.newItem("todo"),due:n.dataset.cnew});return}
 });
+/* 달력 드래그앤드롭: 카드를 다른 날짜 칸으로 끌면 날짜 변경 (기간 일정은 기간 유지) */
+let calDrag=null;
+const addDays=(d,n)=>{const t=new Date(d+"T00:00");t.setDate(t.getDate()+n);return t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate())};
+const dayDiff=(a,b)=>Math.round((new Date(b+"T00:00")-new Date(a+"T00:00"))/864e5);
+$("#view").addEventListener("dragstart",e=>{if(tab!=="todo"||todoView!=="cal")return;const c=e.target.closest("[data-cdrag]");if(!c)return;calDrag=c.dataset.cdrag;c.classList.add("dragging");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",calDrag)}catch(_){}});
+$("#view").addEventListener("dragend",()=>{calDrag=null;document.querySelectorAll(".ce.dragging,.cdrop").forEach(n=>n.classList.remove("dragging","cdrop"))});
+$("#view").addEventListener("dragover",e=>{if(!calDrag)return;const d=e.target.closest("[data-cday]");if(!d)return;e.preventDefault();e.dataTransfer.dropEffect="move";document.querySelectorAll(".cdrop").forEach(n=>n!==d&&n.classList.remove("cdrop"));d.classList.add("cdrop")});
+$("#view").addEventListener("dragleave",e=>{const d=e.target.closest("[data-cday]");if(d&&!d.contains(e.relatedTarget))d.classList.remove("cdrop")});
+$("#view").addEventListener("drop",e=>{if(!calDrag)return;const d=e.target.closest("[data-cday]");if(!d)return;e.preventDefault();const x=data.tasks.get(calDrag);calDrag=null;d.classList.remove("cdrop");if(!x)return;
+  const to=d.dataset.cday;if((x.due||"")===to)return;
+  let patch;if(!to)patch={due:"",dueEnd:""};else{const span=x.due&&x.dueEnd&&x.dueEnd>x.due?dayDiff(x.due,x.dueEnd):0;patch={due:to,dueEnd:span?addDays(to,span):""}}
+  save("tasks",x.id,patch);toast(to?`${+to.slice(5,7)}월 ${+to.slice(8)}일로 옮겼어요`:"날짜를 뺐어요")});
 $("#view").addEventListener("change",e=>{const c=e.target.closest("[data-cdone]");if(!c||tab!=="todo")return;save("tasks",c.dataset.cdone,{col:c.checked?"done":"todo"})});
 /* 스레드: 업로드가 잦고 순서가 자주 바뀌어서 보드 대신 목록 (쓸 글 / 발행한 글) */
 /* ---------- 프로젝트 (유정PD 배포 프로그램) ---------- */
