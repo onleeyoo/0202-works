@@ -434,6 +434,18 @@ textarea.doc{width:100%;min-height:320px;border:1px solid var(--line2);border-ra
 .st th{white-space:nowrap}
 .dist{display:flex;gap:10px;font-size:11.5px;color:var(--faint);font-weight:600}.dist .on{color:var(--green-ink)}
 .thr-row .pub+.pub{margin-left:-4px}
+.subnav{display:flex;flex-direction:column;gap:1px;margin:0 0 4px 18px;border-left:1px solid var(--line2);padding-left:6px;min-width:0}
+.subnav .nav.nsub{width:100%;min-height:0;height:auto;margin:0;padding:5px 10px;font-size:12.5px;font-weight:500;color:var(--muted);line-height:1.4}.subnav .nav.nsub .ct{font-size:11.5px}.nav.nsub[aria-current="page"]{color:var(--fg)}
+.bottomnav .subnav{display:none}
+@media (min-width:861px){.acct,.acctbar{display:none!important}}
+.psec2{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.ps-h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted);padding:0 0 4px}.ps-h .n{font-weight:500;color:var(--faint)}.ps-h .sp{flex:1}.ps-c{padding:6px 2px 0}
+.ps-add{border:0;background:none;color:var(--muted);width:20px;height:20px;border-radius:6px;display:grid;place-items:center;cursor:pointer}.ps-add:hover{background:var(--side);color:var(--fg)}.ps-add svg.i{width:14px;height:14px}
+.ps-e{font-size:11.5px;color:var(--faint);padding:2px 0 2px}
+.ptrow{display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-top:1px solid var(--line)}.ptrow:first-of-type{border-top:0}
+.ptrow input{margin:2px 0 0;width:15px;height:15px;flex:none;accent-color:var(--accent);cursor:pointer}
+.pt-t{flex:1;min-width:0;border:0;background:none;padding:0;text-align:left;font:inherit;color:var(--fg);cursor:pointer}.pt-t b{display:block;font-size:12.5px;font-weight:600;line-height:1.35}.pt-t small{display:block;font-size:11px;color:var(--muted)}.pt-t:hover b{color:var(--accent)}
+.ptrow.late .pt-t small{color:var(--bad)}
 /* ---- 오늘 ---- */
 .home{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:16px;align-items:start;max-width:1180px}
 .hcol{display:flex;flex-direction:column;gap:16px;min-width:0}
@@ -592,15 +604,18 @@ $("#themeBtn").onclick=()=>{const cur=document.documentElement.dataset.theme||"l
 
 /* ---------- nav ---------- */
 const openCount=k=>k==="home"?(b=>b.over.length+b.today.length)(taskBuckets()):k==="todo"?0:k==="sns"?[...data.sns.values()].filter(x=>x.col!=="done"&&!x.hold).length:k==="sales"?[...data.sales.values()].filter(x=>!x.paid).length:0;
-const navBtn=k=>{const b=BOARDS[k],ct=openCount(k);return `<button class="nav" data-tab="${k}" ${k===tab?'aria-current="page"':""}>${ic(b.icon)}${b.name}<span class="ct">${ct||""}</span></button>`};
+const navBtn=k=>{const b=BOARDS[k],ct=k==="sns"?0:openCount(k);return `<button class="nav${k==="sns"?" grp":""}" data-tab="${k}" ${k===tab&&k!=="sns"?'aria-current="page"':""}>${ic(b.icon)}${b.name}<span class="ct">${ct||""}</span></button>`};
+/* SNS 운영 아래 계정별 하위 메뉴 */
+function snsSubNav(){const live=[...data.sns.values()].filter(x=>!x.hold&&x.col!=="done");
+  return `<div class="subnav">${Object.entries(BRANDS).map(([k,v])=>{const n=live.filter(x=>brandOf(x)===k).length;return `<button class="nav nsub" data-tab="sns" data-navbrand="${k}" ${tab==="sns"&&brand===k?'aria-current="page"':""}>${esc(v.label)}<span class="ct">${n||""}</span></button>`}).join("")}</div>`}
 function renderNav(){
-  $("#navTop").innerHTML=navBtn("home")+navBtn("todo")+`<h6>업무</h6>`+navBtn("projects")+navBtn("sns")+navBtn("sales")+`<h6>기록</h6>`+navBtn("journal")+navBtn("ledger");
+  $("#navTop").innerHTML=navBtn("home")+navBtn("todo")+`<h6>업무</h6>`+navBtn("projects")+navBtn("sns")+snsSubNav()+navBtn("sales")+`<h6>기록</h6>`+navBtn("journal")+navBtn("ledger");
   $("#navBottom").innerHTML=Object.keys(BOARDS).map(navBtn).join("");
   const late=taskBuckets().over.length;
   $("#bell").innerHTML=ic("bell")+(late?`<span class="badge">${late}</span>`:"");
 }
 function go(t){tab=t;try{history.replaceState(null,"","#"+t)}catch(_){location.hash=t}render()}
-document.addEventListener("click",e=>{const n=e.target.closest("[data-tab]");if(n)go(n.dataset.tab)});
+document.addEventListener("click",e=>{const n=e.target.closest("[data-tab]");if(!n)return;if(n.dataset.navbrand){brand=n.dataset.navbrand;showHold=false;filt.sns="all";try{localStorage.setItem("desk-brand",brand)}catch(_){}}go(n.dataset.tab)});
 $("#bell").onclick=()=>go("home");
 addEventListener("hashchange",()=>{const t=location.hash.slice(1);if(BOARDS[t]&&t!==tab){tab=t;render()}});
 $("#q").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();renderView()});
@@ -618,7 +633,7 @@ function renderSub(){
   const d=new Date(),b=BOARDS[tab];
   const fo=filterOptions();
   const rec=tab==="ledger"||tab==="journal"||tab==="sales";
-  const left=`<div class="ttl"><b>${esc(b.name)}</b><small>${rec?(tab==="sales"&&salesMode==="year"?`${month.slice(0,4)}년`:`${month.slice(0,4)}년 ${+month.slice(5)}월`):tab==="home"?`${d.getMonth()+1}월 ${d.getDate()}일 ${"일월화수목금토"[d.getDay()]}요일`:tab==="projects"&&projOpen&&PROG[projOpen]?esc(PROG[projOpen].label):""}</small></div>`;
+  const left=`<div class="ttl"><b>${esc(b.name)}</b><small>${rec?(tab==="sales"&&salesMode==="year"?`${month.slice(0,4)}년`:`${month.slice(0,4)}년 ${+month.slice(5)}월`):tab==="home"?`${d.getMonth()+1}월 ${d.getDate()}일 ${"일월화수목금토"[d.getDay()]}요일`:tab==="projects"&&projOpen&&PROG[projOpen]?esc(PROG[projOpen].label):tab==="sns"?esc(BRANDS[brand].label):""}</small></div>`;
   const right=rec
     ?`${tab==="sales"?`<div class="seg" role="tablist" aria-label="보기"><button role="tab" data-smode="month" aria-selected="${salesMode==="month"}">월별</button><button role="tab" data-smode="year" aria-selected="${salesMode==="year"}">연도별</button></div>`:""}${tab==="sales"&&salesMode==="year"?`<button class="btn ghost" data-m="-12" aria-label="이전 해">‹ 이전 해</button><button class="btn ghost" data-m="12" aria-label="다음 해">다음 해 ›</button>`:`<button class="btn ghost" data-m="-1" aria-label="이전 달">‹ 이전 달</button><button class="btn ghost" data-m="1" aria-label="다음 달">다음 달 ›</button>`}${tab==="journal"?`<button class="btn" data-jtoday>오늘</button>`:""}${tab==="sales"?`<button class="btn" data-mnow>${salesMode==="year"?"올해":"이번 달"}</button>${readOnly?"":`<button class="btn" data-newexp>${ic("plus")}지출</button><button class="btn pri" data-new="x">${ic("plus")}수입</button>`}`:""}`
     :tab==="projects"?(projOpen&&!readOnly?`<button class="btn" data-psns="${projOpen}">SNS 보드에서 보기</button><button class="btn pri" data-pnew="${projOpen}">${ic("plus")}할 일·단계 추가</button>`:"")
@@ -910,7 +925,7 @@ function snsBar(){
   const chs=[["all","모든 채널"],["reels","릴스"],["carousel","캐러셀"],["youtube","쇼츠·유튜브"],["blog","블로그"],["etc","형식 미정"]];
   const fsel=snsView==="board"&&!showHold?`<label class="filter">${ic("filter")}<select id="fprog" aria-label="프로젝트 필터"><option value="all">모든 프로젝트</option>${PROGRAMS.map(([k,l])=>`<option value="${k}" ${prog===k?"selected":""}>${esc(l)}</option>`).join("")}<option value="other" ${prog==="other"?"selected":""}>그 외 콘텐츠</option></select></label>`:"";
   const csel=snsView!=="threads"&&snsView!=="youtube"&&!showHold?`<label class="filter"><select id="fch" aria-label="채널 필터">${chs.map(([k,l])=>`<option value="${k}" ${filt.sns===k?"selected":""}>${l}</option>`).join("")}</select></label>`:"";
-  return `<div class="vbar">${acct}</div>
+  return `<div class="vbar acctbar">${acct}</div>
   <div class="vbar views"><div class="vtabs" role="tablist" aria-label="보기">${views.map(([k,l,d])=>`<button role="tab" data-sview="${k}" aria-selected="${!showHold&&snsView===k}">${l}<small>${d}</small></button>`).join("")}</div><span class="sp"></span>${fsel}${csel}${nh||showHold?`<button class="chip" data-hold aria-pressed="${showHold}">보류·폐기 ${nh}</button>`:""}<a class="plink" href="${PD_LINKS[0][1]}" target="_blank" rel="noopener">${esc(PD_LINKS[0][0])} ↗</a></div>`;
 }
 /* 프로젝트별 보기: 트렐로 리스트 = 프로그램, 카드를 다른 칸으로 끌면 프로그램이 바뀜 */
@@ -925,9 +940,16 @@ function renderProjBoard(v){
     const showD=showDoneP.has(k);const nm=PROG[k]?PROG[k].label:"그 외 콘텐츠";
     return `<section class="col" data-pcol="${k}"><div class="col-h"><span class="lbl" style="${tintStyle(PCOL[k]||"blue")}">${esc(nm)}</span>${PROG[k]?`<em class="stg2">${stageOf(k)}</em>`:""}<span class="n">${ing.length}</span>${dn.length?`<button class="dtog" data-pdone="${k}" aria-pressed="${showD}" title="업로드 완료 ${dn.length}개 ${showD?"숨기기":"보기"}">✓ ${dn.length}</button>`:""}
       <span class="acts">${readOnly?"":`<button data-pnewsns="${k}" aria-label="${esc(nm)}에 콘텐츠 추가">${ic("plus")}</button>`}</span></div>
-      <div class="cards">${ing.map(cardHTML).join("")}${showD?dn.map(cardHTML).join(""):""}${readOnly?"":`<button class="addc" data-pnewsns="${k}">${ic("plus")}새 페이지</button>`}</div></section>`}).join("")}</div>`;
+      <div class="cards">${PROG[k]?(()=>{const ts=ptasks(k).filter(t=>t.col!=="done"&&match(t)).sort((a,b)=>(a.due||"9").localeCompare(b.due||"9"));
+        const dev=ts.filter(t=>t.kind!=="배포"&&t.kind!=="운영"),dep=ts.filter(t=>t.kind==="배포"||t.kind==="운영");
+        const trow=t=>{const ch=t.checks||[],dn2=ch.filter(c=>c.done).length;return `<div class="ptrow${t.due&&t.due<TODAY?" late":""}">${readOnly?"":`<input type="checkbox" data-ptdone="${esc(t.id)}" aria-label="${esc(t.title)} 완료">`}<button class="pt-t" data-ptopen="${esc(t.id)}"><b>${esc(t.title)}</b>${ch.length||t.due?`<small>${[t.due?fmtD(t.due):"",ch.length?`체크 ${dn2}/${ch.length}`:""].filter(Boolean).join(" · ")}</small>`:""}</button></div>`};
+        const sec=(l,arr,kind)=>`<div class="psec2"><div class="ps-h">${l}<span class="n">${arr.length}</span><span class="sp"></span>${readOnly?"":`<button class="ps-add" data-ptnew="${k}|${kind}" aria-label="${l} 할 일 추가">${ic("plus")}</button>`}</div>${arr.map(trow).join("")||`<div class="ps-e">없음</div>`}</div>`;
+        return sec("개발",dev,"제작")+sec("배포",dep,"배포")+`<div class="ps-h ps-c">콘텐츠<span class="n">${ing.length}</span></div>`})():""}${ing.map(cardHTML).join("")}${showD?dn.map(cardHTML).join(""):""}${readOnly?"":`<button class="addc" data-pnewsns="${k}">${ic("plus")}새 콘텐츠</button>`}</div></section>`}).join("")}</div>`;
   const pb=$("#pboard");let did=null;
-  pb.onclick=e=>{const d=e.target.closest("[data-pdone]");if(d){const k=d.dataset.pdone;showDoneP.has(k)?showDoneP.delete(k):showDoneP.add(k);renderView();return}
+  pb.onchange=e=>{const c=e.target.closest("[data-ptdone]");if(c){save("tasks",c.dataset.ptdone,{col:"done"});toast("완료!")}};
+  pb.onclick=e=>{if(e.target.closest("[data-ptdone]"))return;const to=e.target.closest("[data-ptopen]");if(to){openItem("tasks",to.dataset.ptopen);return}
+    const tn=e.target.closest("[data-ptnew]");if(tn){const[k,kind]=tn.dataset.ptnew.split("|");openDrawer("tasks",null,{...BOARDS.todo.newItem("todo"),program:k,kind,tag:PROG[k].label});return}
+    const d=e.target.closest("[data-pdone]");if(d){const k=d.dataset.pdone;showDoneP.has(k)?showDoneP.delete(k):showDoneP.add(k);renderView();return}
     const n=e.target.closest("[data-pnewsns]");if(n){const k=n.dataset.pnewsns;openDrawer("sns",null,{...BOARDS.sns.newItem("idea"),program:k});return}
     const c=e.target.closest(".card");if(c)openItem("sns",c.dataset.id)};
   if(readOnly)return;
