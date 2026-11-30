@@ -219,7 +219,9 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .field textarea.big{min-height:260px;font-size:13px}
 .checks{display:flex;flex-direction:column;gap:6px}
 .checks label{display:flex;gap:8px;align-items:center}
-.checks label input[type=text]{flex:1;border:0;border-bottom:1px solid var(--line);background:none;padding:3px 0;border-radius:0}
+.checks label{min-width:0}.checks input[type=checkbox]{width:16px;height:16px;flex:none;padding:0;margin:0;accent-color:var(--accent)}.drawer{overflow-x:hidden}.drawer .fields{grid-template-columns:repeat(2,minmax(0,1fr))}.drawer .field{min-width:0}
+@media (max-width:860px){.drawer .fields{grid-template-columns:1fr}}
+.checks label input[type=text]{min-width:0;flex:1;border:0;border-bottom:1px solid var(--line);background:none;padding:3px 0;border-radius:0}
 .dr-f{display:flex;gap:8px;padding:12px 20px;border-top:1px solid var(--line);flex-wrap:wrap}
 .dr-f .sp{flex:1}
 .saved{font-size:11.5px;color:var(--muted);align-self:center}
