@@ -623,6 +623,17 @@ const progOf=x=>PROG[x.program]?x.program:x.program==="other"?"other":(TOPIC2PRO
 let prog="all",snsView="board",projOpen=null;try{const v=localStorage.getItem("desk-prog");if(v&&(PROG[v]||v==="other"))prog=v;const w=localStorage.getItem("desk-sview");if(w==="board"||w==="project"||w==="threads"||w==="youtube")snsView=w}catch(_){}
 /* 프로젝트 라벨 색 (트렐로 라벨처럼) */
 const PCOL={transition:"purple",swatch:"peach",camera:"cyan",typewriter:"orange",lumetri:"blue",analyzer:"green",feedback:"red",fontsearch:"orange",videohelper:"blue",subtitle:"green"};
+/* 페이지에서 직접 추가한 프로젝트·구분 (program 컬렉션: 프로젝트는 custom:true + label, 구분은 _kinds.list) */
+function applyCustom(){
+  data.program.forEach((v,k)=>{if(!v.custom||!v.label)return;if(PROG[k]){PROG[k].label=v.label;const r=PROGRAMS.find(x=>x[0]===k);if(r)r[1]=v.label;return}
+    PROGRAMS.push([k,v.label,"준비 중"]);PROG[k]={label:v.label,st:"준비 중"};PCOL[k]=tintOf(v.label)});
+  const kd=data.program.get("_kinds");(kd&&kd.list||[]).forEach(n=>{if(n&&!KINDS_T.includes(n))KINDS_T.push(n)})}
+async function addCat(key){
+  const isK=key==="kind";const name=(prompt(isK?"새 구분 이름":"새 프로젝트 이름")||"").trim();if(!name)return null;
+  if(isK){if(!KINDS_T.includes(name)){KINDS_T.push(name);const body={list:KINDS_T.filter(Boolean),updated:Date.now()};data.program.set("_kinds",{...body,id:"_kinds"});put("program","_kinds",body).catch(handleWriteErr)}toast(`구분 '${name}' 추가했어요`);return name}
+  const ex=PROGRAMS.find(([,l])=>l===name);if(ex)return ex[0];
+  const k="p"+Date.now().toString(36);const body={label:name,custom:true,stage:"아이디어",updated:Date.now()};
+  data.program.set(k,{...body,id:k});applyCustom();put("program",k,body).catch(handleWriteErr);renderNav();toast(`프로젝트 '${name}' 추가했어요`);return k}
 const brandOf=x=>BRANDS[x.brand]?x.brand:(x.topic==="여행"?"bok":"pd");
 const BLOGLBL={idea:"아이디어",prep:"준비 (사진·자료)",make:"초안 작성",review:"검토",upload:"발행 예정",done:"발행 완료"};
 let brand="pd",showHold=false,showAllDone=false,todoView="cal",calM=TODAY.slice(0,7),calDay=null;try{const v=localStorage.getItem("desk-tview");if(v==="board"||v==="cal")todoView=v}catch(_){}try{const b=localStorage.getItem("desk-brand");if(BRANDS[b])brand=b}catch(_){}
@@ -1366,7 +1377,7 @@ function drawDrawer(){
   if(cols){const idx=cols.findIndex(k=>k.id===x.col);const bl=c==="sns"&&brandOf(x)!=="pd";steps=`<div class="steps">${cols.map((k,i)=>`<button type="button" data-step="${k.id}" class="${i<idx?"done":i===idx?"cur":""}"${readOnly?" disabled":""}><i></i>${bl?BLOGLBL[k.id].replace(/ \(.*/,""):k.label}</button>`).join("")}</div>`}
   if(c==="tasks"){sub="할 일";
     const rfs=parseRefs(x.refs).filter(r=>r.u);
-    body=`<div class="fields">${F("프로젝트","program","select",{items:[["","(없음)"],...PROGRAMS.filter(([k])=>!isDead(k)||x.program===k).map(([k,l])=>[k,l])]})}${F("구분","kind","select",{items:KINDS_T.map(k=>[k,k||"(없음)"])})}${F("태그 (쉼표로 구분)","tag","text",{ph:"0202Swatch, 촬영"})}${F("날짜 (시작)","due","date")}${F("끝나는 날 (기간일 때)","dueEnd","date")}${F("연결된 콘텐츠","snsId","select",{full:1,items:[["","(없음)"],...[...data.sns.values()].filter(z=>!z.hold&&brandOf(z)==="pd"&&z.channel!=="threads").sort((a,b)=>(a.title||"").localeCompare(b.title||"")).map(z=>[z.id,`[${(CH[z.channel]||CH.etc).label}] ${z.title||"제목 없음"}`])]})}${x.snsId?F("이 할 일을 끝내면","snsAct","select",{items:[["yt","콘텐츠에 '유튜브 올림' 표시"],["insta","콘텐츠를 '업로드 완료'로"]]}):""}${x.archived?F("보관","archived","select",{items:[["true","보관함에 있음"],["","다시 꺼내기"]]}):""}${F("메모","note","area",{full:1,ph:"자세한 내용"})}${F("자료 (한 줄에 하나: 이름 | 링크)","refs","area",{full:1,ph:"상세페이지 | https://...\n설치 가이드 PDF"})}</div>
+    body=`<div class="fields">${F("프로젝트","program","select",{items:[["","(없음)"],...PROGRAMS.filter(([k])=>!isDead(k)||x.program===k).map(([k,l])=>[k,l]),["__new","＋ 새 프로젝트 추가…"]]})}${F("구분","kind","select",{items:[...KINDS_T.map(k=>[k,k||"(없음)"]),...(x.kind&&!KINDS_T.includes(x.kind)?[[x.kind,x.kind]]:[]),["__new","＋ 새 구분 추가…"]]})}${F("태그 (쉼표로 구분)","tag","text",{ph:"0202Swatch, 촬영"})}${F("날짜 (시작)","due","date")}${F("끝나는 날 (기간일 때)","dueEnd","date")}${F("연결된 콘텐츠","snsId","select",{full:1,items:[["","(없음)"],...[...data.sns.values()].filter(z=>!z.hold&&brandOf(z)==="pd"&&z.channel!=="threads").sort((a,b)=>(a.title||"").localeCompare(b.title||"")).map(z=>[z.id,`[${(CH[z.channel]||CH.etc).label}] ${z.title||"제목 없음"}`])]})}${x.snsId?F("이 할 일을 끝내면","snsAct","select",{items:[["yt","콘텐츠에 '유튜브 올림' 표시"],["insta","콘텐츠를 '업로드 완료'로"]]}):""}${x.archived?F("보관","archived","select",{items:[["true","보관함에 있음"],["","다시 꺼내기"]]}):""}${F("메모","note","area",{full:1,ph:"자세한 내용"})}${F("자료 (한 줄에 하나: 이름 | 링크)","refs","area",{full:1,ph:"상세페이지 | https://...\n설치 가이드 PDF"})}</div>
     ${rfs.length?`<div class="reflinks">${rfs.map(r=>`<a class="plink" href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t)} ↗</a>`).join("")}</div>`:""}
     <div class="field"><span>체크리스트</span><div class="checks">${(x.checks||[]).map((k,i)=>`<label><input type="checkbox" data-ci="${i}" ${k.done?"checked":""}${readOnly?" disabled":""}><input type="text" data-ct="${i}" value="${esc(k.t)}"${readOnly?" disabled":""}></label>`).join("")}</div>${readOnly?"":`<button class="btn ghost" type="button" id="addCheck" style="align-self:flex-start">${ic("plus")}항목 추가</button>`}</div>`}
   else if(c==="sales"){sub="수입";
@@ -1388,7 +1399,7 @@ function drawDrawer(){
   else if(c==="sns"){x.brand=brandOf(x);if(x.brand!=="pd")x.channel="blog";sub=BRANDS[x.brand].label+" · "+(CH[x.channel]||CH.etc).label;
     x.docs=x.docs||{};const tabs=DOCS_BY[x.channel]||DOCS_BY.etc;if(!tabs.includes(docTab))docTab=tabs[0];
     body=`<div class="nextbox"><label for="nextIn">다음 할 일</label><input id="nextIn" data-k="next" value="${esc(x.next||"")}" placeholder="예: 대본 확정 → 촬영"${readOnly?" disabled":""}></div>
-    <div class="fields">${F("계정","brand","select",{items:Object.entries(BRANDS).map(([k,v])=>[k,v.label])})}${x.brand==="pd"?F("채널","channel","select",{items:Object.entries(CH).map(([k,v])=>[k,v.label])}):F("주제","topic","text",{ph:"마쓰야마, 신혼집, 결혼 준비…"})}${x.brand==="pd"?F("프로그램","program","select",{items:[...PROGRAMS.filter(([k])=>!isDead(k)||x.program===k).map(([k,l])=>[k,l]),["other","그 외 콘텐츠·아이디어"]]}):""}${x.brand==="pd"?F("주제","topic","text",{ph:"AI 활용, 채널 이야기, 힉스필드…"}):""}
+    <div class="fields">${F("계정","brand","select",{items:Object.entries(BRANDS).map(([k,v])=>[k,v.label])})}${x.brand==="pd"?F("채널","channel","select",{items:Object.entries(CH).map(([k,v])=>[k,v.label])}):F("주제","topic","text",{ph:"마쓰야마, 신혼집, 결혼 준비…"})}${x.brand==="pd"?F("프로그램","program","select",{items:[...PROGRAMS.filter(([k])=>!isDead(k)||x.program===k).map(([k,l])=>[k,l]),["other","그 외 콘텐츠·아이디어"],["__new","＋ 새 프로젝트 추가…"]]}):""}${x.brand==="pd"?F("주제","topic","text",{ph:"AI 활용, 채널 이야기, 힉스필드…"}):""}
     ${F(x.col==="done"?"업로드일":"업로드 예정일","date","date")}${F("댓글 키워드 (DM)","dm","text",{ph:"예: 카메라"})}
     ${F("링크","link","url",{ph:"https://"})}${F("성과","result","text",{ph:"조회 9.3만 · 저장 456"})}
     ${x.channel==="reels"?`${F("유튜브 쇼츠","yt","select",{items:[["","아직 안 올림"],["done","올림"],["skip","유튜브엔 안 올림"]]})}${x.yt==="done"?`${F("유튜브 올린 날","ytDate","date")}${F("유튜브 링크","ytLink","url",{ph:"https://youtube.com/shorts/…"})}`:""}`:""}</div>
@@ -1407,7 +1418,8 @@ function drawDrawer(){
    <div class="dr-f">${isNew?`<button class="btn pri" id="createBtn">만들기</button><button class="btn ghost" id="cancelBtn">취소</button>`:`${readOnly?"":`<button class="btn ghost danger" id="delBtn">삭제</button>`}<span class="sp"></span><span class="saved" id="savedMsg">변경하면 자동 저장돼요</span>`}</div></aside>`;
   const L=$("#layer");
   $("#scrim").onclick=closeDrawer;$("#xBtn").onclick=closeDrawer;
-  L.querySelectorAll("[data-k]").forEach(el=>el.addEventListener("input",()=>{let v=el.value;const k=el.dataset.k;if(el.type==="number")v=v===""?null:Number(v);draft[k]=v;change(k==="snsId"||k==="yt"||k==="type"||k==="channel"||k==="brand"||k==="tax"||k==="amount")}));
+  L.querySelectorAll("[data-k]").forEach(el=>el.addEventListener("input",()=>{let v=el.value;const k=el.dataset.k;
+    if(v==="__new"){addCat(k).then(nv=>{if(nv!=null){draft[k]=nv;change(true)}else drawDrawer()});return}if(el.type==="number")v=v===""?null:Number(v);draft[k]=v;change(k==="snsId"||k==="yt"||k==="type"||k==="channel"||k==="brand"||k==="tax"||k==="amount")}));
   L.querySelectorAll("[data-step]").forEach(b=>b.onclick=()=>{draft.col=b.dataset.step;if(openColl==="sales"&&draft.col==="paid"&&!draft.date)draft.date=TODAY;if(openColl==="sns"&&draft.col==="done"&&!draft.date)draft.date=TODAY;change(true)});
   L.querySelectorAll("[data-ci]").forEach(b=>b.onchange=()=>{draft.checks[+b.dataset.ci].done=b.checked;change()});
   L.querySelectorAll("[data-ct]").forEach(b=>b.oninput=()=>{draft.checks[+b.dataset.ct].t=b.value;change()});
@@ -1467,7 +1479,7 @@ async function loadAll(){
   const m={tasks:new Map(),sales:new Map(),sns:new Map(),ledger:new Map(),journal:new Map(),expense:new Map(),worker:new Map(),program:new Map()};
   all.forEach(r=>{if(m[r.coll])m[r.coll].set(r.id,{...r.data,id:r.id})});
   if(openId&&dirty)m[openColl]=data[openColl];
-  Object.assign(data,m);Object.keys(loaded).forEach(k=>loaded[k]=true);render();
+  Object.assign(data,m);applyCustom();Object.keys(loaded).forEach(k=>loaded[k]=true);render();
 }
 
 /* ---------- login ---------- */
