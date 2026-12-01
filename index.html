@@ -755,7 +755,7 @@ function renderCal(v){
   const nodate=items.filter(x=>!x.due&&x.col!=="done");
   const chip=x=>{const tags=String(x.tag||"").split(/[,·]/).map(s=>s.trim()).filter(Boolean);const t=tags[0]?tintOf(tags[0]):"blue";const dn=x.col==="done";
     return `<div class="ce${dn?" isd":""}${calSel.has(x.id)?" sel":""}" style="${tintStyle(t)}"${readOnly?"":` draggable="true" data-cdrag="${esc(x.id)}"`}>${readOnly?"":`<input type="checkbox" data-cdone="${esc(x.id)}" ${dn?"checked":""} aria-label="완료">`}<button class="cet" data-copen="${esc(x.id)}" title="${esc(x.title)}">${esc(x.title)||"제목 없음"}</button></div>`};
-  const MAX=4;
+  const MAX=Infinity;
   v.innerHTML=`<div class="cal" role="grid" aria-label="${y}년 ${mo}월 할 일 달력"><div class="cal-w">${"일월화수목금토".split("").map((w,i)=>`<span class="${i===0?"sun":i===6?"sat":""}">${w}</span>`).join("")}</div>
   <div class="cal-g">${days.map(d=>{const k=iso(d),a=by[k]||[],out=d.getMonth()!==mo-1,open=calDay===k,show=open?a:a.slice(0,MAX);
     return `<div class="cd${out?" out":""}${k===TODAY?" today":""}" data-cday="${k}" role="gridcell"><div class="cd-h"><span class="dn ${d.getDay()===0?"sun":d.getDay()===6?"sat":""}">${d.getDate()}</span>${readOnly?"":`<button class="cadd" data-cnew="${k}" aria-label="${d.getMonth()+1}월 ${d.getDate()}일에 할 일 추가">+</button>`}</div>
