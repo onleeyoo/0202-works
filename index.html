@@ -50,7 +50,14 @@ body{margin:0}
 .sce{display:flex;align-items:center;gap:5px;width:100%;min-width:0;text-align:left;background:var(--col);border:0;border-radius:6px;padding:3px 6px;font-size:12px;color:var(--fg);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sce i{font-style:normal;font-size:10.5px;font-weight:600;flex:none;color:var(--ink);background:var(--tint);border-radius:4px;padding:0 4px}
 .sce.plan{background:transparent;border:1px dashed var(--line2);color:var(--muted)}.sce:hover{filter:brightness(.97)}
-.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal-g{display:block}
+.cwk{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cgap{height:calc(var(--lanes) * 25px);flex:none}
+.cbar{position:absolute;z-index:2;left:calc(var(--s0) / 7 * 100% + 6px);width:calc(var(--sp) / 7 * 100% - 12px);top:calc(31px + var(--ln) * 25px);height:22px;box-sizing:border-box;background:var(--tint)!important;border-radius:6px}
+.cbar.cl{left:calc(var(--s0) / 7 * 100%);width:calc(var(--sp) / 7 * 100% - 6px);border-top-left-radius:0;border-bottom-left-radius:0}
+.cbar.cr{width:calc(var(--sp) / 7 * 100% - 6px)}.cbar.cl.cr{width:calc(var(--sp) / 7 * 100%)}.cbar.cr{border-top-right-radius:0;border-bottom-right-radius:0}
+.cbar .ctg{background:rgba(255,255,255,.6)}.cbar.isd{opacity:.6}
+.cal.dragon .cbar:not(.dragging){pointer-events:none}
 .cd{min-height:118px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px;display:flex;flex-direction:column;gap:3px;min-width:0}
 .cd:nth-child(7n){border-right:0}
 .cd.out{background:var(--col)}.cd.out .dn{opacity:.45}
@@ -765,16 +772,23 @@ function renderCal(v){
   const lo=iso(days[0]),hi=iso(days[days.length-1]);
   const items=[...data.tasks.values()].filter(x=>match(x)&&passFilter("tasks",x)&&!(hideDone&&x.col==="done"));
   const dated=items.filter(x=>x.due&&x.due<=hi&&(x.dueEnd||x.due)>=lo);
-  const by={};dated.forEach(x=>{const e=x.dueEnd&&x.dueEnd>x.due?x.dueEnd:x.due;days.forEach(d=>{const k=iso(d);if(k>=x.due&&k<=e)(by[k]=by[k]||[]).push(x)})});
+  const isSpan=x=>x.dueEnd&&x.dueEnd>x.due;
+  const by={};dated.filter(x=>!isSpan(x)).forEach(x=>{(by[x.due]=by[x.due]||[]).push(x)});
+  const spans=dated.filter(isSpan).sort((p,q)=>p.due<q.due?-1:p.due>q.due?1:dayDiff(q.due,q.dueEnd)-dayDiff(p.due,p.dueEnd));
+  /* 기간 일정은 주마다 이어진 막대로 (노션처럼) */
+  const weeks=[];for(let w=0;w<days.length/7;w++){const wd=days.slice(w*7,w*7+7),a=iso(wd[0]),b=iso(wd[6]);const lanes=[],segs=[];
+    spans.forEach(x=>{if(x.dueEnd<a||x.due>b)return;const s0=x.due<a?0:dayDiff(a,x.due),s1=x.dueEnd>b?6:dayDiff(a,x.dueEnd);let l=0;while(lanes[l]&&lanes[l]>=s0)l++;lanes[l]=s1;segs.push({x,s0,s1,l,cl:x.due<a,cr:x.dueEnd>b})});
+    weeks.push({wd,a,segs,n:lanes.length})}
   Object.values(by).forEach(a=>a.sort((p,q)=>(p.col==="done")-(q.col==="done")||(p.order??0)-(q.order??0)));
   const nodate=items.filter(x=>!x.due&&x.col!=="done");
   const chip=x=>{const tags=String(x.tag||"").split(/[,·]/).map(s=>s.trim()).filter(Boolean);const t=catOf(x)==="유정PD"?"purple":tags[0]?tintOf(tags[0]):"blue";const dn=x.col==="done";
     return `<div class="ce${dn?" isd":""}${calSel.has(x.id)?" sel":""}" style="${tintStyle(t)}"${readOnly?"":` draggable="true" data-cdrag="${esc(x.id)}"`}>${readOnly?"":`<input type="checkbox" data-cdone="${esc(x.id)}" ${dn?"checked":""} aria-label="완료">`}<button class="cet" data-copen="${esc(x.id)}" title="${esc(catLabel(x)?`[${catLabel(x)}] `:"")}${esc(x.title)}">${catLabel(x)?`<i class="ctg">${esc(catLabel(x))}</i>`:""}${esc(x.title)||"제목 없음"}</button></div>`};
   const MAX=Infinity;
+  const bar=(g,wa)=>chip(g.x).replace('<div class="ce','<div data-wk="'+wa+'" class="cbar'+(g.cl?" cl":"")+(g.cr?" cr":"")+' ce').replace('style="','style="--s0:'+g.s0+';--sp:'+(g.s1-g.s0+1)+';--ln:'+g.l+';');
   v.innerHTML=`<div class="cal" role="grid" aria-label="${y}년 ${mo}월 할 일 달력"><div class="cal-w">${"일월화수목금토".split("").map((w,i)=>`<span class="${i===0?"sun":i===6?"sat":""}">${w}</span>`).join("")}</div>
-  <div class="cal-g">${days.map(d=>{const k=iso(d),a=by[k]||[],out=d.getMonth()!==mo-1,open=calDay===k,show=open?a:a.slice(0,MAX);
-    return `<div class="cd${out?" out":""}${k===TODAY?" today":""}" data-cday="${k}" role="gridcell"><div class="cd-h"><span class="dn ${d.getDay()===0?"sun":d.getDay()===6?"sat":""}">${d.getDate()}</span>${readOnly?"":`<button class="cadd" data-cnew="${k}" aria-label="${d.getMonth()+1}월 ${d.getDate()}일에 할 일 추가">+</button>`}</div>
-    ${show.map(chip).join("")}${!open&&a.length>MAX?`<button class="cmore" data-cmore="${k}">+${a.length-MAX}개 더</button>`:""}${open&&a.length>MAX?`<button class="cmore" data-cmore="">접기</button>`:""}</div>`}).join("")}</div></div>
+  <div class="cal-g">${weeks.map(W=>`<div class="cwk" style="--lanes:${W.n}">${W.wd.map(d=>{const k=iso(d),a=by[k]||[],out=d.getMonth()!==mo-1,open=calDay===k,show=open?a:a.slice(0,MAX);
+    return `<div class="cd${out?" out":""}${k===TODAY?" today":""}" data-cday="${k}" role="gridcell"><div class="cd-h"><span class="dn ${d.getDay()===0?"sun":d.getDay()===6?"sat":""}">${d.getDate()}</span>${readOnly?"":`<button class="cadd" data-cnew="${k}" aria-label="${d.getMonth()+1}월 ${d.getDate()}일에 할 일 추가">+</button>`}</div>${W.n?`<div class="cgap" aria-hidden="true"></div>`:""}
+    ${show.map(chip).join("")}${!open&&a.length>MAX?`<button class="cmore" data-cmore="${k}">+${a.length-MAX}개 더</button>`:""}${open&&a.length>MAX?`<button class="cmore" data-cmore="">접기</button>`:""}</div>`}).join("")}${W.segs.map(g=>bar(g,W.a)).join("")}</div>`).join("")}</div></div>
   ${nodate.length||!readOnly?`<div class="cal-nd" data-cday=""><b>날짜 없는 할 일 ${nodate.length}</b>${readOnly?"":`<small class="hint"> · 여기로 끌어오면 날짜가 빠져요</small>`}<div class="cal-ndl">${nodate.map(chip).join("")}</div></div>`:""}`;
   v.onclick=null;
 }
@@ -792,10 +806,12 @@ const dayDiff=(a,b)=>Math.round((new Date(b+"T00:00")-new Date(a+"T00:00"))/864e
 $("#view").addEventListener("dragstart",e=>{if(tab!=="todo"||todoView!=="cal")return;const c=e.target.closest("[data-cdrag]");if(!c)return;
   const id=c.dataset.cdrag;if(!calSel.has(id)){calSel.clear();document.querySelectorAll(".ce.sel").forEach(n=>n.classList.remove("sel"))}
   calDrag=calSel.size>1?[...calSel]:[id];const cd=c.closest("[data-cday]");calFrom=cd?cd.dataset.cday:"";
+  if(c.dataset.wk){const wk=c.closest(".cwk").getBoundingClientRect();const col=Math.max(0,Math.min(6,Math.floor((e.clientX-wk.left)/(wk.width/7))));calFrom=addDays(c.dataset.wk,col)}
+  setTimeout(()=>document.querySelectorAll(".cal").forEach(n=>n.classList.add("dragon")),0);
   document.querySelectorAll(".ce").forEach(n=>{if(calDrag.includes(n.dataset.cdrag))n.classList.add("dragging")});
   e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",calDrag.join(","))}catch(_){}
   try{const r=c.getBoundingClientRect();if(calDrag.length>1){const g=document.createElement("div");g.className="cdragimg";g.textContent=`할 일 ${calDrag.length}개`;document.body.appendChild(g);e.dataTransfer.setDragImage(g,10,10);setTimeout(()=>g.remove(),0)}else e.dataTransfer.setDragImage(c,Math.min(e.clientX-r.left,r.width),Math.min(e.clientY-r.top,r.height))}catch(_){}});
-$("#view").addEventListener("dragend",()=>{calDrag=null;document.querySelectorAll(".ce.dragging,.cdrop").forEach(n=>n.classList.remove("dragging","cdrop"))});
+$("#view").addEventListener("dragend",()=>{calDrag=null;document.querySelectorAll(".cal.dragon").forEach(n=>n.classList.remove("dragon"));document.querySelectorAll(".ce.dragging,.cdrop").forEach(n=>n.classList.remove("dragging","cdrop"))});
 $("#view").addEventListener("dragover",e=>{if(!calDrag)return;const d=e.target.closest("[data-cday]");if(!d)return;e.preventDefault();e.dataTransfer.dropEffect="move";document.querySelectorAll(".cdrop").forEach(n=>n!==d&&n.classList.remove("cdrop"));d.classList.add("cdrop")});
 $("#view").addEventListener("dragleave",e=>{const d=e.target.closest("[data-cday]");if(d&&!d.contains(e.relatedTarget))d.classList.remove("cdrop")});
 $("#view").addEventListener("drop",e=>{if(!calDrag)return;const d=e.target.closest("[data-cday]");if(!d)return;e.preventDefault();const ids=calDrag,from=calFrom;calDrag=null;calFrom=null;d.classList.remove("cdrop");
