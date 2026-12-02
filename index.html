@@ -197,6 +197,11 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 /* summaries */
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px}
 .tile{background:var(--frame);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tile[data-tl]{cursor:pointer;transition:border-color .12s}.tile[data-tl]:hover{border-color:var(--accent)}
+.tlm{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px}.tlm-bg{position:absolute;inset:0;background:rgba(20,18,30,.35)}
+.tlm-box{position:relative;background:var(--frame);border-radius:14px;width:min(760px,100%);max-height:84vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.tlm-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}.tlm-h b{font-size:15px}
+.tlm-b{overflow:auto;padding:4px 16px 16px}.tlm-b h4{margin:14px 0 6px;font-size:13px}.tlm-b h4 small{color:var(--muted);font-weight:500;margin-left:4px}.tlm-b tr{cursor:pointer}
 .tile small{color:var(--muted);font-size:11.5px;font-weight:500}
 .tile .v{font-size:21px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-top:2px}
 .tile .v.good{color:var(--good)} .tile .v.bad{color:var(--bad)}
@@ -1293,10 +1298,10 @@ function renderYear(v){
     <polyline fill="none" stroke="var(--green-ink)" stroke-width="2" points="${allM.map((a,i)=>`${20+i*sx},${yv(a.v)}`).join(" ")}"/>
     ${allM.map((a,i)=>`<g class="mbar" data-month="${a.k}" role="button" tabindex="0" aria-label="${a.k} 순수입 ${man(a.v)}원"><circle cx="${20+i*sx}" cy="${yv(a.v)}" r="${a.k.startsWith(y)?4:3}" fill="${a.k.startsWith(y)?"var(--green-ink)":"var(--line2)"}"/>${a.k.endsWith("-01")||i===0?`<text x="${20+i*sx}" y="${H+26}" text-anchor="middle">${a.k.slice(2,4)}.${+a.k.slice(5)}</text>`:""}</g>`).join("")}</svg>`:"";
   v.innerHTML=`<div class="tiles">
-    <div class="tile"><small>${y}년 총 수입 (입금 완료)</small><div class="v good">${won(st.I)}</div><div class="d">${st.inc.length}건 · VAT 빼면 ${won(st.IV)}</div></div>
-    <div class="tile"><small>${y}년 총 외주·지출</small><div class="v bad">${won(st.E)}</div><div class="d">${st.exp.length}건 (지급월 기준)</div></div>
-    <div class="tile"><small>${y}년 순수입 (VAT 제외)</small><div class="v">${won(st.N)}</div><div class="d">${diff(st.N,py.N)||"수입(VAT 제외) − 지출"}</div></div>
-    <div class="tile"><small>${y}년 받을 돈 (미입금)</small><div class="v ${unpaid.length?"bad":""}">${won(sum(unpaid))}</div><div class="d">${unpaid.length}건</div></div></div>
+    <div class="tile" data-tl="yi"><small>${y}년 총 수입 (입금 완료)</small><div class="v good">${won(st.I)}</div><div class="d">${st.inc.length}건 · VAT 빼면 ${won(st.IV)}</div></div>
+    <div class="tile" data-tl="ye"><small>${y}년 총 외주·지출</small><div class="v bad">${won(st.E)}</div><div class="d">${st.exp.length}건 (지급월 기준)</div></div>
+    <div class="tile" data-tl="yn"><small>${y}년 순수입 (VAT 제외)</small><div class="v">${won(st.N)}</div><div class="d">${diff(st.N,py.N)||"수입(VAT 제외) − 지출"}</div></div>
+    <div class="tile" data-tl="yu"><small>${y}년 받을 돈 (미입금)</small><div class="v ${unpaid.length?"bad":""}">${won(sum(unpaid))}</div><div class="d">${unpaid.length}건</div></div></div>
   <div class="panel" style="margin-bottom:12px"><h3>${y}년 월별 <small class="hint">줄을 누르면 그 달 화면으로</small></h3><div class="tw"><table class="st yt"><thead><tr><th>월</th><th class="am">건수</th><th class="am">수입</th><th class="am">수입 (VAT 제외)</th><th class="am">외주·지출</th><th class="am">순수입</th></tr></thead><tbody>
     ${ms.map(m=>`<tr data-month="${m.k}" class="${m.k===TODAY.slice(0,7)?"cur":""}${m.n||m.e?"":" zero"}"><td>${m.m}월</td><td class="am">${m.n||"-"}</td><td class="am">${m.i?won(m.i):"-"}</td><td class="am">${m.iv?won(m.iv):"-"}</td><td class="am">${m.e?won(m.e):"-"}</td><td class="am ${m.net<0?"neg":""}"><b>${m.i||m.e?won(m.net):"-"}</b></td></tr>`).join("")}</tbody>
     <tfoot><tr><td>합계</td><td class="am">${st.inc.length}</td><td class="am">${won(st.I)}</td><td class="am">${won(st.IV)}</td><td class="am">${won(st.E)}</td><td class="am"><b>${won(st.N)}</b></td></tr></tfoot></table></div></div>
@@ -1318,13 +1323,14 @@ function renderSales(v){
   const unpaid=inc.filter(x=>!x.paid).sort((a,b)=>(a.date||"9").localeCompare(b.date||"9"));
   const unsent=exp.filter(x=>!x.sent);
   const I=sum(mi),E=sum(me),YI=sum(inc.filter(x=>x.paid&&(x.date||"").startsWith(y))),YE=sum(exp.filter(x=>pm(x).startsWith(y)));
-  const ms=[];for(let m=1;m<=12;m++){const k=y+"-"+pad(m);ms.push({k,m,i:sum(inc.filter(x=>x.paid&&(x.date||"").startsWith(k))),e:sum(exp.filter(x=>pm(x)===k))})}
-  const mx=Math.max(1,...ms.map(m=>Math.max(m.i,m.e)));const W=720,H=150,slot=(W-20)/12,bw=slot*.32;
+  const ms=[];for(let m=1;m<=12;m++){const k=y+"-"+pad(m);ms.push({k,m,i:sum(inc.filter(x=>x.paid&&(x.date||"").startsWith(k))),p:sum(inc.filter(x=>!x.paid&&(x.date||"").startsWith(k))),e:sum(exp.filter(x=>pm(x)===k))})}
+  const mx=Math.max(1,...ms.map(m=>Math.max(m.i+m.p,m.e)));
+  const mp=inc.filter(x=>!x.paid&&(x.date||"").startsWith(month)),P=sum(mp);const W=720,H=150,slot=(W-20)/12,bw=slot*.32;
   const svg=`<svg viewBox="0 0 ${W} ${H+34}" role="img" aria-label="${y}년 월별 수입과 지출">${[0,.5,1].map(f=>`<line x1="10" x2="${W-10}" y1="${14+H*(1-f)}" y2="${14+H*(1-f)}" stroke="var(--line)"/>`).join("")}
     ${ms.map((m,ix)=>{const x=10+ix*slot,hi=m.i?Math.max(3,(H-14)*m.i/mx):0,he=m.e?Math.max(3,(H-14)*m.e/mx):0,on=m.k===month;
       return `<g class="mbar" data-month="${m.k}" role="button" tabindex="0" aria-label="${m.m}월 수입 ${man(m.i)}원, 지출 ${man(m.e)}원">${on?`<rect x="${x+2}" y="2" width="${slot-4}" height="${H+30}" rx="8" fill="var(--col)"/>`:`<rect x="${x}" y="0" width="${slot}" height="${H+34}" fill="transparent"/>`}
-      <rect x="${x+slot*.16}" y="${14+H-hi}" width="${bw}" height="${hi}" rx="4" fill="var(--accent)"/><rect x="${x+slot*.16+bw+3}" y="${14+H-he}" width="${bw}" height="${he}" rx="4" fill="var(--orange-ink)" opacity=".75"/>
-      ${m.i?`<text x="${x+slot/2}" y="${14+H-Math.max(hi,he)-5}" text-anchor="middle" style="fill:var(--fg);font-weight:600;font-size:10px">${man(m.i)}</text>`:""}
+      ${m.p?(()=>{const hp=Math.max(3,(H-14)*m.p/mx);return `<rect x="${x+slot*.16}" y="${14+H-hi-hp}" width="${bw}" height="${hp}" rx="4" fill="var(--accent)" opacity=".28" stroke="var(--accent)" stroke-dasharray="3 2"/>`})():""}<rect x="${x+slot*.16}" y="${14+H-hi}" width="${bw}" height="${hi}" rx="4" fill="var(--accent)"/><rect x="${x+slot*.16+bw+3}" y="${14+H-he}" width="${bw}" height="${he}" rx="4" fill="var(--orange-ink)" opacity=".75"/>
+      ${m.i||m.p?`<text x="${x+slot/2}" y="${14+H-Math.max(hi+(m.p?Math.max(3,(H-14)*m.p/mx):0),he)-5}" text-anchor="middle" style="fill:${m.i?"var(--fg)":"var(--muted)"};font-weight:600;font-size:10px">${m.i?man(m.i+m.p):"예정 "+man(m.p)}</text>`:""}
       <text x="${x+slot/2}" y="${H+30}" text-anchor="middle" style="${on?"fill:var(--fg);font-weight:700":""}">${m.m}월</text></g>`}).join("")}</svg>`;
   const byC={};inc.filter(x=>x.paid&&(x.date||"").startsWith(y)).forEach(x=>{const k=x.client||"(클라이언트 없음)";byC[k]=(byC[k]||0)+(+x.amount||0)});
   const cc=Object.entries(byC).sort((a,b)=>b[1]-a[1]).slice(0,8);
@@ -1332,16 +1338,16 @@ function renderSales(v){
   const irow=x=>`<tr data-open="sales" data-id="${esc(x.id)}"><td class="dt">${fmtD(x.date)||"-"}</td><td class="nm"><b>${esc(x.title)||"제목 없음"}</b>${x.client?`<small>${esc(x.client)}</small>`:""}</td><td><span class="pill" style="${tintStyle(KIND_T[x.kind]||"purple")};background:var(--tint);color:var(--ink)">${esc(x.kind||"기타")}</span></td><td class="tx">${esc(x.tax||"")}</td><td class="am">${won(x.amount)}</td><td class="ckc">${ck(x.paid,"data-paid",x.id,"입금 확인")}</td></tr>`;
   const erow=x=>{const pj=x.project&&data.sales.get(x.project);return `<tr data-open="expense" data-id="${esc(x.id)}"><td class="dt">${fmtD(x.date)||"-"}</td><td class="nm"><b>${esc(x.title)||"항목 없음"}</b>${x.worker||pj?`<small>${esc([x.worker,pj&&pj.title].filter(Boolean).join(" · "))}</small>`:""}</td><td class="tx">${esc(x.type||"")}</td><td class="tx">${esc(x.tax||"")}</td><td class="am">${won(x.amount)}</td><td class="ckc">${ck(x.sent,"data-sent",x.id,"송금 확인")}</td></tr>`};
   const ld=!loaded.sales||!loaded.expense;
-  v.innerHTML=`<div class="tiles">
-    <div class="tile"><small>${+month.slice(5)}월 수입 (입금 완료)</small><div class="v good">${won(I)}</div><div class="d">${mi.length}건 · VAT 빼면 ${won(mi.reduce((t,x)=>t+exVAT(x),0))}</div></div>
-    <div class="tile"><small>${+month.slice(5)}월 외주·지출</small><div class="v bad">${won(E)}</div><div class="d">${me.length}건${unsent.length?` · 미송금 ${unsent.length}건`:""}</div></div>
-    <div class="tile"><small>${+month.slice(5)}월 남는 돈</small><div class="v">${won(I-E)}</div><div class="d">수입 − 지출</div></div>
-    <div class="tile"><small>받을 돈 (미입금)</small><div class="v ${unpaid.length?"bad":""}">${won(sum(unpaid))}</div><div class="d">${unpaid.length}건</div></div></div>
-  <div class="panel" style="margin-bottom:12px"><div class="ptabs" role="tablist"><button role="tab" data-stab="pay" aria-selected="${salesTab==="pay"}">송금할 인건비 <span class="n">${unsent.length}</span></button><button role="tab" data-stab="unpaid" aria-selected="${salesTab==="unpaid"}">미입금 <span class="n">${unpaid.length}</span></button></div>
-  ${salesTab==="unpaid"?(unpaid.length?`<p class="hint" style="margin:0 0 6px">입금되면 체크 — 오늘 날짜로 그 달 수입에 들어가요</p><div class="tw"><table class="st"><tbody>${unpaid.map(irow).join("")}</tbody></table></div>`:`<p style="color:var(--muted);margin:0">받을 돈이 없어요.</p>`):payView(unsent)}</div>
-  <div class="grid2"><div class="panel chart"><h3>${y}년 월별 <small class="hint"><i class="lg" style="background:var(--accent)"></i>수입 <i class="lg" style="background:var(--orange-ink);opacity:.75"></i>지출 · 막대를 누르면 그 달로 이동</small></h3>${svg}
+  v.innerHTML=`<div class="grid2"><div class="panel chart"><h3>${y}년 월별 <small class="hint"><i class="lg" style="background:var(--accent)"></i>수입 <i class="lg" style="background:var(--accent);opacity:.3"></i>입금 예정 <i class="lg" style="background:var(--orange-ink);opacity:.75"></i>지출 · 막대를 누르면 그 달로 이동</small></h3>${svg}
     <div class="ysum">${y}년 누적 — 수입 <b>${won(YI)}</b> · 지출 <b>${won(YE)}</b> · 순수입(VAT 제외) <b>${won(yearStats(y).N)}</b> <button class="lnk" data-smode="year">연도별 보기 →</button></div></div>
   <div class="panel"><h3>${y}년 클라이언트별</h3>${cc.length?`<div class="bars">${cc.map(([k,n])=>`<div class="bar" style="grid-template-columns:110px 1fr 84px"><span>${esc(k)}</span><span class="tr"><i style="width:${n/cc[0][1]*100}%"></i></span><span class="v">${man(n)}원</span></div>`).join("")}</div>`:`<p style="color:var(--muted);margin:0">${ld?"불러오는 중…":"이 해 입금 기록이 없어요."}</p>`}</div></div>
+  <div class="tiles" style="margin-top:12px">
+    <div class="tile" data-tl="mi"><small>${+month.slice(5)}월 수입 (입금 완료)</small><div class="v good">${won(I)}</div><div class="d">${mi.length}건 · VAT 빼면 ${won(mi.reduce((t,x)=>t+exVAT(x),0))}</div>${P?`<div class="d" style="color:var(--accent)">입금 예정 ${won(P)} · ${mp.length}건</div>`:""}</div>
+    <div class="tile" data-tl="me"><small>${+month.slice(5)}월 외주·지출</small><div class="v bad">${won(E)}</div><div class="d">${me.length}건${unsent.length?` · 미송금 ${unsent.length}건`:""}</div></div>
+    <div class="tile" data-tl="mn"><small>${+month.slice(5)}월 남는 돈</small><div class="v">${won(I-E)}</div><div class="d">수입 − 지출</div></div>
+    <div class="tile" data-tl="mu"><small>받을 돈 (미입금)</small><div class="v ${unpaid.length?"bad":""}">${won(sum(unpaid))}</div><div class="d">${unpaid.length}건</div></div></div>
+  <div class="panel" style="margin-bottom:12px"><div class="ptabs" role="tablist"><button role="tab" data-stab="pay" aria-selected="${salesTab==="pay"}">송금할 인건비 <span class="n">${unsent.length}</span></button><button role="tab" data-stab="unpaid" aria-selected="${salesTab==="unpaid"}">미입금 <span class="n">${unpaid.length}</span></button></div>
+  ${salesTab==="unpaid"?(unpaid.length?`<p class="hint" style="margin:0 0 6px">입금되면 체크 — 오늘 날짜로 그 달 수입에 들어가요</p><div class="tw"><table class="st"><tbody>${unpaid.map(irow).join("")}</tbody></table></div>`:`<p style="color:var(--muted);margin:0">받을 돈이 없어요.</p>`):payView(unsent)}</div>
   <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
   <div class="panel"><h3>${+month.slice(5)}월 수입</h3>${mi.length?`<div class="tw"><table class="st"><tbody>${mi.map(irow).join("")}</tbody></table></div>`:`<p style="color:var(--muted);margin:0">${ld?"불러오는 중…":"이 달에 입금된 건이 없어요."}</p>`}</div>
   <div class="panel"><h3>${+month.slice(5)}월 외주·지출</h3>${me.length?`<div class="tw"><table class="st"><tbody>${me.map(erow).join("")}</tbody></table></div>`:`<p style="color:var(--muted);margin:0">${ld?"불러오는 중…":"이 달 지출이 없어요."}</p>`}</div></div>`;
@@ -1356,6 +1362,31 @@ function renderSales(v){
   v.querySelectorAll("[data-sent]").forEach(c=>c.onchange=()=>save("expense",c.dataset.sent,{sent:c.checked}));
 }
 
+/* 매출관리 숫자 칸을 누르면 그 목록을 창으로 */
+$("#view").addEventListener("click",e=>{if(tab!=="sales")return;const t=e.target.closest("[data-tl]");if(!t)return;
+  const k=t.dataset.tl,y=month.slice(0,4),isY=k[0]==="y";
+  const inc=isY?yearStats(y).inc:[...data.sales.values()].filter(x=>x.paid&&(x.date||"").startsWith(month));
+  const exp=isY?yearStats(y).exp:[...data.expense.values()].filter(x=>pm(x)===month);
+  const unp=[...data.sales.values()].filter(x=>!x.paid&&(!isY||(x.date||"").startsWith(y)));
+  const by=f=>(a,b)=>(f(b)||"").localeCompare(f(a)||"");
+  const sr=x=>({c:"sales",id:x.id,d:x.date,t:x.title,s:[x.client,x.kind,x.tax].filter(Boolean).join(" · "),a:+x.amount||0,ok:x.paid?"입금":"미입금"});
+  const er=x=>({c:"expense",id:x.id,d:pm(x)?pm(x).replace("-","년 ")+"월":x.date,t:x.title,s:[x.worker,x.type,x.tax].filter(Boolean).join(" · "),a:+x.amount||0,ok:x.sent?"송금":"미송금"});
+  const P=isY?`${y}년`:`${+month.slice(5)}월`;
+  const G={yi:[[`${P} 수입`,inc.sort(by(x=>x.date)).map(sr)]],mi:[[`${P} 수입`,inc.sort(by(x=>x.date)).map(sr)],[`${P} 입금 예정`,[...data.sales.values()].filter(x=>!x.paid&&(x.date||"").startsWith(month)).sort(by(x=>x.date)).map(sr)]],
+    ye:[[`${P} 외주·지출`,exp.sort(by(x=>pm(x)+(x.date||""))).map(er)]],me:[[`${P} 외주·지출`,exp.sort(by(x=>x.date)).map(er)]],
+    yn:[[`${P} 수입`,inc.sort(by(x=>x.date)).map(sr)],[`${P} 외주·지출`,exp.sort(by(x=>pm(x)+(x.date||""))).map(er)]],
+    mn:[[`${P} 수입`,inc.sort(by(x=>x.date)).map(sr)],[`${P} 외주·지출`,exp.sort(by(x=>x.date)).map(er)]],
+    yu:[[`${P} 받을 돈 (미입금)`,unp.sort(by(x=>x.date)).map(sr)]],mu:[["받을 돈 (미입금)",unp.sort(by(x=>x.date)).map(sr)]]}[k];
+  if(!G)return;openTileList(t.querySelector("small").textContent,G)});
+function openTileList(title,groups){
+  document.querySelector(".tlm")?.remove();
+  const m=document.createElement("div");m.className="tlm";m.setAttribute("role","dialog");m.setAttribute("aria-label",title);
+  m.innerHTML=`<div class="tlm-bg" data-tlx></div><div class="tlm-box"><div class="tlm-h"><b>${esc(title)}</b><button class="btn ghost" data-tlx aria-label="닫기">✕</button></div>
+  <div class="tlm-b">${groups.map(([h,rows])=>`<h4>${esc(h)} <small>${rows.length}건 · ${won(rows.reduce((t,r)=>t+r.a,0))}</small></h4>${rows.length?`<table class="st"><tbody>${rows.map(r=>`<tr data-tlo="${r.c}" data-id="${esc(r.id)}"><td class="dt">${esc(r.c==="sales"?(fmtD(r.d)||"-"):(r.d||"-"))}</td><td class="nm"><b>${esc(r.t)||"제목 없음"}</b>${r.s?`<small>${esc(r.s)}</small>`:""}</td><td class="tx">${r.ok}</td><td class="am">${won(r.a)}</td></tr>`).join("")}</tbody></table>`:`<p class="hint">없어요</p>`}`).join("")}</div></div>`;
+  document.body.appendChild(m);
+  m.addEventListener("click",e=>{if(e.target.closest("[data-tlx]")){m.remove();return}const r=e.target.closest("[data-tlo]");if(r){m.remove();openItem(r.dataset.tlo,r.dataset.id)}});
+  const esc2=e=>{if(e.key==="Escape"){m.remove();document.removeEventListener("keydown",esc2)}};document.addEventListener("keydown",esc2);
+}
 /* journal */
 const JSEC=[["done","한 일"],["decisions","결정한 것"],["issues","막힌 것 · 배운 것"],["next","다음 할 일"]];
 function renderJournal(v){
