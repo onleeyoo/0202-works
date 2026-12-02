@@ -815,12 +815,11 @@ $("#view").addEventListener("dragend",()=>{calDrag=null;document.querySelectorAl
 $("#view").addEventListener("dragover",e=>{if(!calDrag)return;const d=e.target.closest("[data-cday]");if(!d)return;e.preventDefault();e.dataTransfer.dropEffect="move";document.querySelectorAll(".cdrop").forEach(n=>n!==d&&n.classList.remove("cdrop"));d.classList.add("cdrop")});
 $("#view").addEventListener("dragleave",e=>{const d=e.target.closest("[data-cday]");if(d&&!d.contains(e.relatedTarget))d.classList.remove("cdrop")});
 $("#view").addEventListener("drop",e=>{if(!calDrag)return;const d=e.target.closest("[data-cday]");if(!d)return;e.preventDefault();const ids=calDrag,from=calFrom;calDrag=null;calFrom=null;d.classList.remove("cdrop");
-  const to=d.dataset.cday;if(from===to)return;const delta=to&&from?dayDiff(from,to):0;let n=0;
+  const to=d.dataset.cday;calSel.clear();document.querySelectorAll(".ce.sel").forEach(n=>n.classList.remove("sel"));if(from===to)return;const delta=to&&from?dayDiff(from,to):0;let n=0;
   ids.forEach(id=>{const x=data.tasks.get(id);if(!x)return;let patch;
     if(!to)patch={due:"",dueEnd:""};
     else{const span=x.due&&x.dueEnd&&x.dueEnd>x.due?dayDiff(x.due,x.dueEnd):0;const nd=x.due&&from?addDays(x.due,delta):to;if(nd===(x.due||""))return;patch={due:nd,dueEnd:span?addDays(nd,span):""}}
     save("tasks",x.id,patch);n++});
-  if(ids.length>1){calSel.clear()}
   if(n)toast(to?(ids.length>1?`할 일 ${n}개를 옮겼어요`:`${+to.slice(5,7)}월 ${+to.slice(8)}일로 옮겼어요`):(ids.length>1?`할 일 ${n}개 날짜를 뺐어요`:"날짜를 뺐어요"))});
 /* 드래그로 여러 개 선택: 빈 곳에서 끌면 사각형 안 할 일이 선택됨, ⌘/Shift+클릭으로 하나씩 추가, Esc로 해제 */
 (function(){let st=null,box=null,base=null;
