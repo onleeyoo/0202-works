@@ -53,8 +53,7 @@ body{margin:0}
 .cal-g{display:block}
 .ce{position:relative}.crs{position:absolute;top:0;bottom:0;width:7px;cursor:ew-resize;z-index:3;border-radius:3px}.crs.l{left:-2px}.crs.r{right:-2px}
 .ce:hover .crs{background:linear-gradient(90deg,transparent 2px,color-mix(in srgb,var(--accent) 55%,transparent) 2px,color-mix(in srgb,var(--accent) 55%,transparent) 4px,transparent 4px)}
-body.resizing,body.resizing *{cursor:ew-resize!important;user-select:none}body.resizing .cbar{pointer-events:none}
-.cd.cres{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+body.resizing,body.resizing *{cursor:ew-resize!important;user-select:none}body.resizing .cbar{pointer-events:none}body.resizing .crs{background:none!important}
 .cwk{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .cgap{height:calc(var(--lanes) * 25px);flex:none}
 .cbar{position:absolute;z-index:2;left:calc(var(--s0) / 7 * 100% + 6px);width:calc(var(--sp) / 7 * 100% - 12px);top:calc(31px + var(--ln) * 25px);height:22px;box-sizing:border-box;background:var(--tint)!important;border-radius:6px}
@@ -825,19 +824,19 @@ $("#view").addEventListener("drop",e=>{if(!calDrag)return;const d=e.target.close
     else{const span=x.due&&x.dueEnd&&x.dueEnd>x.due?dayDiff(x.due,x.dueEnd):0;const nd=x.due&&from?addDays(x.due,delta):to;if(nd===(x.due||""))return;patch={due:nd,dueEnd:span?addDays(nd,span):""}}
     save("tasks",x.id,patch);n++});
   if(n)toast(to?(ids.length>1?`할 일 ${n}개를 옮겼어요`:`${+to.slice(5,7)}월 ${+to.slice(8)}일로 옮겼어요`):(ids.length>1?`할 일 ${n}개 날짜를 뺐어요`:"날짜를 뺐어요"))});
-/* 기간 늘리기: 블록 양 끝을 잡고 좌우로 끌면 시작일·끝나는 날이 바뀜 (노션처럼) */
+/* 기간 늘리기: 블록 양 끝을 잡고 좌우로 끌면 블록이 실시간으로 늘어나고 줄어듦 (노션처럼) */
 (function(){let rs=null;
   const cellAt=(x,y)=>document.elementsFromPoint(x,y).find(n=>n.classList&&n.classList.contains("cd")&&n.dataset.cday);
-  const range=()=>{const t=rs.t,e0=t.dueEnd&&t.dueEnd>t.due?t.dueEnd:t.due;let a=t.due,b=e0;if(rs.day){if(rs.side==="r")b=rs.day<a?a:rs.day;else a=rs.day>b?b:rs.day}return[a,b]};
-  const paint=()=>{const[a,b]=range();document.querySelectorAll(".cd[data-cday]").forEach(n=>{const k=n.dataset.cday;n.classList.toggle("cres",!!k&&k>=a&&k<=b)})};
+  const range=()=>{const o=rs.o,e0=o.dueEnd&&o.dueEnd>o.due?o.dueEnd:o.due;let a=o.due,b=e0;if(rs.day){if(rs.side==="r")b=rs.day<a?a:rs.day;else a=rs.day>b?b:rs.day}return[a,b]};
+  const live=()=>{const[a,b]=range();const cur=data.tasks.get(rs.id);if(!cur)return;data.tasks.set(rs.id,{...cur,due:a,dueEnd:b>a?b:""});renderView()};
+  const stop=restore=>{if(!rs)return;const r=rs;rs=null;document.body.classList.remove("resizing");if(restore){const cur=data.tasks.get(r.id);if(cur)data.tasks.set(r.id,{...cur,due:r.o.due,dueEnd:r.o.dueEnd||""});renderView()}return r};
   $("#view").addEventListener("mousedown",e=>{const h=e.target.closest("[data-crs]");if(!h||tab!=="todo"||todoView!=="cal"||readOnly||e.button!==0)return;
     const t=data.tasks.get(h.dataset.cid);if(!t||!t.due)return;e.preventDefault();e.stopPropagation();
-    rs={t,side:h.dataset.crs,day:null};document.body.classList.add("resizing");paint()},true);
-  window.addEventListener("mousemove",e=>{if(!rs)return;e.preventDefault();const c=cellAt(e.clientX,e.clientY);if(c&&c.dataset.cday!==rs.day){rs.day=c.dataset.cday;paint()}});
-  window.addEventListener("mouseup",()=>{if(!rs)return;const t=rs.t,[a,b]=range();rs=null;document.body.classList.remove("resizing");document.querySelectorAll(".cd.cres").forEach(n=>n.classList.remove("cres"));
-    const oe=t.dueEnd&&t.dueEnd>t.due?t.dueEnd:t.due;if(a===t.due&&b===oe)return;
-    save("tasks",t.id,{due:a,dueEnd:b>a?b:""});toast(b>a?`${+a.slice(5,7)}/${+a.slice(8)} ~ ${+b.slice(5,7)}/${+b.slice(8)} (${dayDiff(a,b)+1}일)`:`${+a.slice(5,7)}월 ${+a.slice(8)}일 하루로 바꿨어요`)});
-  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&rs){rs=null;document.body.classList.remove("resizing");document.querySelectorAll(".cd.cres").forEach(n=>n.classList.remove("cres"))}});
+    rs={id:t.id,side:h.dataset.crs,day:null,o:{due:t.due,dueEnd:t.dueEnd||""}};document.body.classList.add("resizing")},true);
+  window.addEventListener("mousemove",e=>{if(!rs)return;e.preventDefault();const c=cellAt(e.clientX,e.clientY);if(c&&c.dataset.cday!==rs.day){rs.day=c.dataset.cday;live()}});
+  window.addEventListener("mouseup",()=>{if(!rs)return;const[a,b]=range();const r=stop(false);const oe=r.o.dueEnd&&r.o.dueEnd>r.o.due?r.o.dueEnd:r.o.due;if(a===r.o.due&&b===oe)return;
+    save("tasks",r.id,{due:a,dueEnd:b>a?b:""});toast(b>a?`${+a.slice(5,7)}/${+a.slice(8)} ~ ${+b.slice(5,7)}/${+b.slice(8)} (${dayDiff(a,b)+1}일)`:`${+a.slice(5,7)}월 ${+a.slice(8)}일 하루로 바꿨어요`)});
+  document.addEventListener("keydown",e=>{if(e.key==="Escape"&&rs)stop(true)});
 })();
 /* 드래그로 여러 개 선택: 빈 곳에서 끌면 사각형 안 할 일이 선택됨, ⌘/Shift+클릭으로 하나씩 추가, Esc로 해제 */
 (function(){let st=null,box=null,base=null;
