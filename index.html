@@ -782,8 +782,11 @@ function renderCal(v){
   const weeks=[];for(let w=0;w<days.length/7;w++){const wd=days.slice(w*7,w*7+7),a=iso(wd[0]),b=iso(wd[6]);const lanes=[],segs=[];
     spans.forEach(x=>{if(x.dueEnd<a||x.due>b)return;const s0=x.due<a?0:dayDiff(a,x.due),s1=x.dueEnd>b?6:dayDiff(a,x.dueEnd);let l=0;while(lanes[l]&&lanes[l]>=s0)l++;lanes[l]=s1;segs.push({x,s0,s1,l,cl:x.due<a,cr:x.dueEnd>b})});
     weeks.push({wd,a,segs,n:lanes.length})}
-  Object.values(by).forEach(a=>a.sort((p,q)=>(p.col==="done")-(q.col==="done")||(p.order??0)-(q.order??0)));
-  const nodate=items.filter(x=>!x.due&&x.col!=="done");
+  /* 가나다순: 보이는 그대로(카테고리 라벨 + 제목), 끝낸 일은 아래로 */
+  const kname=x=>(catLabel(x)+" "+(x.title||"")).replace(/^\s+/,"");
+  const ko=(p,q)=>kname(p).localeCompare(kname(q),"ko",{numeric:true});
+  Object.values(by).forEach(a=>a.sort((p,q)=>(p.col==="done")-(q.col==="done")||ko(p,q)));
+  const nodate=items.filter(x=>!x.due&&x.col!=="done").sort(ko);
   const chip=x=>{const tags=String(x.tag||"").split(/[,·]/).map(s=>s.trim()).filter(Boolean);const t=catOf(x)==="유정PD"?"purple":tags[0]?tintOf(tags[0]):"blue";const dn=x.col==="done";
     return `<div class="ce${dn?" isd":""}${calSel.has(x.id)?" sel":""}" style="${tintStyle(t)}"${readOnly?"":` draggable="true" data-cdrag="${esc(x.id)}"`}>${readOnly?"":`<input type="checkbox" data-cdone="${esc(x.id)}" ${dn?"checked":""} aria-label="완료">`}<button class="cet" data-copen="${esc(x.id)}" title="${esc(catLabel(x)?`[${catLabel(x)}] `:"")}${esc(x.title)}">${catLabel(x)?`<i class="ctg">${esc(catLabel(x))}</i>`:""}${esc(x.title)||"제목 없음"}</button>${readOnly||!x.due?"":`<span class="crs l" data-crs="l" data-cid="${esc(x.id)}" title="끌어서 시작일 바꾸기"></span><span class="crs r" data-crs="r" data-cid="${esc(x.id)}" title="끌어서 끝나는 날 바꾸기"></span>`}</div>`};
   const MAX=Infinity;
