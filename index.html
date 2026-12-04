@@ -221,6 +221,18 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .wbar{height:8px;border-radius:99px;background:var(--col);overflow:hidden;margin-bottom:6px}.wbar i{display:block;height:100%;background:var(--accent);border-radius:99px}.wbar.sm{height:5px;margin:8px 0}
 .tile[data-wgo]{cursor:pointer}.tile[data-wgo]:hover{border-color:var(--accent)}.tile b.pos{color:var(--green-ink,#2e8b57)}.tile b.neg,.wt .neg{color:var(--red-ink)}
 .wrow{display:flex;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid var(--line2)}.wrow:last-child{border:0}.wrow b{flex:1;font-weight:600;font-size:13.5px;min-width:0}.wrow small{color:var(--muted);font-size:12px;white-space:nowrap}.wrow .wdt{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;width:38px}.wrow.late small,.wrow.late .wdt{color:var(--red-ink)}.wrow[data-wedit]{cursor:pointer}
+.wcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:12px}
+.wch{background:var(--ground);text-align:center;font-size:11px;color:var(--muted);padding:6px 0}.wcd{background:var(--frame);min-height:84px;padding:4px;display:flex;flex-direction:column;gap:3px;min-width:0}.wce{background:var(--ground)}
+.wcn{font-size:11px;color:var(--muted);padding:2px 4px}.wsun .wcn,.wch.wsun{color:var(--red-ink)}.wsat .wcn,.wch.wsat{color:#3b6fd6}
+.wtoday .wcn{background:var(--accent);color:#fff;border-radius:999px;align-self:flex-start;min-width:20px;text-align:center}
+.wbig{background:#fdeef4}.wcv{all:unset;cursor:pointer;font-size:11px;line-height:1.3;padding:3px 6px;border-radius:5px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--fg);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wcv.wcbig{background:#e35d8f;color:#fff;font-weight:600}.wcv.wcdone{opacity:.5;text-decoration:line-through}
+.wmo{font-size:14px;min-width:88px;text-align:center}.wcl{margin-top:12px}.wtu{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.wgd{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:12px}.wgb{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--ground)}
+.wgw{display:inline-block;font-size:12px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);padding:3px 9px;border-radius:999px;margin-bottom:8px}
+.wgb ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.wgb li{cursor:pointer;font-size:13px;line-height:1.4}.wgb li b{font-weight:500}.wgb li small{display:block;color:var(--muted);font-size:11px}
+@media (max-width:720px){.wcd{min-height:56px;padding:2px}.wcv{font-size:0;padding:0;height:6px;border-radius:3px}.wcv.wcbig{font-size:0}}
+.wund td:not(.wcat){color:var(--muted)}.wund .nm b{font-weight:400}
 .wtl{list-style:none;margin:14px 0 0;padding:0 0 0 4px;position:relative}.wtl:before{content:"";position:absolute;left:10px;top:6px;bottom:6px;width:2px;background:var(--line)}
 .wtl li{display:grid;grid-template-columns:22px 190px 1fr auto;gap:10px;align-items:start;padding:8px 0;position:relative}.wtl .dot{width:12px;height:12px;border-radius:50%;background:var(--frame);border:2px solid var(--accent);margin:4px 0 0 1px;z-index:1}
 .wtl li.wdn .dot{background:var(--accent)}.wtl li.wdn .wtb b{color:var(--muted);text-decoration:line-through}.wtl li.late .dot{border-color:var(--red-ink)}.wtl li.late .wtd small{color:var(--red-ink)}
@@ -1507,7 +1519,7 @@ function openTileList(title,groups){
 }
 /* ---------- 결혼준비 (2027.10.23 본식) ---------- */
 let wTab="dash",wRef="all";try{const t=localStorage.getItem("desk-wtab");if(t)wTab=t}catch(_){}
-const W_TABS=[["dash","대시보드"],["budget","예산"],["pay","결제 일정"],["check","체크리스트"],["ref","레퍼런스"],["hall","웨딩홀·연락처"]];
+const W_TABS=[["dash","대시보드"],["budget","비용"],["pay","결제 일정"],["check","체크리스트"],["ref","레퍼런스"],["hall","웨딩홀·연락처"]];
 const W_ST={"미결제":"gray","계약완료":"blue","중도금예정":"orange","잔금예정":"peach","완납":"green"};
 const W_PT={"계약금":"blue","중도금":"orange","잔금":"peach"};
 const wInfo=()=>data.wedding.get("info")||{date:"2027-10-23"};
@@ -1517,10 +1529,26 @@ const wDlabel=()=>{const n=wDday();return n>0?`D-${n}`:n===0?"D-DAY":`D+${-n}`};
 const dTxt=d=>{if(!d)return"";const n=dayDiff(TODAY,d);return n===0?"오늘":n>0?`${n}일 남음`:`${-n}일 지남`};
 const wPill=(t,c)=>t?`<span class="pill" style="${tintStyle(c||"gray")};background:var(--tint);color:var(--ink)">${esc(t)}</span>`:"";
 const wDate=d=>{if(!d)return"";const x=new Date(d+"T00:00");return `${x.getFullYear()}.${x.getMonth()+1}.${x.getDate()} (${"일월화수목금토"[x.getDay()]})`};
+let wMon=TODAY.slice(0,7);
+function wCal(T,inf,TU){
+  const [y,m]=wMon.split("-").map(Number),first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),pad=first.getDay();
+  const ym=`${y}-${String(m).padStart(2,"0")}`,ev=T.filter(x=>x.date.startsWith(ym));
+  const nexts=T.filter(x=>x.date.slice(0,7)>ym),prevs=T.filter(x=>x.date.slice(0,7)<ym);
+  let cells="";for(let i=0;i<pad;i++)cells+=`<div class="wcd wce"></div>`;
+  for(let d=1;d<=days;d++){const ds=`${ym}-${String(d).padStart(2,"0")}`,es=ev.filter(x=>x.date===ds),dw=(pad+d-1)%7;
+    cells+=`<div class="wcd${ds===TODAY?" wtoday":""}${ds===inf.date?" wbig":""}${dw===0?" wsun":dw===6?" wsat":""}"><span class="wcn">${d}</span>${es.map(x=>`<button class="wcv${x.done?" wcdone":""}${ds===inf.date?" wcbig":""}" data-wedit="${esc(x.id)}" title="${esc(x.title)}">${esc(x.title)}</button>`).join("")}</div>`}
+  for(let i=(pad+days)%7;i&&i<7;i++)cells+=`<div class="wcd wce"></div>`;
+  return `<div class="panel"><div class="pd-h"><h3 style="margin:0">확정 일정</h3><span class="sp"></span>
+    <button class="btn ghost" data-wmon="-1" aria-label="이전 달">‹</button><b class="wmo">${y}년 ${m}월</b><button class="btn ghost" data-wmon="1" aria-label="다음 달">›</button>
+    <button class="btn ghost" data-wmon="0">이번 달</button>${readOnly?"":`<button class="btn ghost" data-wadd="t">${ic("plus")}일정</button>`}</div>
+    <div class="wcal">${"일월화수목금토".split("").map((d,i)=>`<div class="wch${i===0?" wsun":i===6?" wsat":""}">${d}</div>`).join("")}${cells}</div>
+    ${ev.length?`<div class="wcl">${ev.map(x=>`<div class="wrow" data-wedit="${esc(x.id)}"><span class="wdt">${fmtD(x.date)}</span><b>${esc(x.title)}</b><small>${x.memo?esc(x.memo):""}${x.done?" · 완료":` · ${dTxt(x.date)}`}</small></div>`).join("")}</div>`:`<p class="hint" style="margin:10px 0 0">이 달엔 확정된 일정이 없어요${nexts.length?` · 다음: ${fmtD(nexts[0].date)} ${esc(nexts[0].title)}`:""}</p>`}
+    ${TU.length?`<div class="wtu"><small class="mu">날짜 미정</small>${TU.map(x=>`<button class="chip" data-wedit="${esc(x.id)}">${esc(x.title)}${x.memo?` <small>${esc(x.memo)}</small>`:""}</button>`).join("")}</div>`:""}</div>`;
+}
 function renderWedding(v){
-  const inf=wInfo(),B=wList("b"),P=wList("p"),T=wList("t").sort((a,b)=>(a.date||"").localeCompare(b.date||"")),C=wList("c");
+  const inf=wInfo(),B=wList("b"),P=wList("p"),T=wList("t").filter(x=>x.date).sort((a,b)=>a.date.localeCompare(b.date)),TU=wList("t").filter(x=>!x.date&&!x.done),G=wList("g").sort((a,b)=>(a.order??0)-(b.order??0)),C=wList("c");
   const sum=(a,f)=>a.reduce((t,x)=>t+(+f(x)||0),0);
-  const bud=sum(B,x=>x.budget),act=sum(B,x=>x.actual),paid=sum(P.filter(x=>x.done),x=>x.amount),left=sum(P.filter(x=>!x.done),x=>x.amount);
+  const fixd=B.filter(x=>x.actual||(x.vendor&&x.vendor!=="")),act=sum(B,x=>x.actual),paid=sum(P.filter(x=>x.done),x=>x.amount),left=sum(P.filter(x=>!x.done),x=>x.amount);
   const tabs=`<div class="vbar"><div class="vtabs" role="tablist">${W_TABS.map(([k,l])=>`<button role="tab" data-wtab="${k}" aria-selected="${wTab===k}">${l}</button>`).join("")}</div></div>`;
   let body="";
   if(wTab==="dash"){
@@ -1530,26 +1558,24 @@ function renderWedding(v){
     body=`<div class="whero"><div class="wd"><small>본식까지</small><b>${wDlabel()}</b><span>${wDate(inf.date)} ${esc(inf.time||"")}</span></div>
       <div class="wmeta"><div class="wcouple">${esc(inf.groom||"신랑")} <i>♥</i> ${esc(inf.bride||"신부")}</div><div class="wvenue">${esc(inf.venue||"")}</div>
       <div class="wbar" title="준비 기간 ${pct}% 지남"><i style="width:${pct}%"></i></div><small class="mu">준비 ${pct}% 지남 · 플래너 ${esc(inf.planner||"")}</small></div></div>
-    <div class="tiles"><div class="tile" data-wgo="budget"><small>예산 합계</small><div class="v">${won(bud)}</div><div class="d">${B.length}개 항목</div></div>
+    <div class="tiles"><div class="tile" data-wgo="budget"><small>업체 정한 항목</small><div class="v">${fixd.length} / ${B.length}</div><div class="d">나머지는 아직 미정</div></div>
       <div class="tile" data-wgo="budget"><small>계약 금액</small><div class="v">${won(act)}</div><div class="d">실제로 계약한 것만</div></div>
       <div class="tile" data-wgo="pay"><small>낸 돈</small><div class="v good">${won(paid)}</div><div class="d">결제 ${P.filter(x=>x.done).length}건</div></div>
       <div class="tile" data-wgo="pay"><small>남은 결제</small><div class="v bad">${won(left)}</div><div class="d">${P.filter(x=>!x.done).length}건 남음</div></div>
       <div class="tile" data-wgo="check"><small>체크리스트</small><div class="v">${cDone} / ${C.length}</div><div class="d">${Math.round(cDone/Math.max(1,C.length)*100)}% 완료</div></div></div>
     <div class="grid2"><div class="panel"><h3>다가오는 일정</h3>${nextT.map(x=>`<div class="wrow${x.date<TODAY?" late":""}"><span class="wdt">${fmtD(x.date)}</span><b>${esc(x.title)}</b><small>${dTxt(x.date)}</small></div>`).join("")||'<p class="hint">없어요</p>'}</div>
       <div class="panel"><h3>다가오는 결제</h3>${nextP.map(x=>`<div class="wrow${x.due&&x.due<TODAY?" late":""}" data-wedit="${esc(x.id)}"><span class="wdt">${x.due?fmtD(x.due):"-"}</span><b>${esc(x.item)}</b><small>${won(x.amount)}${x.due?` · ${dTxt(x.due)}`:""}</small></div>`).join("")||'<p class="hint">없어요</p>'}</div></div>
-    <div class="panel"><div class="pd-h"><h3 style="margin:0">결혼준비 타임라인</h3><span class="sp"></span>${readOnly?"":`<button class="btn ghost" data-wadd="t">${ic("plus")}일정 추가</button>`}</div>
-    <ol class="wtl">${T.map(x=>{const late=!x.done&&x.date<TODAY,dd=dayDiff(x.date,inf.date);return `<li class="${x.done?"wdn":""}${late?" late":""}${x.date===inf.date?" big":""}"><span class="dot"></span>
-      <div class="wtd"><b>${wDate(x.date)}</b><small>${dd>0?`본식 D-${dd}`:dd===0?"D-DAY":""}${x.done?"":` · ${dTxt(x.date)}`}</small></div>
-      <div class="wtb" data-wedit="${esc(x.id)}"><b>${esc(x.title)}</b>${x.memo?`<small>${esc(x.memo)}</small>`:""}</div>
-      ${readOnly?"":`<input type="checkbox" data-wdone="${esc(x.id)}" ${x.done?"checked":""} aria-label="완료">`}</li>`}).join("")}</ol></div>
-    ${inf.memo?`<div class="panel"><div class="pd-h"><h3 style="margin:0">우리 정보</h3><span class="sp"></span>${inf.guide?`<a class="btn ghost" href="${esc(inf.guide)}" target="_blank" rel="noopener">플래너 가이드 ↗</a>`:""}${readOnly?"":`<button class="btn ghost" data-wedit="info">편집</button>`}</div><p class="wmemo">${esc(inf.memo).replace(/\n/g,"<br>")}</p></div>`:""}`;
+    ${wCal(T,inf,TU)}
+    <div class="panel"><div class="pd-h"><h3 style="margin:0">준비 가이드</h3><small class="mu">참고용 · 본식 기준</small><span class="sp"></span>${readOnly?"":`<button class="btn ghost" data-wadd="g">${ic("plus")}추가</button>`}</div>
+    <div class="wgd">${[...new Set(G.map(x=>x.when||"기타"))].map(w=>`<div class="wgb"><div class="wgw">${esc(w)}</div><ul>${G.filter(x=>(x.when||"기타")===w).map(x=>`<li data-wedit="${esc(x.id)}"><b>${esc(x.title)}</b>${x.memo?`<small>${esc(x.memo)}</small>`:""}</li>`).join("")}</ul></div>`).join("")}</div></div>
+    ${inf.guide?`<p class="hint" style="margin:4px 2px 0"><a href="${esc(inf.guide)}" target="_blank" rel="noopener">플래너 가이드 열기 ↗</a></p>`:""}`;
   }
   if(wTab==="budget"){
     const cats=[...new Set(B.sort((a,b)=>(a.order??0)-(b.order??0)).map(x=>x.cat||"기타"))];
-    body=`<div class="tiles"><div class="tile"><small>예산</small><div class="v">${won(bud)}</div></div><div class="tile"><small>계약(실제)</small><div class="v">${won(act)}</div></div><div class="tile"><small>예산에서 실제 뺀 차이</small><div class="v ${sum(B.filter(x=>x.actual&&x.budget),x=>x.budget-x.actual)<0?"bad":""}">${won(sum(B.filter(x=>x.actual&&x.budget),x=>x.budget-x.actual))}</div><div class="d">예산·실제 둘 다 있는 항목만</div></div><div class="tile"><small>예산 안 정한 항목</small><div class="v">${B.filter(x=>!x.budget&&!x.actual).length}개</div></div></div>
-    <div class="panel"><div class="tw"><table class="st wt"><thead><tr><th>분류</th><th>항목</th><th>업체</th><th class="r">예산</th><th class="r">실제</th><th class="r">차이</th><th>담당</th><th>결제상태</th><th>메모</th></tr></thead><tbody>
-    ${cats.map(c=>{const rs=B.filter(x=>(x.cat||"기타")===c);return rs.map((x,i)=>{const df=x.budget&&x.actual?x.budget-x.actual:null;return `<tr data-wedit="${esc(x.id)}">${i===0?`<td class="wcat" rowspan="${rs.length}"><b>${esc(c)}</b><small>${won(sum(rs,y=>y.actual||y.budget))}</small></td>`:""}<td class="nm"><b>${esc(x.item)}</b></td><td>${x.link?`<a href="${esc(x.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(x.vendor||"링크")}</a>`:esc(x.vendor||"")}</td><td class="am">${x.budget?won(x.budget):""}</td><td class="am">${x.actual?won(x.actual):""}</td><td class="am ${df<0?"neg":""}">${df!=null?won(df):""}</td><td>${esc(x.who||"")}</td><td>${wPill(x.status,W_ST[x.status])}</td><td class="wr">${esc(x.memo||"").replace(/\n/g,"<br>")}</td></tr>`}).join("")}).join("")}
-    </tbody><tfoot><tr><td colspan="3">합계 ${B.length}개</td><td class="am">${won(bud)}</td><td class="am">${won(act)}</td><td colspan="4"></td></tr></tfoot></table></div>${readOnly?"":`<button class="btn ghost dbnew" data-wadd="b">${ic("plus")}항목 추가</button>`}</div>`;
+    body=`<div class="tiles"><div class="tile"><small>계약 금액 합계</small><div class="v">${won(act)}</div><div class="d">금액 정해진 ${B.filter(x=>x.actual).length}건</div></div><div class="tile"><small>업체 정한 항목</small><div class="v">${fixd.length}개</div></div><div class="tile"><small>아직 미정</small><div class="v">${B.length-fixd.length}개</div><div class="d">예산은 따로 안 정했어요</div></div></div>
+    <div class="panel"><div class="tw"><table class="st wt"><thead><tr><th>분류</th><th>항목</th><th>업체</th><th class="r">계약 금액</th><th>담당</th><th>결제상태</th><th>메모</th></tr></thead><tbody>
+    ${cats.map(c=>{const rs=B.filter(x=>(x.cat||"기타")===c),cs=sum(rs,y=>y.actual);return rs.map((x,i)=>{const und=!x.actual&&!x.vendor;return `<tr data-wedit="${esc(x.id)}" class="${und?"wund":""}">${i===0?`<td class="wcat" rowspan="${rs.length}"><b>${esc(c)}</b>${cs?`<small>${won(cs)}</small>`:""}</td>`:""}<td class="nm"><b>${esc(x.item)}</b></td><td>${x.link?`<a href="${esc(x.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(x.vendor||"링크")}</a>`:esc(x.vendor||"")}</td><td class="am">${x.actual?won(x.actual):""}</td><td>${esc(x.who||"")}</td><td>${und?'<span class="mu">미정</span>':wPill(x.status,W_ST[x.status])}</td><td class="wr">${esc(x.memo||"").replace(/\n/g,"<br>")}</td></tr>`}).join("")}).join("")}
+    </tbody><tfoot><tr><td colspan="3">${B.length}개 항목</td><td class="am">${won(act)}</td><td colspan="3"></td></tr></tfoot></table></div>${readOnly?"":`<button class="btn ghost dbnew" data-wadd="b">${ic("plus")}항목 추가</button>`}</div>`;
   }
   if(wTab==="pay"){
     const rs=P.sort((a,b)=>(a.done-b.done)||(a.due||"0").localeCompare(b.due||"0"));
@@ -1573,14 +1599,14 @@ function renderWedding(v){
   if(wTab==="hall"){
     const H=wList("h").sort((a,b)=>(b.pick-a.pick)||(b.star-a.star)||((a.order??0)-(b.order??0))),K=wList("k").sort((a,b)=>(a.order??0)-(b.order??0)),pref=(data.wedding.get("hallpref")||{}).text;
     body=`<div class="panel"><div class="pd-h"><h3 style="margin:0">연락처</h3><span class="sp"></span>${readOnly?"":`<button class="btn ghost" data-wadd="k">${ic("plus")}연락처 추가</button>`}</div><div class="wcon">${K.map(x=>`<div class="wcc" data-wedit="${esc(x.id)}"><small>${esc(x.role||"")}</small><b>${esc(x.name||x.role||"")}</b>${x.phone?`<a href="tel:${esc(x.phone.replace(/[^0-9+]/g,""))}" onclick="event.stopPropagation()">${esc(x.phone)}</a>`:""}</div>`).join("")}</div></div>
-    <div class="panel"><h3>웨딩홀 투어 (${H.length}곳)</h3>${pref?`<p class="hint" style="margin:0 0 10px">${esc(pref)}</p>`:""}<div class="tw"><table class="st wt"><thead><tr><th>웨딩홀</th><th>위치</th><th class="r">대관료</th><th class="r">식대</th><th>보증</th><th>홀</th><th>예식</th><th>별점</th><th>메모</th></tr></thead><tbody>
+    <div class="panel"><h3>웨딩홀</h3>${pref?`<p class="hint" style="margin:0 0 10px">${esc(pref)}</p>`:""}<div class="tw"><table class="st wt"><thead><tr><th>웨딩홀</th><th>위치</th><th class="r">대관료</th><th class="r">식대</th><th>보증</th><th>홀</th><th>예식</th><th>별점</th><th>메모</th></tr></thead><tbody>
     ${H.map(x=>`<tr data-wedit="${esc(x.id)}" class="${x.pick?"wpick":""}"><td class="nm"><b>${esc(x.name)}</b>${x.pick?' <span class="pill" style="background:var(--accent);color:#fff">계약</span>':""}${x.video?` <a href="${esc(x.video)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">영상</a>`:""}</td><td>${esc(x.area||"")}</td><td class="am">${x.fee?won(x.fee):""}</td><td class="am">${x.meal>1000?won(x.meal):""}</td><td>${esc(x.min||"")}</td><td>${esc(x.hall||"")}</td><td>${esc(x.time||"")}</td><td class="wstar">${"★".repeat(x.star||0)}</td><td class="wr">${esc(x.memo||"")}</td></tr>`).join("")}</tbody></table></div></div>`;
   }
   v.innerHTML=tabs+body;
 }
-const W_FIELDS={b:[["cat","분류"],["item","항목"],["vendor","업체"],["budget","예산 (원)","number"],["actual","실제 계약 금액 (원)","number"],["who","담당","select",["","공동","신부","신랑"]],["status","결제상태","select",Object.keys(W_ST)],["link","링크"],["memo","메모","area"]],
+const W_FIELDS={b:[["cat","분류"],["item","항목"],["vendor","업체"],["actual","계약 금액 (원)","number"],["who","담당","select",["","공동","신부","신랑"]],["status","결제상태","select",Object.keys(W_ST)],["link","링크"],["memo","메모","area"]],
   p:[["vendor","업체"],["item","항목"],["amount","금액 (원)","number"],["type","구분","select",["계약금","중도금","잔금"]],["due","예정일","date"],["paidAt","결제일","date"],["memo","메모","area"]],
-  t:[["title","일정"],["date","날짜","date"],["memo","메모","area"]],c:[["group","묶음"],["title","할 일"]],r:[["cat","분류"],["title","제목"],["url","링크"],["memo","메모","area"]],
+  t:[["title","일정"],["date","날짜 (모르면 비워두기)","date"],["memo","메모","area"]],g:[["when","시기 (예: 1달 전)"],["title","할 일"],["memo","메모","area"]],c:[["group","묶음"],["title","할 일"]],r:[["cat","분류"],["title","제목"],["url","링크"],["memo","메모","area"]],
   k:[["role","역할·업체"],["name","이름"],["phone","연락처"]],h:[["name","웨딩홀"],["area","위치"],["fee","대관료","number"],["meal","식대","number"],["min","보증인원"],["hall","홀 유형"],["time","예식 시간"],["star","별점 (1~5)","number"],["memo","메모","area"],["video","영상 링크"]],
   info:[["date","본식 날짜","date"],["time","시간"],["venue","장소"],["groom","신랑"],["bride","신부"],["planner","플래너"],["guide","가이드 링크"],["memo","메모","area"]]};
 function editW(id,init){
@@ -1599,9 +1625,10 @@ $("#view").addEventListener("click",async e=>{if(tab!=="wedding")return;
   const t=e.target.closest("[data-wtab]");if(t){wTab=t.dataset.wtab;try{localStorage.setItem("desk-wtab",wTab)}catch(_){}renderView();return}
   const g=e.target.closest("[data-wgo]");if(g){wTab=g.dataset.wgo;renderView();return}
   const rf=e.target.closest("[data-wref]");if(rf){wRef=rf.dataset.wref;renderView();return}
+  const mo=e.target.closest("[data-wmon]");if(mo){const n=+mo.dataset.wmon;if(!n)wMon=TODAY.slice(0,7);else{const [y,m]=wMon.split("-").map(Number),d=new Date(y,m-1+n,1);wMon=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`}renderView();return}
   if(e.target.closest("input,a"))return;
   const a=e.target.closest("[data-wadd]");if(a&&!readOnly){const k=a.dataset.wadd,id=k+"_"+Date.now().toString(36);const base={kind:k,order:Date.now()};
-    if(k==="c")base.group=a.dataset.wgrp||"준비 스케줄";if(k==="r")base.cat=wRef!=="all"?wRef:"기타";if(k==="t")base.date=TODAY;if(k==="b")base.status="미결제";if(k==="p")base.type="잔금";editW(id,base);return}
+    if(k==="c")base.group=a.dataset.wgrp||"준비 스케줄";if(k==="r")base.cat=wRef!=="all"?wRef:"기타";if(k==="t")base.date=wMon===TODAY.slice(0,7)?TODAY:wMon+"-01";if(k==="g")base.when="1달 전";if(k==="b")base.status="미결제";if(k==="p")base.type="잔금";editW(id,base);return}
   const ed=e.target.closest("[data-wedit]");if(ed&&!readOnly){editW(ed.dataset.wedit);return}
 });
 $("#view").addEventListener("change",async e=>{const c=e.target.closest("[data-wdone]");if(!c||tab!=="wedding")return;const id=c.dataset.wdone,cur=data.wedding.get(id);if(!cur)return;
