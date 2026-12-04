@@ -241,6 +241,7 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .wsl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
 .wsl li{display:grid;grid-template-columns:10px 1fr auto 38px;gap:8px;align-items:center;font-size:12.5px}
 .wsl li>i{width:10px;height:10px;border-radius:3px;background:var(--c)}.wsl li b{font-weight:600;font-variant-numeric:tabular-nums}.wsl li small{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.wfold>summary{cursor:pointer;list-style:none}.wfold>summary::-webkit-details-marker{display:none}.wfold:not([open])>summary{margin:0}.wfold[open] .wfh{display:none}
 .wvh{font-size:12px;font-weight:700;color:var(--muted);margin:4px 2px 6px}.wbt6{grid-template-columns:repeat(3,minmax(0,1fr))}@media (max-width:720px){.wbt6{grid-template-columns:repeat(2,minmax(0,1fr))}}.wbt{min-width:1500px}.wbt td.wr{min-width:280px}.wbt td.nm{min-width:150px}.wvia{white-space:nowrap}.wpc small{display:block;font-size:11px;font-weight:400;white-space:nowrap}.wpc.ok small{color:var(--green-ink)}.wpc.todo small{color:var(--muted)}.wpc.todo{color:var(--muted)}.wvia small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
 .wpb small{display:block;color:var(--muted);font-size:11px;font-weight:400;white-space:normal;max-width:180px;margin-left:auto}
 .wund td:not(.wcat){color:var(--muted)}.wund .nm b{font-weight:400}
@@ -1529,7 +1530,7 @@ function openTileList(title,groups){
   const esc2=e=>{if(e.key==="Escape"){m.remove();document.removeEventListener("keydown",esc2)}};document.addEventListener("keydown",esc2);
 }
 /* ---------- 결혼준비 (2027.10.23 본식) ---------- */
-let wTab="dash",wRef="all";try{const t=localStorage.getItem("desk-wtab");if(t)wTab=t}catch(_){}
+let wTab="dash",wRef="all",wGotOpen=false;try{const t=localStorage.getItem("desk-wtab");if(t)wTab=t}catch(_){}
 const W_TABS=[["dash","대시보드"],["budget","비용"],["pay","결제 일정"],["review","리뷰·포인트"],["check","체크리스트"],["ref","레퍼런스"],["hall","웨딩홀·연락처"]];
 const W_VS=[["got","받은 것","green"],["wait","신청함 · 심사 중","blue"],["later","나중에 꼭 쓰기","orange"],["can","앞으로 쓰면 받을 수 있는 것","gray"]];
 const W_VIA={"다이렉트 포인트":"purple","다이렉트 캐시백":"purple","현금":"green","상품권":"orange"};
@@ -1608,10 +1609,10 @@ function renderWedding(v){
     body=`<div class="wsg">${st(dV,"다이렉트 · 포인트·제휴업체 캐시백")}${st(eV,"별도 페이백 · 현금·상품권")}</div>
     <p class="hint" style="margin:0 2px 12px">포인트 기준: <a href="http://guide.directwed.co.kr/" target="_blank" rel="noopener">다이렉트 포인트 가이드북 ↗</a> · 신청: <a href="https://point.directwed.co.kr/point/pointrequest" target="_blank" rel="noopener">포인트 사이트 ↗</a> · 금액은 일반 / 우수후기 순</p>
     ${W_VS.map(([k,l,c])=>{const rs=sv(k);if(!rs.length&&k!=="later")return"";const cats=[...new Set(rs.map(x=>x.cat||"기타"))];
-      return `<div class="panel"><div class="pd-h"><h3 style="margin:0">${l}</h3>${wPill(rs.length+"개",c)}<span class="sp"></span>${readOnly?"":`<button class="btn ghost" data-wadd="v" data-wsec="${k}">${ic("plus")}추가</button>`}</div>
+      const fold=k==="got";return `<${fold?"details":"div"} class="panel${fold?" wfold":""}"${fold&&wGotOpen?" open":""}>${fold?`<summary class="pd-h"><h3 style="margin:0">${l} · ${won(sum(rs,x=>x.amount))}</h3>${wPill(rs.length+"개",c)}<span class="sp"></span><small class="mu wfh">펼치기</small></summary>`:`<div class="pd-h"><h3 style="margin:0">${l}</h3>`}${fold?"":wPill(rs.length+"개",c)}${fold?"":`<span class="sp"></span>${readOnly?"":`<button class="btn ghost" data-wadd="v" data-wsec="${k}">${ic("plus")}추가</button>`}</div>`}
       <div class="tw"><table class="st wt"><thead><tr><th>분류</th><th>항목</th><th class="r">금액</th><th>받는 방법</th><th>${k==="got"||k==="wait"?"신청일":"언제"}</th><th>메모</th>${k==="later"||k==="can"?'<th class="c">완료</th>':""}</tr></thead><tbody>
       ${cats.map(ct=>{const cr=rs.filter(x=>(x.cat||"기타")===ct);return cr.map((x,i)=>`<tr data-wedit="${esc(x.id)}" class="${x.done?"wdone":""}">${i===0?`<td class="wcat" rowspan="${cr.length}"><b>${esc(ct)}</b></td>`:""}<td class="nm"><b>${esc(x.title)}</b>${x.link?` <a href="${esc(x.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">↗</a>`:""}</td><td class="am">${amt(x)}</td><td class="wvia">${x.via?wPill(x.via,W_VIA[x.via]):""}${x.to?`<small>${esc(x.to)}${x.sec==="got"?"가 받음":"가 받기"}</small>`:""}</td><td class="dt">${esc(x.when||"")}</td><td class="wr">${esc(x.memo||"").replace(/\n/g,"<br>")}</td>${k==="later"||k==="can"?`<td class="ckc">${readOnly?(x.done?"✓":""):`<input type="checkbox" data-wdone="${esc(x.id)}" ${x.done?"checked":""} aria-label="썼어요">`}</td>`:""}</tr>`).join("")}).join("")||`<tr><td colspan="7" class="hint">없어요</td></tr>`}
-      </tbody></table></div></div>`}).join("")}`;
+      </tbody></table></div></${fold?"details":"div"}>`}).join("")}`;
   }
   if(wTab==="check"){
     const gs=[...new Set(C.sort((a,b)=>(a.order??0)-(b.order??0)).map(x=>x.group||"기타"))];
@@ -1661,6 +1662,7 @@ $("#view").addEventListener("click",async e=>{if(tab!=="wedding")return;
     if(k==="v"){base.sec=a.dataset.wsec||"can";base.cat="다이렉트 포인트"}if(k==="c")base.group=a.dataset.wgrp||"기타";if(k==="r")base.cat=wRef!=="all"?wRef:"기타";if(k==="t")base.date=wMon===TODAY.slice(0,7)?TODAY:wMon+"-01";if(k==="g")base.when="1달 전";if(k==="b")base.status="미결제";if(k==="p")base.type="잔금";editW(id,base);return}
   const ed=e.target.closest("[data-wedit]");if(ed&&!readOnly){editW(ed.dataset.wedit);return}
 });
+$("#view").addEventListener("toggle",e=>{if(e.target.classList?.contains("wfold"))wGotOpen=e.target.open},true);
 $("#view").addEventListener("change",async e=>{const c=e.target.closest("[data-wdone]");if(!c||tab!=="wedding")return;const id=c.dataset.wdone,cur=data.wedding.get(id);if(!cur)return;
   const{id:_i,...prev}=cur;const body={...prev,done:c.checked,updated:Date.now()};if(cur.kind==="p")body.paidAt=c.checked?(cur.paidAt||TODAY):"";
   data.wedding.set(id,{...body,id});renderView();try{await put("wedding",id,body)}catch(err){handleWriteErr(err)}});
