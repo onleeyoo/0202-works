@@ -1542,7 +1542,7 @@ function wCal(T,inf,TU){
   for(let d=1;d<=days;d++){const ds=`${ym}-${String(d).padStart(2,"0")}`,es=ev.filter(x=>x.date===ds),dw=(pad+d-1)%7;
     cells+=`<div class="wcd${ds===TODAY?" wtoday":""}${ds===inf.date?" wbig":""}${dw===0?" wsun":dw===6?" wsat":""}"><span class="wcn">${d}</span>${es.map(x=>`<button class="wcv${x.done?" wcdone":""}${ds===inf.date?" wcbig":""}" data-wedit="${esc(x.id)}" title="${esc(x.title)}">${esc(x.title)}</button>`).join("")}</div>`}
   for(let i=(pad+days)%7;i&&i<7;i++)cells+=`<div class="wcd wce"></div>`;
-  return `<div class="panel"><div class="pd-h"><h3 style="margin:0">확정 일정</h3><span class="sp"></span>
+  return `<div class="panel"><div class="pd-h"><h3 style="margin:0">달력</h3><span class="sp"></span>
     <button class="btn ghost" data-wmon="-1" aria-label="이전 달">‹</button><b class="wmo">${y}년 ${m}월</b><button class="btn ghost" data-wmon="1" aria-label="다음 달">›</button>
     <button class="btn ghost" data-wmon="0">이번 달</button>${readOnly?"":`<button class="btn ghost" data-wadd="t">${ic("plus")}일정</button>`}</div>
     <div class="wcal">${"일월화수목금토".split("").map((d,i)=>`<div class="wch${i===0?" wsun":i===6?" wsat":""}">${d}</div>`).join("")}${cells}</div>
@@ -1559,21 +1559,11 @@ function renderWedding(v){
   const tabs=`<div class="vbar"><div class="vtabs" role="tablist">${W_TABS.map(([k,l])=>`<button role="tab" data-wtab="${k}" aria-selected="${wTab===k}">${l}</button>`).join("")}</div></div>`;
   let body="";
   if(wTab==="dash"){
-    const n=wDday(),start="2026-05-03",tot=Math.max(1,dayDiff(start,inf.date)),pct=Math.min(100,Math.max(0,Math.round(dayDiff(start,TODAY)/tot*100)));
-    const nextT=T.filter(x=>!x.done).slice(0,5),nextP=P.filter(x=>!x.done).sort((a,b)=>(a.due||"9").localeCompare(b.due||"9")).slice(0,5);
-    const cDone=C.filter(x=>x.done).length;
+    const nextT=T.filter(x=>!x.done&&x.date>=TODAY).slice(0,6);
     body=`<div class="whero"><div class="wd"><small>본식까지</small><b>${wDlabel()}</b><span>${wDate(inf.date)} ${esc(inf.time||"")}</span></div>
-      <div class="wmeta"><div class="wcouple">${esc(inf.groom||"신랑")} <i>♥</i> ${esc(inf.bride||"신부")}</div><div class="wvenue">${esc(inf.venue||"")}</div>
-      <div class="wbar" title="준비 기간 ${pct}% 지남"><i style="width:${pct}%"></i></div><small class="mu">준비 ${pct}% 지남 · 플래너 ${esc(inf.planner||"")}</small></div></div>
-    <div class="tiles"><div class="tile" data-wgo="budget"><small>업체 정한 항목</small><div class="v">${fixd.length} / ${B.length}</div><div class="d">나머지는 아직 미정</div></div>
-      <div class="tile" data-wgo="budget"><small>계약 금액</small><div class="v">${won(act)}</div><div class="d">실제로 계약한 것만</div></div>
-      <div class="tile" data-wgo="pay"><small>낸 돈</small><div class="v good">${won(paid)}</div><div class="d">결제 ${P.filter(x=>x.done).length}건</div></div>
-      <div class="tile" data-wgo="pay"><small>남은 결제</small><div class="v bad">${won(left)}</div><div class="d">${P.filter(x=>!x.done).length}건 남음</div></div>
-      <div class="tile" data-wgo="check"><small>체크리스트</small><div class="v">${cDone} / ${C.length}</div><div class="d">${Math.round(cDone/Math.max(1,C.length)*100)}% 완료</div></div></div>
-    <div class="grid2"><div class="panel"><h3>다가오는 일정</h3>${nextT.map(x=>`<div class="wrow${x.date<TODAY?" late":""}"><span class="wdt">${fmtD(x.date)}</span><b>${esc(x.title)}</b><small>${dTxt(x.date)}</small></div>`).join("")||'<p class="hint">없어요</p>'}</div>
-      <div class="panel"><h3>다가오는 결제</h3>${nextP.map(x=>`<div class="wrow${x.due&&x.due<TODAY?" late":""}" data-wedit="${esc(x.id)}"><span class="wdt">${x.due?fmtD(x.due):"-"}</span><b>${esc(x.item)}</b><small>${won(x.amount)}${x.due?` · ${dTxt(x.due)}`:""}</small></div>`).join("")||'<p class="hint">없어요</p>'}</div></div>
+      <div class="wmeta"><div class="wcouple">${esc(inf.groom||"신랑")} <i>♥</i> ${esc(inf.bride||"신부")}</div><div class="wvenue">${esc(inf.venue||"")}</div></div></div>
     ${wCal(T,inf,TU)}
-    `;
+    <div class="panel"><h3>다가오는 일정</h3>${nextT.map(x=>`<div class="wrow" data-wedit="${esc(x.id)}"><span class="wdt">${fmtD(x.date)}</span><b>${esc(x.title)}</b><small>${dTxt(x.date)}</small></div>`).join("")||'<p class="hint">없어요</p>'}</div>`;
   }
   if(wTab==="budget"){
     const cats=[...new Set(B.sort((a,b)=>(a.order??0)-(b.order??0)).map(x=>x.cat||"기타"))];
