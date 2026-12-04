@@ -19,7 +19,7 @@
 :root{
   --ground:#e9e9ee; --frame:#ffffff; --side:#fbfbfd; --col:#f6f6f9; --line:#ececf2; --line2:#e2e2ea;
   --fg:#17161c; --muted:#8a889a; --faint:#b3b1c0;
-  --accent:#6a4cf5; --accent-ink:#ffffff; --black:#121117; --on-black:#ffffff;
+  --accent:#6a4cf5; --accent-ink:#ffffff; --black:#121117; --on-black:#ffffff; --v1:#6a4cf5;--v2:#0b9bb5;--v3:#c96f1a;
   --blue:#e3ecff; --blue-ink:#4a6fd8; --purple:#ece5ff; --purple-ink:#6c4ddb; --red:#ffe4e6; --red-ink:#df5a6a;
   --orange:#ffeedd; --orange-ink:#d9832b; --green:#dff5e6; --green-ink:#2f9a5a; --cyan:#dcf4f6; --cyan-ink:#1f97a3; --peach:#ffe9e2; --peach-ink:#d9704f;
   --good:#2f9a5a; --bad:#df5a6a;
@@ -28,13 +28,13 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --ground:#0f0e13; --frame:#17161d; --side:#1a1921; --col:#1f1e27; --line:#2a2833; --line2:#34323f;
-  --fg:#efeef5; --muted:#9c99ad; --faint:#68657a; --accent:#8d76ff; --black:#efeef5; --on-black:#121117;
+  --fg:#efeef5; --muted:#9c99ad; --faint:#68657a; --accent:#8d76ff; --black:#efeef5; --on-black:#121117; --v1:#8d76ff;--v2:#22a9bd;--v3:#d98536;
   --blue:#1f2840; --blue-ink:#94b0ff; --purple:#2a2344; --purple-ink:#b8a6ff; --red:#3a2026; --red-ink:#ff9aa6;
   --orange:#3a2a1a; --orange-ink:#ffbb78; --green:#1b3326; --green-ink:#7fd9a2; --cyan:#173236; --cyan-ink:#7fdbe4; --peach:#3a2420; --peach-ink:#ffa98d;
   --good:#7fd9a2; --bad:#ff9aa6; --glow1:rgba(120,60,90,.18); --glow2:rgba(70,80,150,.18); color-scheme:dark}}
 :root[data-theme="dark"]{
   --ground:#0f0e13; --frame:#17161d; --side:#1a1921; --col:#1f1e27; --line:#2a2833; --line2:#34323f;
-  --fg:#efeef5; --muted:#9c99ad; --faint:#68657a; --accent:#8d76ff; --black:#efeef5; --on-black:#121117;
+  --fg:#efeef5; --muted:#9c99ad; --faint:#68657a; --accent:#8d76ff; --black:#efeef5; --on-black:#121117; --v1:#8d76ff;--v2:#22a9bd;--v3:#d98536;
   --blue:#1f2840; --blue-ink:#94b0ff; --purple:#2a2344; --purple-ink:#b8a6ff; --red:#3a2026; --red-ink:#ff9aa6;
   --orange:#3a2a1a; --orange-ink:#ffbb78; --green:#1b3326; --green-ink:#7fd9a2; --cyan:#173236; --cyan-ink:#7fdbe4; --peach:#3a2420; --peach-ink:#ffa98d;
   --good:#7fd9a2; --bad:#ff9aa6; --glow1:rgba(120,60,90,.18); --glow2:rgba(70,80,150,.18); color-scheme:dark}
@@ -232,7 +232,16 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .wgw{display:inline-block;font-size:12px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);padding:3px 9px;border-radius:999px;margin-bottom:8px}
 .wgb ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.wgb li{cursor:pointer;font-size:13px;line-height:1.4}.wgb li b{font-weight:500}.wgb li small{display:block;color:var(--muted);font-size:11px}
 @media (max-width:720px){.wcd{min-height:56px;padding:2px}.wcv{font-size:0;padding:0;height:6px;border-radius:3px}.wcv.wcbig{font-size:0}}
-.wt th,.wt td{padding-left:10px;padding-right:10px}.wvh{font-size:12px;font-weight:700;color:var(--muted);margin:4px 2px 6px}.wbt6{grid-template-columns:repeat(3,minmax(0,1fr))}@media (max-width:720px){.wbt6{grid-template-columns:repeat(2,minmax(0,1fr))}}.wbt{min-width:1500px}.wbt td.wr{min-width:280px}.wbt td.nm{min-width:150px}.wvia{white-space:nowrap}.wpc small{display:block;font-size:11px;font-weight:400;white-space:nowrap}.wpc.ok small{color:var(--green-ink)}.wpc.todo small{color:var(--muted)}.wpc.todo{color:var(--muted)}.wvia small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.wt th,.wt td{padding-left:10px;padding-right:10px}.wsg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;margin-bottom:12px}
+.wsum{background:var(--frame);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.wsh small{display:block;font-size:12px;color:var(--muted)}.wsh b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;margin:2px 0 2px}.wsh span{font-size:12px;color:var(--muted)}
+.wsb{display:flex;gap:2px;height:14px;margin:12px 0 10px;border-radius:4px;overflow:hidden;background:var(--ground)}
+.wsb i{display:block;min-width:3px;background:var(--c)}
+.wsh2{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--c) 45%,transparent) 0 3px,color-mix(in srgb,var(--c) 18%,transparent) 3px 6px)!important}
+.wsl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
+.wsl li{display:grid;grid-template-columns:10px 1fr auto 38px;gap:8px;align-items:center;font-size:12.5px}
+.wsl li>i{width:10px;height:10px;border-radius:3px;background:var(--c)}.wsl li b{font-weight:600;font-variant-numeric:tabular-nums}.wsl li small{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.wvh{font-size:12px;font-weight:700;color:var(--muted);margin:4px 2px 6px}.wbt6{grid-template-columns:repeat(3,minmax(0,1fr))}@media (max-width:720px){.wbt6{grid-template-columns:repeat(2,minmax(0,1fr))}}.wbt{min-width:1500px}.wbt td.wr{min-width:280px}.wbt td.nm{min-width:150px}.wvia{white-space:nowrap}.wpc small{display:block;font-size:11px;font-weight:400;white-space:nowrap}.wpc.ok small{color:var(--green-ink)}.wpc.todo small{color:var(--muted)}.wpc.todo{color:var(--muted)}.wvia small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
 .wpb small{display:block;color:var(--muted);font-size:11px;font-weight:400;white-space:normal;max-width:180px;margin-left:auto}
 .wund td:not(.wcat){color:var(--muted)}.wund .nm b{font-weight:400}
 .wtl{list-style:none;margin:14px 0 0;padding:0 0 0 4px;position:relative}.wtl:before{content:"";position:absolute;left:10px;top:6px;bottom:6px;width:2px;background:var(--line)}
@@ -1549,6 +1558,10 @@ function wCal(T,inf,TU){
     ${ev.length?`<div class="wcl">${ev.map(x=>`<div class="wrow" data-wedit="${esc(x.id)}"><span class="wdt">${fmtD(x.date)}</span><b>${esc(x.title)}</b><small>${x.memo?esc(x.memo):""}${x.done?" · 완료":` · ${dTxt(x.date)}`}</small></div>`).join("")}</div>`:`<p class="hint" style="margin:10px 0 0">이 달엔 확정된 일정이 없어요${nexts.length?` · 다음: ${fmtD(nexts[0].date)} ${esc(nexts[0].title)}`:""}</p>`}
     ${TU.length?`<div class="wtu"><small class="mu">날짜 미정</small>${TU.map(x=>`<button class="chip" data-wedit="${esc(x.id)}">${esc(x.title)}${x.memo?` <small>${esc(x.memo)}</small>`:""}</button>`).join("")}</div>`:""}</div>`;
 }
+function wStack(title,total,segs,note){const T=Math.max(1,segs.reduce((t,x)=>t+(x.a||0),0));
+  return `<div class="wsum"><div class="wsh"><small>${title}</small><b>${won(total)}</b>${note?`<span>${note}</span>`:""}</div>
+  <div class="wsb" role="img" aria-label="${esc(title)}">${segs.filter(x=>x.a>0).map(x=>`<i class="${x.h?"wsh2":""}" style="flex:${x.a} 1 0;--c:${x.c}" title="${esc(x.l)} ${won(x.a)} (${Math.round(x.a/T*100)}%)"></i>`).join("")}</div>
+  <ul class="wsl">${segs.map(x=>`<li class="${x.sub?"wsub":""}"><i class="${x.h?"wsh2":""}" style="--c:${x.c}"></i><span>${x.l}</span><b>${won(x.a||0)}</b><small>${Math.round((x.a||0)/T*100)}%</small></li>`).join("")}</ul></div>`}
 function wPayCell(ps){if(!ps.length)return '<td class="am"></td>';const a=sum0(ps,y=>y.amount),dn=ps.every(y=>y.done),d=ps.map(y=>dn?y.paidAt:y.due).filter(Boolean).sort().pop();
   return `<td class="am wpc ${dn?"ok":"todo"}">${won(a)}<small>${dn?"✓ 냄":"예정"}${d?" · "+fmtD(d):""}${ps.some(y=>y.payer)&&dn?" · "+[...new Set(ps.map(y=>y.payer).filter(Boolean))].join("·"):""}</small></td>`}
 const sum0=(a,f)=>a.reduce((t,x)=>t+(+f(x)||0),0);
@@ -1571,19 +1584,17 @@ function renderWedding(v){
     const tot=sum0(B,x=>Math.max(+x.actual||0,sum0(P.filter(y=>y.bitem===x.item),y=>y.amount)))+sum0(P.filter(y=>!y.bitem||!B.some(b=>b.item===y.bitem)),y=>y.amount);
     const hallBal=sum0(P.filter(isHallBal),y=>y.amount),pd=P.filter(y=>y.done),pdAmt=sum0(pd,y=>y.amount),pt=sum0(pd,y=>y.point),todo=sum0(P.filter(y=>!y.done),y=>y.amount);
     const real=pdAmt-pt,by=w=>sum0(pd.filter(y=>y.payer===w),y=>(y.amount||0)-(y.point||0));
-    body=`<div class="tiles wbt6"><div class="tile"><small>총 예산 (예정)</small><div class="v">${won(tot)}</div><div class="d">계약·결제 잡힌 것 기준</div></div>
-      <div class="tile"><small>계약 금액 합계</small><div class="v">${won(tot-hallBal)}</div><div class="d">예식장 잔금 ${won(hallBal)} 제외</div></div>
-      <div class="tile" data-wgo="pay"><small>지불 금액</small><div class="v good">${won(pdAmt)}</div><div class="d">${pd.length}건 · 포인트 포함</div></div>
-      <div class="tile" data-wgo="pay"><small>지불 예정 금액</small><div class="v bad">${won(todo)}</div><div class="d">예식장 잔금 빼면 ${won(todo-sum0(P.filter(y=>!y.done&&isHallBal(y)),y=>y.amount))}</div></div>
-      <div class="tile" data-wgo="review"><small>포인트 사용 금액</small><div class="v">${won(pt)}</div><div class="d">다이렉트 포인트</div></div>
-      <div class="tile"><small>실사용 금액</small><div class="v">${won(real)}</div><div class="d">신부 ${won(by("신부"))} · 신랑 ${won(by("신랑"))}${real-by("신부")-by("신랑")?` · 미정 ${won(real-by("신부")-by("신랑"))}`:""}</div></div></div>
+    const todoNH=todo-sum0(P.filter(y=>!y.done&&isHallBal(y)),y=>y.amount),hallTodo=todo-todoNH;
+    body=`<div class="wsg">${wStack("계약 금액 합계 · 예식장 잔금 제외",tot-hallBal,[{l:"신부가 낸 돈",a:by("신부"),c:"var(--v1)"},{l:"신랑이 낸 돈",a:by("신랑"),c:"var(--v2)"},{l:"포인트로 낸 돈",a:pt,c:"var(--v3)"},{l:"남은 돈",a:todoNH,c:"var(--muted)",h:1}],`실사용 ${won(real)} · 포인트 ${won(pt)}`)}
+      ${wStack("총 예산 (예정)",tot,[{l:"낸 돈 (포인트 포함)",a:pdAmt,c:"var(--v1)"},{l:"남은 돈 (예식장 잔금 빼고)",a:todoNH,c:"var(--muted)",h:1},{l:"예식장 잔금 · 본식 당일",a:hallTodo,c:"var(--faint)",h:1}],"계약·결제 잡힌 것 기준")}</div>
     <div class="panel"><div class="tw"><table class="st wt wbt"><thead><tr><th>분류</th><th>항목</th><th>업체</th><th class="r">계약 금액</th><th class="r">계약금·선결제</th><th class="r">중도금</th><th class="r">잔금</th><th class="r">포인트 사용</th><th class="r">남은 돈</th><th class="r">페이백</th><th>결제 담당</th><th>결제상태</th><th>메모</th></tr></thead><tbody>
     ${cats.map(c=>{const rs=B.filter(x=>(x.cat||"기타")===c),cs=sum(rs,y=>y.actual);return rs.map((x,i)=>{const und=!x.actual&&!x.vendor;return `<tr data-wedit="${esc(x.id)}" class="${und?"wund":""}">${i===0?`<td class="wcat" rowspan="${rs.length}"><b>${esc(c)}</b>${cs?`<small>${won(cs)}</small>`:""}</td>`:""}<td class="nm"><b>${esc(x.item)}</b></td><td>${x.link?`<a href="${esc(x.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(x.vendor||"링크")}</a>`:esc(x.vendor||"")}</td><td class="am">${x.actual?won(x.actual):""}</td>${["계약금","중도금","잔금"].map(t=>wPayCell(P.filter(y=>y.bitem===x.item&&y.type===t))).join("")}<td class="am">${(()=>{const pt=sum(P.filter(y=>y.bitem===x.item),y=>y.point);return pt?won(pt):""})()}</td><td class="am">${(()=>{const ps=P.filter(y=>y.bitem===x.item);if(!ps.length)return"";const l=sum(ps.filter(y=>!y.done),y=>y.amount);return l?`<span class="bad">${won(l)}</span>`:'<span class="good">완납</span>'})()}</td><td class="am wpb">${x.back?`${won(x.back)}${x.backMemo?`<small>${esc(x.backMemo)}</small>`:""}`:""}</td><td>${esc(x.who||"")}</td><td>${und?'<span class="mu">미정</span>':wPill(x.status,W_ST[x.status])}</td><td class="wr">${esc(x.memo||"").replace(/\n/g,"<br>")}</td></tr>`}).join("")}).join("")}
     </tbody><tfoot><tr><td colspan="3">${B.length}개 항목</td><td class="am">${won(act)}</td>${["계약금","중도금","잔금"].map(t=>`<td class="am">${won(sum(P.filter(y=>y.type===t&&y.bitem),y=>y.amount))}</td>`).join("")}<td class="am">${won(sum(P,y=>y.point))}</td><td class="am">${won(sum(P.filter(y=>!y.done&&y.bitem),y=>y.amount))}</td><td class="am">${won(sum(B,y=>y.back))}</td><td colspan="3"></td></tr></tfoot></table></div>${readOnly?"":`<button class="btn ghost dbnew" data-wadd="b">${ic("plus")}항목 추가</button>`}</div>`;
   }
   if(wTab==="pay"){
     const rs=P.sort((a,b)=>(a.done-b.done)||(a.due||"0").localeCompare(b.due||"0"));
-    body=`<div class="tiles"><div class="tile"><small>총 결제</small><div class="v">${won(paid+left)}</div><div class="d">${P.length}건</div></div><div class="tile"><small>낸 돈</small><div class="v good">${won(paid)}</div><div class="d">${P.some(x=>x.done&&x.point)?`포인트 ${won(sum(P.filter(x=>x.done),x=>x.point))} 포함`:""}</div></div>${["신부","신랑"].map(w=>`<div class="tile"><small>${w}가 낸 돈</small><div class="v">${won(sum(P.filter(x=>x.done&&x.payer===w),x=>(x.amount||0)-(x.point||0)))}</div><div class="d">${P.filter(x=>x.done&&x.payer===w).length}건</div></div>`).join("")}<div class="tile"><small>남은 돈</small><div class="v bad">${won(left)}</div></div><div class="tile"><small>날짜 지난 미결제</small><div class="v ${P.some(x=>!x.done&&x.due&&x.due<TODAY)?"bad":""}">${P.filter(x=>!x.done&&x.due&&x.due<TODAY).length}건</div><div class="d">냈으면 체크해 주세요</div></div></div>
+    const pd=P.filter(x=>x.done),late=P.filter(x=>!x.done&&x.due&&x.due<TODAY),pby=w=>sum0(pd.filter(x=>x.payer===w),x=>(x.amount||0)-(x.point||0)),ppt=sum0(pd,x=>x.point),pnone=sum0(pd.filter(x=>!x.payer),x=>(x.amount||0)-(x.point||0));
+    body=`<div class="wsg">${wStack("총 결제",paid+left,[{l:"신부가 낸 돈",a:pby("신부"),c:"var(--v1)"},{l:"신랑이 낸 돈",a:pby("신랑"),c:"var(--v2)"},{l:"포인트로 낸 돈",a:ppt,c:"var(--v3)"},...(pnone?[{l:"낸 사람 미정",a:pnone,c:"var(--faint)"}]:[]),{l:"남은 돈",a:left,c:"var(--muted)",h:1}],`${P.length}건 중 ${pd.length}건 냄${late.length?` · <b class="bad">날짜 지난 미결제 ${late.length}건</b>`:""}`)}</div>
     <div class="panel"><div class="tw"><table class="st wt"><thead><tr><th>업체</th><th>항목</th><th class="r">금액</th><th>낸 사람</th><th>구분</th><th>예정일</th><th>결제일</th><th>메모</th><th class="c">완료</th></tr></thead><tbody>
     ${rs.map(x=>`<tr data-wedit="${esc(x.id)}" class="${x.done?"wdone":""}${!x.done&&x.due&&x.due<TODAY?" late":""}"><td>${esc(x.vendor||"")}</td><td class="nm"><b>${esc(x.item)}</b></td><td class="am wpb">${won(x.amount)}${x.point?`<small>포인트 ${won(x.point)} 사용</small>`:""}</td><td>${x.payer?wPill(x.payer,x.payer==="신부"?"red":x.payer==="신랑"?"blue":"gray"):x.done?'<span class="mu">?</span>':""}</td><td>${wPill(x.type,W_PT[x.type])}</td><td class="dt">${x.due?`${x.due}<small>${x.done?"":dTxt(x.due)}</small>`:"-"}</td><td class="dt">${esc(x.paidAt||"")}</td><td class="wr">${esc(x.memo||"")}</td><td class="ckc">${readOnly?(x.done?"✓":""):`<input type="checkbox" data-wdone="${esc(x.id)}" ${x.done?"checked":""} aria-label="완료">`}</td></tr>`).join("")}
     </tbody></table></div>${readOnly?"":`<button class="btn ghost dbnew" data-wadd="p">${ic("plus")}결제 추가</button>`}</div>`;
@@ -1592,10 +1603,9 @@ function renderWedding(v){
     const V=wList("v").sort((a,b)=>(a.order??0)-(b.order??0)),sv=k=>V.filter(x=>x.sec===k);
     const amt=x=>x.amount?won(x.amount):esc(x.amountTxt||"");
     const isD=x=>(x.via||"").startsWith("다이렉트"),dV=V.filter(isD),eV=V.filter(x=>!isD(x)&&x.via);
-    const t3=(arr,lab)=>`<div class="wvh">${lab}</div><div class="tiles wbt6"><div class="tile"><small>받음</small><div class="v good">${won(sum(arr.filter(x=>x.sec==="got"),x=>x.amount))}</div><div class="d">${arr.filter(x=>x.sec==="got").length}개 항목</div></div>
-      <div class="tile"><small>심사 중</small><div class="v">${won(sum(arr.filter(x=>x.sec==="wait"),x=>x.amount))}</div><div class="d">${arr.filter(x=>x.sec==="wait").length}건</div></div>
-      <div class="tile"><small>받을 예정</small><div class="v bad">${won(sum(arr.filter(x=>x.sec==="later"&&!x.done),x=>x.amount))}</div><div class="d">${arr.filter(x=>x.sec==="later"&&!x.done).length}건 · 잊지 않기</div></div></div>`;
-    body=`${t3(dV,"다이렉트 (포인트 · 제휴업체 캐시백)")}${t3(eV,"별도 페이백 (현금 · 상품권)")}
+    const st=(arr,lab)=>{const g=sum0(arr.filter(x=>x.sec==="got"),x=>x.amount),w=sum0(arr.filter(x=>x.sec==="wait"),x=>x.amount),l=sum0(arr.filter(x=>x.sec==="later"&&!x.done),x=>x.amount);
+      return wStack(lab,g+w+l,[{l:"받음",a:g,c:"var(--v1)"},{l:"심사 중",a:w,c:"var(--v3)"},{l:"받을 예정",a:l,c:"var(--muted)",h:1}],`받은 것 ${won(g)}`)};
+    body=`<div class="wsg">${st(dV,"다이렉트 · 포인트·제휴업체 캐시백")}${st(eV,"별도 페이백 · 현금·상품권")}</div>
     <p class="hint" style="margin:0 2px 12px">포인트 기준: <a href="http://guide.directwed.co.kr/" target="_blank" rel="noopener">다이렉트 포인트 가이드북 ↗</a> · 신청: <a href="https://point.directwed.co.kr/point/pointrequest" target="_blank" rel="noopener">포인트 사이트 ↗</a> · 금액은 일반 / 우수후기 순</p>
     ${W_VS.map(([k,l,c])=>{const rs=sv(k);if(!rs.length&&k!=="later")return"";const cats=[...new Set(rs.map(x=>x.cat||"기타"))];
       return `<div class="panel"><div class="pd-h"><h3 style="margin:0">${l}</h3>${wPill(rs.length+"개",c)}<span class="sp"></span>${readOnly?"":`<button class="btn ghost" data-wadd="v" data-wsec="${k}">${ic("plus")}추가</button>`}</div>
