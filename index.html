@@ -1573,8 +1573,6 @@ function renderWedding(v){
     <div class="grid2"><div class="panel"><h3>다가오는 일정</h3>${nextT.map(x=>`<div class="wrow${x.date<TODAY?" late":""}"><span class="wdt">${fmtD(x.date)}</span><b>${esc(x.title)}</b><small>${dTxt(x.date)}</small></div>`).join("")||'<p class="hint">없어요</p>'}</div>
       <div class="panel"><h3>다가오는 결제</h3>${nextP.map(x=>`<div class="wrow${x.due&&x.due<TODAY?" late":""}" data-wedit="${esc(x.id)}"><span class="wdt">${x.due?fmtD(x.due):"-"}</span><b>${esc(x.item)}</b><small>${won(x.amount)}${x.due?` · ${dTxt(x.due)}`:""}</small></div>`).join("")||'<p class="hint">없어요</p>'}</div></div>
     ${wCal(T,inf,TU)}
-    <div class="panel"><div class="pd-h"><h3 style="margin:0">준비 가이드</h3><small class="mu">참고용 · 본식 기준</small><span class="sp"></span>${readOnly?"":`<button class="btn ghost" data-wadd="g">${ic("plus")}추가</button>`}</div>
-    <div class="wgd">${[...new Set(G.map(x=>x.when||"기타"))].map(w=>`<div class="wgb"><div class="wgw">${esc(w)}</div><ul>${G.filter(x=>(x.when||"기타")===w).map(x=>`<li data-wedit="${esc(x.id)}"><b>${esc(x.title)}</b>${x.memo?`<small>${esc(x.memo)}</small>`:""}</li>`).join("")}</ul></div>`).join("")}</div></div>
     ${inf.guide?`<p class="hint" style="margin:4px 2px 0"><a href="${esc(inf.guide)}" target="_blank" rel="noopener">플래너 가이드 열기 ↗</a></p>`:""}`;
   }
   if(wTab==="budget"){
@@ -1658,7 +1656,7 @@ $("#view").addEventListener("click",async e=>{if(tab!=="wedding")return;
   const mo=e.target.closest("[data-wmon]");if(mo){const n=+mo.dataset.wmon;if(!n)wMon=TODAY.slice(0,7);else{const [y,m]=wMon.split("-").map(Number),d=new Date(y,m-1+n,1);wMon=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`}renderView();return}
   if(e.target.closest("input,a"))return;
   const a=e.target.closest("[data-wadd]");if(a&&!readOnly){const k=a.dataset.wadd,id=k+"_"+Date.now().toString(36);const base={kind:k,order:Date.now()};
-    if(k==="v"){base.sec=a.dataset.wsec||"can";base.cat="다이렉트 포인트"}if(k==="c")base.group=a.dataset.wgrp||"준비 스케줄";if(k==="r")base.cat=wRef!=="all"?wRef:"기타";if(k==="t")base.date=wMon===TODAY.slice(0,7)?TODAY:wMon+"-01";if(k==="g")base.when="1달 전";if(k==="b")base.status="미결제";if(k==="p")base.type="잔금";editW(id,base);return}
+    if(k==="v"){base.sec=a.dataset.wsec||"can";base.cat="다이렉트 포인트"}if(k==="c")base.group=a.dataset.wgrp||"기타";if(k==="r")base.cat=wRef!=="all"?wRef:"기타";if(k==="t")base.date=wMon===TODAY.slice(0,7)?TODAY:wMon+"-01";if(k==="g")base.when="1달 전";if(k==="b")base.status="미결제";if(k==="p")base.type="잔금";editW(id,base);return}
   const ed=e.target.closest("[data-wedit]");if(ed&&!readOnly){editW(ed.dataset.wedit);return}
 });
 $("#view").addEventListener("change",async e=>{const c=e.target.closest("[data-wdone]");if(!c||tab!=="wedding")return;const id=c.dataset.wdone,cur=data.wedding.get(id);if(!cur)return;
