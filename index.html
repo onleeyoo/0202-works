@@ -90,7 +90,10 @@ body.resizing,body.resizing *{cursor:ew-resize!important;user-select:none}body.r
 .cal-nd b{font-size:13px}.cal-ndl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cal-ndl .ce{max-width:260px}
 @media (max-width:700px){.cd{min-height:78px;padding:3px}.cal-w span{padding:6px 4px;text-align:center}.ce{padding:1px 3px}.ce input{display:none}.cet{font-size:10.5px}.cadd{display:none}.seg button{padding:5px 8px}}
 img{max-width:100%}
-body{background:var(--ground);color:var(--fg);font-family:var(--f);font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased}
+body{background:var(--ground);color:var(--fg);font-family:var(--f);font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,h4,.title,.ttl,.wt,.tile .d,.whero *{text-wrap:balance}
+p,li,.memo,.note,.d,.md,textarea{text-wrap:pretty}
+input,textarea,pre,code{word-break:normal}
 *{box-sizing:border-box}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
