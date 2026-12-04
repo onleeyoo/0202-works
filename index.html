@@ -232,7 +232,7 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .wgw{display:inline-block;font-size:12px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);padding:3px 9px;border-radius:999px;margin-bottom:8px}
 .wgb ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.wgb li{cursor:pointer;font-size:13px;line-height:1.4}.wgb li b{font-weight:500}.wgb li small{display:block;color:var(--muted);font-size:11px}
 @media (max-width:720px){.wcd{min-height:56px;padding:2px}.wcv{font-size:0;padding:0;height:6px;border-radius:3px}.wcv.wcbig{font-size:0}}
-.wt th,.wt td{padding-left:10px;padding-right:10px}.wbt6{grid-template-columns:repeat(3,minmax(0,1fr))}@media (max-width:720px){.wbt6{grid-template-columns:repeat(2,minmax(0,1fr))}}.wbt{min-width:1500px}.wbt td.wr{min-width:280px}.wbt td.nm{min-width:150px}.wvia{white-space:nowrap}.wpc small{display:block;font-size:11px;font-weight:400;white-space:nowrap}.wpc.ok small{color:var(--green-ink)}.wpc.todo small{color:var(--muted)}.wpc.todo{color:var(--muted)}.wvia small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.wt th,.wt td{padding-left:10px;padding-right:10px}.wvh{font-size:12px;font-weight:700;color:var(--muted);margin:4px 2px 6px}.wbt6{grid-template-columns:repeat(3,minmax(0,1fr))}@media (max-width:720px){.wbt6{grid-template-columns:repeat(2,minmax(0,1fr))}}.wbt{min-width:1500px}.wbt td.wr{min-width:280px}.wbt td.nm{min-width:150px}.wvia{white-space:nowrap}.wpc small{display:block;font-size:11px;font-weight:400;white-space:nowrap}.wpc.ok small{color:var(--green-ink)}.wpc.todo small{color:var(--muted)}.wpc.todo{color:var(--muted)}.wvia small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
 .wpb small{display:block;color:var(--muted);font-size:11px;font-weight:400;white-space:normal;max-width:180px;margin-left:auto}
 .wund td:not(.wcat){color:var(--muted)}.wund .nm b{font-weight:400}
 .wtl{list-style:none;margin:14px 0 0;padding:0 0 0 4px;position:relative}.wtl:before{content:"";position:absolute;left:10px;top:6px;bottom:6px;width:2px;background:var(--line)}
@@ -1601,9 +1601,11 @@ function renderWedding(v){
   if(wTab==="review"){
     const V=wList("v").sort((a,b)=>(a.order??0)-(b.order??0)),sv=k=>V.filter(x=>x.sec===k);
     const amt=x=>x.amount?won(x.amount):esc(x.amountTxt||"");
-    body=`<div class="tiles"><div class="tile"><small>받은 포인트·페이백</small><div class="v good">${won(sum(sv("got"),x=>x.amount))}</div><div class="d">${sv("got").length}개 항목</div></div>
-      <div class="tile"><small>심사 중</small><div class="v">${won(sum(sv("wait"),x=>x.amount))}</div><div class="d">${sv("wait").length}건</div></div>
-      <div class="tile"><small>나중에 받을 것</small><div class="v bad">${won(sum(sv("later"),x=>x.amount))}</div><div class="d">${sv("later").length}건 · 잊지 않기</div></div></div>
+    const isD=x=>(x.via||"").startsWith("다이렉트"),dV=V.filter(isD),eV=V.filter(x=>!isD(x)&&x.via);
+    const t3=(arr,lab)=>`<div class="wvh">${lab}</div><div class="tiles wbt6"><div class="tile"><small>받음</small><div class="v good">${won(sum(arr.filter(x=>x.sec==="got"),x=>x.amount))}</div><div class="d">${arr.filter(x=>x.sec==="got").length}개 항목</div></div>
+      <div class="tile"><small>심사 중</small><div class="v">${won(sum(arr.filter(x=>x.sec==="wait"),x=>x.amount))}</div><div class="d">${arr.filter(x=>x.sec==="wait").length}건</div></div>
+      <div class="tile"><small>받을 예정</small><div class="v bad">${won(sum(arr.filter(x=>x.sec==="later"&&!x.done),x=>x.amount))}</div><div class="d">${arr.filter(x=>x.sec==="later"&&!x.done).length}건 · 잊지 않기</div></div></div>`;
+    body=`${t3(dV,"다이렉트 (포인트 · 제휴업체 캐시백)")}${t3(eV,"별도 페이백 (현금 · 상품권)")}
     <p class="hint" style="margin:0 2px 12px">포인트 기준: <a href="http://guide.directwed.co.kr/" target="_blank" rel="noopener">다이렉트 포인트 가이드북 ↗</a> · 신청: <a href="https://point.directwed.co.kr/point/pointrequest" target="_blank" rel="noopener">포인트 사이트 ↗</a> · 금액은 일반 / 우수후기 순</p>
     ${W_VS.map(([k,l,c])=>{const rs=sv(k);if(!rs.length&&k!=="later")return"";const cats=[...new Set(rs.map(x=>x.cat||"기타"))];
       return `<div class="panel"><div class="pd-h"><h3 style="margin:0">${l}</h3>${wPill(rs.length+"개",c)}<span class="sp"></span>${readOnly?"":`<button class="btn ghost" data-wadd="v" data-wsec="${k}">${ic("plus")}추가</button>`}</div>
