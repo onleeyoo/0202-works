@@ -243,6 +243,12 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .wsl li>i{width:10px;height:10px;border-radius:3px;background:var(--c)}.wsl li b{font-weight:600;font-variant-numeric:tabular-nums}.wsl li small{color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
 .wfold>summary{cursor:pointer;list-style:none}.wfold>summary::-webkit-details-marker{display:none}.wfold:not([open])>summary{margin:0}.wfold[open] .wfh{display:none}
 .wstack{display:flex;flex-direction:column;gap:14px}.wstack>*{margin-top:0!important;margin-bottom:0!important}.wstack .grid2{gap:14px}
+.wgx{width:min(640px,100%)}.wgx .tlm-b{padding:14px 18px;max-height:72vh;overflow:auto}
+.wgi{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--ground);margin-bottom:12px}.wgi b{font-size:15px}.wgi span{font-size:12px;color:var(--muted)}
+.wgt{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.wgc{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.wgc small{font-size:11.5px;color:var(--muted);font-weight:600}.wgc a{font-size:12px}
+.wgs p{margin:0 0 5px;font-size:13px;line-height:1.6}.wgs h5{margin:14px 0 6px;font-size:13px}.wgs .wgm{display:inline-block;margin:0 6px 6px 0;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--accent) 10%,transparent);font-size:12px;font-weight:600}
+.wgs .wq{font-weight:600;margin-top:8px}.wgs .wa{color:var(--muted)}.wgic{font-size:12px;color:var(--accent);font-weight:400}
+.whc{grid-column:span 2}.whd{display:block;font-size:12px;color:var(--muted);margin-top:2px}@media (max-width:720px){.whc{grid-column:auto}}
 .wvh{font-size:12px;font-weight:700;color:var(--muted);margin:4px 2px 6px}.wbt6{grid-template-columns:repeat(3,minmax(0,1fr))}@media (max-width:720px){.wbt6{grid-template-columns:repeat(2,minmax(0,1fr))}}.wbt{min-width:980px;width:100%}.wbt td.nm{min-width:240px}.wbt td.nm small.wmm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.wbt td.nm small{display:block;font-size:11.5px;color:var(--muted);font-weight:400;margin-top:1px}.wbt td.nm small.wmm{color:var(--faint);max-width:420px}
 .wul{margin-top:10px;display:flex;flex-direction:column;gap:10px}.wur{display:grid;grid-template-columns:110px 1fr;gap:10px;align-items:start}.wur>small{font-size:12px;font-weight:600;color:var(--muted);padding-top:6px}.wur>div{display:flex;flex-wrap:wrap;gap:6px}
 .wll{margin-top:6px}.wlh{font-size:11px;font-weight:700;color:var(--muted);padding:14px 2px 5px;letter-spacing:.02em}.wlh:first-child{padding-top:6px}
@@ -1549,8 +1555,8 @@ function openTileList(title,groups){
   const esc2=e=>{if(e.key==="Escape"){m.remove();document.removeEventListener("keydown",esc2)}};document.addEventListener("keydown",esc2);
 }
 /* ---------- 결혼준비 (2027.10.23 본식) ---------- */
-let wTab="dash",wRef="all",wGotOpen=false,wUndOpen=false;try{const t=localStorage.getItem("desk-wtab");if(t)wTab=t}catch(_){}
-const W_TABS=[["dash","대시보드"],["budget","비용"],["pay","결제 일정"],["review","리뷰·포인트"],["check","체크리스트"],["ref","레퍼런스"],["hall","웨딩홀·연락처"]];
+let wTab="dash",wRef="all",wGotOpen=false,wUndOpen=false,wGdOpen=false;try{const t=localStorage.getItem("desk-wtab");if(t)wTab=t}catch(_){}
+const W_TABS=[["dash","대시보드"],["budget","비용"],["pay","결제 일정"],["review","리뷰·포인트"],["check","체크리스트"],["ref","레퍼런스"],["hall","연락처"]];
 const W_VS=[["got","수령 완료","green"],["wait","심사·신청 대기","blue"],["later","작성 예정","orange"],["can","작성 가능한 후기","gray"]];
 const W_VIA={"다이렉트 포인트":"purple","다이렉트 캐시백":"purple","현금":"green","상품권":"orange"};
 const W_ST={"미결제":"gray","계약완료":"blue","중도금예정":"orange","잔금예정":"peach","완납":"green"};
@@ -1636,11 +1642,12 @@ function renderWedding(v){
     <p class="hint" style="margin:0 2px 12px">포인트 기준: <a href="http://guide.directwed.co.kr/" target="_blank" rel="noopener">다이렉트 포인트 가이드북 ↗</a> · 신청: <a href="https://point.directwed.co.kr/point/pointrequest" target="_blank" rel="noopener">포인트 사이트 ↗</a> · 금액은 일반 / 우수후기 순</p>
     ${W_VS.map(([k,l,c])=>{const rs=sv(k);if(!rs.length&&k!=="later")return"";const cats=[...new Set(rs.map(x=>x.cat||"기타"))],fold=k==="got",chk=k==="later"||k==="can";
       const josa=w=>/[가-힣]$/.test(w)&&(w.charCodeAt(w.length-1)-0xac00)%28?"이":"가";
-      const row=x=>`<div class="wl${x.done?" wpaid":""}" data-wedit="${esc(x.id)}"><div class="wlm"><b>${esc(x.title)}${/작성 가능/.test(x.when||"")&&!x.done?` ${wPill("작성 가능","green")}`:""}${x.link?` <a href="${esc(x.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">↗</a>`:""}</b><small>${[x.when,x.memo].filter(Boolean).map(t=>esc(t).replace(/\n/g," ")).join(" · ")}</small></div><div class="wlv">${x.via?wPill(x.via,W_VIA[x.via]):""}${x.to&&!isD(x)?`<small>${esc(x.to)} 수령</small>`:""}</div><div class="wla">${amt(x)}</div>${chk&&!readOnly?`<input type="checkbox" data-wdone="${esc(x.id)}" ${x.done?"checked":""} aria-label="완료">`:""}</div>`;
+      const row=x=>`<div class="wl${x.done?" wpaid":""}" data-wedit="${esc(x.id)}"><div class="wlm"><b>${esc(x.title)}${/작성 가능/.test(x.when||"")&&!x.done?` ${wPill("작성 가능","green")}`:""}${(x.g||[]).length?' <span class="wgic" title="가이드 보기">ⓘ</span>':""}${x.link?` <a href="${esc(x.link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">↗</a>`:""}</b><small>${[x.when,x.memo].filter(Boolean).map(t=>esc(t).replace(/\n/g," ")).join(" · ")}</small></div><div class="wlv">${x.via?wPill(x.via,W_VIA[x.via]):""}${x.to&&!isD(x)?`<small>${esc(x.to)} 수령</small>`:""}</div><div class="wla">${amt(x)}</div>${chk&&!readOnly?`<input type="checkbox" data-wdone="${esc(x.id)}" ${x.done?"checked":""} aria-label="완료">`:""}</div>`;
       const list=`<div class="wll">${cats.map(ct=>`<div class="wlh">${esc(ct)}</div>${rs.filter(x=>(x.cat||"기타")===ct).map(row).join("")}`).join("")||'<p class="hint">없어요</p>'}</div>`;
       const add=readOnly?"":`<button class="btn ghost" data-wadd="v" data-wsec="${k}">${ic("plus")}추가</button>`;
       return fold?`<details class="panel wfold"${wGotOpen?" open":""} data-fold="got"><summary class="pd-h"><h3 style="margin:0">${l}</h3>${wPill(rs.length+"개",c)}<small class="mu">${won(sum(rs,x=>x.amount))}</small><span class="sp"></span><small class="mu wfh">펼치기</small></summary>${list}</details>`
-        :`<div class="panel"><div class="pd-h"><h3 style="margin:0">${l}</h3>${wPill(rs.length+"개",c)}<span class="sp"></span>${add}</div>${list}</div>`}).join("")}`;
+        :`<div class="panel"><div class="pd-h"><h3 style="margin:0">${l}</h3>${wPill(rs.length+"개",c)}<span class="sp"></span>${add}</div>${list}</div>`}).join("")}
+    ${(()=>{const G=(data.wedding.get("guide")||{}).items||[];if(!G.length)return"";const cs=[...new Set(G.map(g=>g.cat))];return `<details class="panel wfold" data-fold="gd"${wGdOpen?" open":""}><summary class="pd-h"><h3 style="margin:0">다이렉트 포인트 전체 항목</h3>${wPill(G.length+"개","gray")}<span class="sp"></span><small class="mu wfh">펼치기</small></summary><div class="wul">${cs.map(c=>`<div class="wur"><small>${esc(c)}</small><div>${G.filter(g=>g.cat===c).map(g=>`<button class="chip" data-wguide="${esc(g.cat+">"+g.name)}">${esc(g.name)}${(()=>{const m=g.text.match(/일반\s?([\d,]+)/);return m?` <small>${m[1]}</small>`:""})()}</button>`).join("")}</div></div>`).join("")}</div></details>`})()}`;
   }
   if(wTab==="check"){
     const gs=[...new Set(C.sort((a,b)=>(a.order??0)-(b.order??0)).map(x=>x.group||"기타"))],GD={"1년 전":365,"6개월 전":180,"100일 전":100,"1달 전":30,"2주 전":14,"1주 전":7},n=wDday();
@@ -1661,10 +1668,10 @@ function renderWedding(v){
     ${shown.map(c=>`<h4 class="wrh">${esc(c)}</h4><div class="wrg">${R.filter(x=>(x.cat||"기타")===c).map(x=>`<div class="wrc">${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener" class="wra"><span class="wsrc">${esc(host(x.url))}</span><b>${esc(x.title)}</b></a>`:`<div class="wra"><span class="wsrc">메모</span><b>${esc(x.title)}</b></div>`}${x.memo?`<small>${esc(x.memo)}</small>`:""}${readOnly?"":`<button class="lnk wre" data-wedit="${esc(x.id)}" aria-label="고치기">✎</button>`}</div>`).join("")}</div>`).join("")}`;
   }
   if(wTab==="hall"){
-    const H=wList("h").sort((a,b)=>(b.pick-a.pick)||(b.star-a.star)||((a.order??0)-(b.order??0))),K=wList("k").sort((a,b)=>(a.order??0)-(b.order??0)),pref=(data.wedding.get("hallpref")||{}).text;
-    body=`<div class="panel"><div class="pd-h"><h3 style="margin:0">연락처</h3><span class="sp"></span>${readOnly?"":`<button class="btn ghost" data-wadd="k">${ic("plus")}연락처 추가</button>`}</div><div class="wcon">${K.map(x=>`<div class="wcc" data-wedit="${esc(x.id)}"><small>${esc(x.role||"")}</small><b>${esc(x.name||x.role||"")}</b>${x.phone?`<a href="tel:${esc(x.phone.replace(/[^0-9+]/g,""))}" onclick="event.stopPropagation()">${esc(x.phone.replace(/^(01\d)(\d{4})(\d{4})$/,"$1-$2-$3"))}</a>`:""}</div>`).join("")}</div></div>
-    <div class="panel"><h3>웨딩홀</h3>${pref?`<p class="hint" style="margin:0 0 10px">${esc(pref)}</p>`:""}<div class="tw"><table class="st wt"><thead><tr><th>웨딩홀</th><th>위치</th><th class="r">대관료</th><th class="r">식대</th><th>보증</th><th>홀</th><th>예식</th><th>별점</th><th>메모</th></tr></thead><tbody>
-    ${H.map(x=>`<tr data-wedit="${esc(x.id)}" class="${x.pick?"wpick":""}"><td class="nm"><b>${esc(x.name)}</b>${x.pick?' <span class="pill" style="background:var(--accent);color:#fff">계약</span>':""}${x.video?` <a href="${esc(x.video)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">영상</a>`:""}</td><td>${esc(x.area||"")}</td><td class="am">${x.fee?won(x.fee):""}</td><td class="am">${x.meal>1000?won(x.meal):""}</td><td>${esc(x.min||"")}</td><td>${esc(x.hall||"")}</td><td>${esc(x.time||"")}</td><td class="wstar">${"★".repeat(x.star||0)}</td><td class="wr">${esc(x.memo||"")}</td></tr>`).join("")}</tbody></table></div></div>`;
+    const H=wList("h").filter(x=>x.pick),K=wList("k").sort((a,b)=>(a.order??0)-(b.order??0)),tel=p=>p?`<a href="tel:${esc(p.replace(/[^0-9+]/g,""))}" onclick="event.stopPropagation()">${esc(p.replace(/^(01\d)(\d{4})(\d{4})$/,"$1-$2-$3"))}</a>`:"";
+    body=`<div class="panel"><div class="pd-h"><h3 style="margin:0">연락처</h3><span class="sp"></span>${readOnly?"":`<button class="btn ghost" data-wadd="k">${ic("plus")}연락처 추가</button>`}</div><div class="wcon">
+      ${H.map(x=>`<div class="wcc whc" data-wedit="${esc(x.id)}"><small>웨딩홀 · 계약</small><b>${esc(x.name)}</b><span class="whd">${[x.area,x.hall,x.time?`예식 ${x.time}`:"",x.min?`보증 ${x.min}명`:"",x.fee?`대관료 ${won(x.fee)}`:"",x.meal>1000?`식대 ${won(x.meal)}`:""].filter(Boolean).map(esc).join(" · ")}</span>${x.memo?`<span class="whd">${esc(x.memo)}</span>`:""}${tel(x.phone)}</div>`).join("")}
+      ${K.map(x=>`<div class="wcc" data-wedit="${esc(x.id)}"><small>${esc(x.role||"")}</small><b>${esc(x.name||x.role||"")}</b>${tel(x.phone)}</div>`).join("")}</div></div>`;
   }
   v.innerHTML=tabs+`<div class="wstack">${body}</div>`;
 }
@@ -1672,8 +1679,19 @@ const W_FIELDS={b:[["cat","분류"],["item","항목"],["vendor","업체"],["actu
   p:[["vendor","업체"],["item","항목"],["amount","금액 (원)","number"],["bitem","비용 항목 (연결)","select",()=>["",...wList("b").sort((a,b)=>(a.order??0)-(b.order??0)).map(x=>x.item)]],["payer","결제자","select",["","신부","신랑","공동"]],["point","포인트·할인 사용 금액 (원)","number"],["type","구분","select",["계약금","중도금","잔금"]],["due","예정일","date"],["paidAt","결제일","date"],["memo","메모","area"]],
   v:[["sec","구분","select",W_VS.map(x=>x[0])],["cat","분류"],["title","항목"],["amount","금액 (원, 숫자)","number"],["amountTxt","금액 (글, 예: 5천~1만)"],["via","지급 방식","select",["","다이렉트 포인트","다이렉트 캐시백","현금","상품권"]],["to","수령인 (현금·상품권만)","select",["","신부","신랑","공동"]],["when","시기 / 신청일"],["link","링크"],["memo","메모","area"]],
   t:[["title","일정"],["date","날짜 (모르면 비워두기)","date"],["memo","메모","area"]],g:[["when","시기 (예: 1달 전)"],["title","할 일"],["memo","메모","area"]],c:[["group","묶음"],["title","할 일"]],r:[["cat","분류"],["title","제목"],["url","링크"],["memo","메모","area"]],
-  k:[["role","역할·업체"],["name","이름"],["phone","연락처"]],h:[["name","웨딩홀"],["area","위치"],["fee","대관료","number"],["meal","식대","number"],["min","보증인원"],["hall","홀 유형"],["time","예식 시간"],["star","별점 (1~5)","number"],["memo","메모","area"],["video","영상 링크"]],
+  k:[["role","역할·업체"],["name","이름"],["phone","연락처"]],h:[["name","웨딩홀"],["phone","연락처"],["area","위치"],["fee","대관료","number"],["meal","식대","number"],["min","보증인원"],["hall","홀 유형"],["time","예식 시간"],["star","별점 (1~5)","number"],["memo","메모","area"],["video","영상 링크"]],
   info:[["date","본식 날짜","date"],["time","시간"],["venue","장소"],["groom","신랑"],["bride","신부"],["planner","플래너"],["memo","메모","area"]]};
+function wGuideHtml(t){t=t.replace(/포인트\s*:\s*\n/,"포인트 : ").replace(/\n\/\n/g," / ").replace(/일반(\d)/g,"일반 $1").replace(/우수\n/g,"우수 ");return esc(t).split("\n").map(l=>/^\d+\.\s/.test(l)?`<h5>${l}</h5>`:/^Q[:.]/.test(l)?`<p class="wq">${l}</p>`:/^A[:.]/.test(l)?`<p class="wa">${l}</p>`:/^(포인트|신청가능 횟수|게시판 위치|신청 시 품목명)/.test(l)?`<p class="wgm">${l}</p>`:`<p>${l}</p>`).join("")}
+function wGuide(it,key){const G=(data.wedding.get("guide")||{}).items||[],keys=it?it.g:[key],gs=keys.map(k=>G.find(g=>g.cat+">"+g.name===k)).filter(Boolean);
+  document.querySelector(".tlm")?.remove();const m=document.createElement("div");m.className="tlm";m.setAttribute("role","dialog");
+  m.innerHTML=`<div class="tlm-bg" data-tlx></div><div class="tlm-box wgx"><div class="tlm-h"><b>${esc(it?it.title:(gs[0]?.name||key))}</b><button class="btn ghost" data-tlx aria-label="닫기">✕</button></div>
+  <div class="tlm-b">${it?`<div class="wgi">${it.via?wPill(it.via,W_VIA[it.via]):""}<b>${it.amount?won(it.amount):esc(it.amountTxt||"")}</b>${it.when?`<span>${esc(it.when)}</span>`:""}${it.memo?`<span>${esc(it.memo)}</span>`:""}</div>`:""}
+  ${gs.length>1?`<div class="wgt">${gs.map((g,i)=>`<button class="chip" data-gi="${i}" aria-pressed="${i===0}">${esc(g.name)}</button>`).join("")}</div>`:""}
+  ${gs.map((g,i)=>`<div class="wgs" data-gs="${i}" ${i?"hidden":""}><div class="wgc"><small>${esc(g.cat)}</small><a href="${esc(g.href)}" target="_blank" rel="noopener">가이드 원문 ↗</a></div>${wGuideHtml(g.text)}</div>`).join("")||'<p class="hint">가이드 내용이 없어요</p>'}
+  <div style="display:flex;gap:8px;margin-top:14px"><span style="flex:1"></span>${it&&!readOnly?`<button class="btn ghost" data-wfix>고치기</button>`:""}<button class="btn pri" data-tlx>닫기</button></div></div></div>`;
+  document.body.appendChild(m);
+  m.addEventListener("click",e=>{if(e.target.closest("[data-tlx]")){m.remove();return}const c=e.target.closest("[data-gi]");if(c){m.querySelectorAll("[data-gi]").forEach(b=>b.setAttribute("aria-pressed",b===c));m.querySelectorAll("[data-gs]").forEach(d=>d.hidden=d.dataset.gs!==c.dataset.gi);return}if(e.target.closest("[data-wfix]")){m.remove();editW(it.id)}});
+  const k=e=>{if(e.key==="Escape"){m.remove();document.removeEventListener("keydown",k)}};document.addEventListener("keydown",k)}
 function editW(id,init){
   const cur=data.wedding.get(id)||init,kind=id==="info"?"info":cur.kind,F=W_FIELDS[kind];if(!F)return;
   document.querySelector(".tlm")?.remove();const m=document.createElement("div");m.className="tlm";m.setAttribute("role","dialog");
@@ -1694,9 +1712,10 @@ $("#view").addEventListener("click",async e=>{if(tab!=="wedding")return;
   if(e.target.closest("input,a"))return;
   const a=e.target.closest("[data-wadd]");if(a&&!readOnly){const k=a.dataset.wadd,id=k+"_"+Date.now().toString(36);const base={kind:k,order:Date.now()};
     if(k==="v"){base.sec=a.dataset.wsec||"can";base.cat="다이렉트 포인트"}if(k==="c")base.group=a.dataset.wgrp||"기타";if(k==="r")base.cat=wRef!=="all"?wRef:"기타";if(k==="t")base.date=wMon===TODAY.slice(0,7)?TODAY:wMon+"-01";if(k==="g")base.when="1달 전";if(k==="b")base.status="미결제";if(k==="p")base.type="잔금";editW(id,base);return}
-  const ed=e.target.closest("[data-wedit]");if(ed&&!readOnly){editW(ed.dataset.wedit);return}
+  const ed=e.target.closest("[data-wedit]");if(ed){const it=data.wedding.get(ed.dataset.wedit);if(it&&it.kind==="v"&&(it.g||[]).length&&!e.target.closest("[data-wedit-force]")){wGuide(it);return}if(!readOnly)editW(ed.dataset.wedit);return}
+  const gg=e.target.closest("[data-wguide]");if(gg){wGuide(null,gg.dataset.wguide);return}
 });
-$("#view").addEventListener("toggle",e=>{if(e.target.classList?.contains("wfold")){if(e.target.dataset.fold==="und")wUndOpen=e.target.open;else wGotOpen=e.target.open}},true);
+$("#view").addEventListener("toggle",e=>{if(e.target.classList?.contains("wfold")){if(e.target.dataset.fold==="und")wUndOpen=e.target.open;else if(e.target.dataset.fold==="gd")wGdOpen=e.target.open;else wGotOpen=e.target.open}},true);
 $("#view").addEventListener("change",async e=>{const c=e.target.closest("[data-wdone]");if(!c||tab!=="wedding")return;const id=c.dataset.wdone,cur=data.wedding.get(id);if(!cur)return;
   const{id:_i,...prev}=cur;const body={...prev,done:c.checked,updated:Date.now()};if(cur.kind==="p")body.paidAt=c.checked?(cur.paidAt||TODAY):"";
   data.wedding.set(id,{...body,id});renderView();try{await put("wedding",id,body)}catch(err){handleWriteErr(err)}});
