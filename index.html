@@ -803,7 +803,6 @@ const dots=(pct,n=12)=>{const on=Math.round(pct/100*n);return `<div class="dotsb
 
 /* ---------- config ---------- */
 const BOARDS={
- home:{name:"오늘",icon:"bolt",coll:"tasks",view:"",cols:[{id:"todo",label:"할 일"}],newItem:()=>({title:"",col:"todo",tag:"",note:"",due:TODAY,checks:[]})},
  todo:{name:"할 일",icon:"check",coll:"tasks",view:"Daily Tasks",
    cols:[{id:"todo",label:"할 일"},{id:"doing",label:"진행 중"},{id:"review",label:"확인"},{id:"done",label:"완료"}],
    newItem:col=>({title:"",col,tag:"",note:"",due:"",checks:[]})},
@@ -878,7 +877,7 @@ const data={tasks:new Map(),sales:new Map(),sns:new Map(),ledger:new Map(),journ
 let loaded={tasks:false,sales:false,sns:false,ledger:false,journal:false,expense:false};
 let jday=TODAY;
 let db=null,offline=false,readOnly=false;
-let tab=(location.hash||"").slice(1);if(!BOARDS[tab])tab="home";
+let tab=(location.hash||"").slice(1);if(!BOARDS[tab])tab="todo";
 const filt={todo:"all",sales:"all",sns:"all"};
 let month=TODAY.slice(0,7),query="",openId=null,openColl=null;
 
@@ -893,14 +892,14 @@ const navBtn=(k,bt)=>{const b=BOARDS[k],ct=k==="sns"?0:k==="wedding"?wDlabel():o
 function snsSubNav(){const live=[...data.sns.values()].filter(x=>!x.hold&&x.col!=="done");
   return `<div class="subnav"><button class="nav nsub" data-tab="sns" data-navscal="1" ${tab==="sns"&&snsView==="cal"?'aria-current="page"':""}>업로드 달력<span class="ct"></span></button>${Object.entries(BRANDS).map(([k,v])=>{const n=live.filter(x=>brandOf(x)===k).length;return `<button class="nav nsub" data-tab="sns" data-navbrand="${k}" ${tab==="sns"&&brand===k&&snsView!=="cal"?'aria-current="page"':""}>${esc(v.label)}<span class="ct">${n||""}</span></button>`}).join("")}</div>`}
 function renderNav(){
-  $("#navTop").innerHTML=navBtn("home")+navBtn("todo")+`<h6>업무</h6>`+navBtn("projects")+navBtn("sns")+snsSubNav()+navBtn("sales")+navBtn("wedding")+`<h6>기록</h6>`+navBtn("goals")+navBtn("journal")+navBtn("ledger");
+  $("#navTop").innerHTML=navBtn("todo")+`<h6>업무</h6>`+navBtn("projects")+navBtn("sns")+snsSubNav()+navBtn("sales")+navBtn("wedding")+`<h6>기록</h6>`+navBtn("goals")+navBtn("journal")+navBtn("ledger");
   $("#navBottom").innerHTML=Object.keys(BOARDS).map(k=>navBtn(k,1)).join("");
   const late=taskBuckets().over.length;
   $("#bell").innerHTML=ic("bell")+(late?`<span class="badge">${late}</span>`:"");
 }
 function go(t){tab=t;try{history.replaceState(null,"","#"+t)}catch(_){location.hash=t}render()}
 document.addEventListener("click",e=>{const n=e.target.closest("[data-tab]");if(!n)return;if(n.dataset.navscal){snsView="cal";showHold=false;try{localStorage.setItem("desk-sview","cal")}catch(_){}}if(n.dataset.navbrand){brand=n.dataset.navbrand;showHold=false;filt.sns="all";if(snsView==="cal"){snsView="board";try{localStorage.setItem("desk-sview","board")}catch(_){}}try{localStorage.setItem("desk-brand",brand)}catch(_){}}go(n.dataset.tab)});
-$("#bell").onclick=()=>go("home");
+$("#bell").onclick=()=>go("todo");
 addEventListener("hashchange",()=>{const t=location.hash.slice(1);if(BOARDS[t]&&t!==tab){tab=t;render()}});
 $("#q").addEventListener("input",e=>{query=e.target.value.trim().toLowerCase();renderView()});
 addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("#q").focus()}if(e.key==="Escape"&&openColl)closeDrawer()});
