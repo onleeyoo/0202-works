@@ -559,6 +559,32 @@ textarea.doc{width:100%;min-height:90px;overflow:hidden;border:1px solid var(--l
 .jchats a:hover{border-color:var(--accent)}
 .jsec textarea{width:100%;min-height:90px;border:1px solid var(--line2);border-radius:10px;padding:10px;background:var(--frame);resize:vertical;line-height:1.6}
 .jempty{color:var(--muted);line-height:1.6}
+/* 만다라트 */
+.gwrap{max-width:1180px;margin:0 auto;padding:4px 0 24px}
+.ghead{display:flex;align-items:flex-end;gap:12px;margin:0 0 12px;flex-wrap:wrap}.ghead .sp{flex:1}
+.gwish small{display:block;font-size:11px;color:var(--muted);letter-spacing:.04em}.gwish b{font-size:20px;font-weight:700;outline:none}
+.gprog{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:4px 8px;min-width:170px}
+.gprog b{font-size:22px;color:var(--accent)}.gprog small{color:var(--muted);font-size:12px}
+.gprog i{grid-column:1/-1;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--accent) var(--p),var(--line2) var(--p))}
+.gm{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gb{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--frame);border:1px solid var(--line);border-radius:14px;padding:6px;transition:box-shadow .3s;scroll-margin:80px}
+.gb.gflash{box-shadow:0 0 0 3px var(--accent)}
+.gc{min-height:78px;border-radius:9px;background:var(--col);display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 5px;font:inherit;font-size:12px;line-height:1.35;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;color:var(--fg);position:relative;border:0;outline:none;box-sizing:border-box}
+.gc[role=button]{cursor:pointer}.gc[role=button]:hover{background:var(--purple)}
+.gc.gemp{background:transparent;border:1px dashed var(--line2)}
+.gc.gdone{background:var(--purple);color:var(--purple-ink);font-weight:600;box-shadow:inset 0 0 0 2px var(--accent)}
+.gc.gdone::after{content:"✓";position:absolute;top:4px;right:6px;font-size:11px;color:var(--accent);font-weight:800}
+.gtc{background:var(--accent);color:#fff;font-weight:700;font-size:13.5px}
+.gcenter{border-color:var(--accent)}
+.gth{background:var(--purple);color:var(--purple-ink);cursor:pointer;flex-direction:column;gap:3px;font-size:13px;font-weight:600}
+.gth small{font-size:10.5px;font-weight:500;opacity:.8}
+.gmain{background:var(--black);color:var(--on-black);font-size:16px;font-weight:800}
+.gnotes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:12px}
+.gnotes ul{margin:0;padding-left:18px;font-size:13px;line-height:1.6}
+.gnotes textarea{width:100%;box-sizing:border-box;font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:8px;background:var(--col);color:var(--fg);resize:vertical}
+.gtip{font-size:12px;text-align:center;margin-top:12px}
+.gc[contenteditable],.gwish b[contenteditable]{cursor:text}.gc[contenteditable]:focus{box-shadow:inset 0 0 0 2px var(--accent)}.gc.gemp[contenteditable]{background:var(--col)}
+@media (max-width:700px){.gm{grid-template-columns:1fr;gap:12px}.gcenter{order:-1}.gc{min-height:92px;font-size:12.5px}}
 .bottomnav{display:none}
 #gate{position:fixed;inset:0;z-index:50;background:var(--ground);display:grid;place-items:center;padding:24px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
 .gate-card{width:min(380px,100%);background:var(--frame);border:1px solid var(--line);border-radius:18px;padding:26px 24px;box-shadow:0 10px 40px rgba(30,20,60,.08)}
@@ -666,7 +692,7 @@ textarea.doc{width:100%;min-height:90px;overflow:hidden;border:1px solid var(--l
  <symbol id="i-side" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9.5 4.5v15"/></symbol>
  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
  <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5h10.5A2.5 2.5 0 0 1 18 7v12.5H7.5A2.5 2.5 0 0 1 5 17z"/><path d="M5 17a2.5 2.5 0 0 1 2.5-2.5H18M9 8.5h5"/></symbol>
- <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
+ <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8"/></symbol><symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
 </svg>
 
 <div class="wrap">
@@ -723,7 +749,8 @@ const BOARDS={
  projects:{name:"프로젝트",icon:"grid",coll:"tasks",view:"배포 프로그램 · 단계·할 일·과정"},
  ledger:{name:"가계부",icon:"wallet",coll:"ledger",view:"월별 수입·지출"},
  wedding:{name:"결혼준비",icon:"heart",coll:"wedding",view:"2027.10.23 본식"},
- journal:{name:"업무일지",icon:"book",coll:"journal",view:"클로드 대화로 쓰는 회고"}
+ journal:{name:"업무일지",icon:"book",coll:"journal",view:"클로드 대화로 쓰는 회고"},
+ goals:{name:"만다라트",short:"목표",icon:"target",coll:"goals",view:"연간 목표"}
 };
 const CH={reels:{label:"릴스",t:"red"},carousel:{label:"캐러셀",t:"purple"},threads:{label:"스레드",t:"cyan"},blog:{label:"블로그",t:"green"},youtube:{label:"쇼츠·유튜브",t:"orange"},etc:{label:"형식 미정",t:"blue"}};
 /* 원고 칸: 채널마다 보이는 칸이 다름. 업로드 후에도 그대로 남아 '원고 보관함' 역할 */
@@ -781,7 +808,7 @@ const OUTC=["식비","카페·간식","교통","쇼핑","주거·관리비","통
 const INC=["급여·정산","매출 입금","부수입","환급","기타"];
 
 /* ---------- state ---------- */
-const data={tasks:new Map(),sales:new Map(),sns:new Map(),ledger:new Map(),journal:new Map(),expense:new Map(),worker:new Map(),program:new Map(),client:new Map(),wedding:new Map()};
+const data={tasks:new Map(),sales:new Map(),sns:new Map(),ledger:new Map(),journal:new Map(),expense:new Map(),worker:new Map(),program:new Map(),client:new Map(),wedding:new Map(),goals:new Map()};
 let loaded={tasks:false,sales:false,sns:false,ledger:false,journal:false,expense:false};
 let jday=TODAY;
 let db=null,offline=false,readOnly=false;
@@ -795,13 +822,13 @@ $("#themeBtn").onclick=()=>{const cur=document.documentElement.dataset.theme||"l
 
 /* ---------- nav ---------- */
 const openCount=k=>k==="home"?(b=>b.over.length+b.today.length)(taskBuckets()):k==="todo"?0:k==="sns"?[...data.sns.values()].filter(x=>x.col!=="done"&&!x.hold).length:k==="sales"?[...data.sales.values()].filter(x=>!x.paid).length:0;
-const navBtn=k=>{const b=BOARDS[k],ct=k==="sns"?0:k==="wedding"?wDlabel():openCount(k);return `<button class="nav${k==="sns"?" grp":""}" data-tab="${k}" ${k===tab&&k!=="sns"?'aria-current="page"':""}>${ic(b.icon)}${b.name}<span class="ct">${ct||""}</span></button>`};
+const navBtn=(k,bt)=>{const b=BOARDS[k],ct=k==="sns"?0:k==="wedding"?wDlabel():openCount(k);return `<button class="nav${k==="sns"?" grp":""}" data-tab="${k}" ${k===tab&&k!=="sns"?'aria-current="page"':""}>${ic(b.icon)}${bt&&b.short||b.name}<span class="ct">${ct||""}</span></button>`};
 /* SNS 운영 아래 계정별 하위 메뉴 */
 function snsSubNav(){const live=[...data.sns.values()].filter(x=>!x.hold&&x.col!=="done");
   return `<div class="subnav"><button class="nav nsub" data-tab="sns" data-navscal="1" ${tab==="sns"&&snsView==="cal"?'aria-current="page"':""}>업로드 달력<span class="ct"></span></button>${Object.entries(BRANDS).map(([k,v])=>{const n=live.filter(x=>brandOf(x)===k).length;return `<button class="nav nsub" data-tab="sns" data-navbrand="${k}" ${tab==="sns"&&brand===k&&snsView!=="cal"?'aria-current="page"':""}>${esc(v.label)}<span class="ct">${n||""}</span></button>`}).join("")}</div>`}
 function renderNav(){
-  $("#navTop").innerHTML=navBtn("home")+navBtn("todo")+`<h6>업무</h6>`+navBtn("projects")+navBtn("sns")+snsSubNav()+navBtn("sales")+navBtn("wedding")+`<h6>기록</h6>`+navBtn("journal")+navBtn("ledger");
-  $("#navBottom").innerHTML=Object.keys(BOARDS).map(navBtn).join("");
+  $("#navTop").innerHTML=navBtn("home")+navBtn("todo")+`<h6>업무</h6>`+navBtn("projects")+navBtn("sns")+snsSubNav()+navBtn("sales")+navBtn("wedding")+`<h6>기록</h6>`+navBtn("goals")+navBtn("journal")+navBtn("ledger");
+  $("#navBottom").innerHTML=Object.keys(BOARDS).map(k=>navBtn(k,1)).join("");
   const late=taskBuckets().over.length;
   $("#bell").innerHTML=ic("bell")+(late?`<span class="badge">${late}</span>`:"");
 }
@@ -825,6 +852,7 @@ function renderSub(){
   const fo=filterOptions();
   const rec=tab==="ledger"||tab==="journal"||tab==="sales";
   const left=`<div class="ttl"><b>${esc(b.name)}</b><small>${rec?(tab==="sales"&&salesMode==="db"?"프로젝트 DB · 수입 건별":tab==="sales"&&salesMode==="year"?`${month.slice(0,4)}년`:`${month.slice(0,4)}년 ${+month.slice(5)}월`):tab==="home"?`${d.getMonth()+1}월 ${d.getDate()}일 ${"일월화수목금토"[d.getDay()]}요일`:tab==="projects"&&projOpen&&PROG[projOpen]?esc(PROG[projOpen].label):tab==="sns"?(snsView==="cal"?"업로드 달력 · 전체 계정":esc(BRANDS[brand].label)):""}</small></div>`;
+  if(tab==="goals"){const g=gCur(),ds=gDocs(),st=g?gStat(g):{n:0,d:0};$("#sub").innerHTML=`<div class="ttl"><b>만다라트</b><small>${g?esc(String(g.year||g.id))+"년 목표 · "+st.d+" / "+st.n+" 달성":"연간 목표"}</small></div><span class="sp"></span>${ds.length>1?`<div class="seg" role="tablist" aria-label="연도">${ds.map(d=>`<button role="tab" data-gyear="${esc(d.id)}" aria-selected="${!!g&&d.id===g.id}">${esc(String(d.year||d.id))}</button>`).join("")}</div>`:""}${readOnly||!g?"":`<button class="btn${gEdit?" pri":""}" data-gedit>${gEdit?"편집 끝":"편집"}</button>`}`;return}
   if(tab==="wedding"){const inf=wInfo();$("#sub").innerHTML=`<div class="ttl"><b>결혼준비</b><small>${wDlabel()} · ${wDate(inf.date)} ${esc(inf.time||"")} · ${esc((inf.venue||"").split(" (")[0])}</small></div><span class="sp"></span>`;return}
   const right=rec
     ?`${tab==="sales"?`<div class="seg" role="tablist" aria-label="보기"><button role="tab" data-smode="month" aria-selected="${salesMode==="month"}">월별</button><button role="tab" data-smode="year" aria-selected="${salesMode==="year"}">연도별</button><button role="tab" data-smode="db" aria-selected="${salesMode==="db"}">프로젝트 DB</button></div>`:""}${tab==="sales"&&salesMode==="db"?"":tab==="sales"&&salesMode==="year"?`<button class="btn ghost" data-m="-12" aria-label="이전 해">‹ 이전 해</button><button class="btn ghost" data-m="12" aria-label="다음 해">다음 해 ›</button>`:`<button class="btn ghost" data-m="-1" aria-label="이전 달">‹ 이전 달</button><button class="btn ghost" data-m="1" aria-label="다음 달">다음 달 ›</button>`}${tab==="journal"?`<button class="btn" data-jtoday>오늘</button>`:""}${tab==="sales"?`${salesMode==="db"?"":`<button class="btn" data-mnow>${salesMode==="year"?"올해":"이번 달"}</button>`}${readOnly?"":`<button class="btn" data-newexp>${ic("plus")}지출</button><button class="btn pri" data-new="x">${ic("plus")}수입</button>`}`:""}`
@@ -864,6 +892,7 @@ function renderView(){
   if(tab==="ledger")return renderLedger(v);
   if(tab==="journal")return renderJournal(v);
   if(tab==="wedding")return renderWedding(v);
+  if(tab==="goals")return renderGoals(v);
   if(tab==="sales")return renderSales(v);
   if(tab==="todo"&&todoView==="cal")return renderCal(v);
   if(tab==="home")return renderHomeToday(v);
@@ -1573,6 +1602,51 @@ function openTileList(title,groups){
 }
 /* ---------- 결혼준비 (2027.10.23 본식) ---------- */
 let wTab="dash",wRef="all",wGotOpen=false,wUndOpen=false,wGdOpen=false;try{const t=localStorage.getItem("desk-wtab");if(t)wTab=t}catch(_){}
+/* ---------- 만다라트 (goals: id=연도, themes 8개 × items 8칸, done 체크) ---------- */
+const G_POS=[0,1,2,3,5,6,7,8];
+let gYear=null,gEdit=false;
+const gDocs=()=>[...data.goals.values()].sort((a,b)=>(b.year||0)-(a.year||0));
+const gCur=()=>{const ds=gDocs();return ds.find(d=>String(d.id)===String(gYear))||ds[0]||null};
+const gStat=g=>{let n=0,d=0;(g.themes||[]).forEach(t=>(t.items||[]).forEach((x,i)=>{if(String(x||"").trim()){n++;if((t.done||[])[i])d++}}));return{n,d}};
+const gClone=g=>JSON.parse(JSON.stringify(g));
+async function gSave(g){const{id,...body}=g;data.goals.set(id,g);try{await put("goals",id,body)}catch(e){handleWriteErr(e)}}
+function renderGoals(v){
+  const g=gCur();
+  if(!g){v.innerHTML=`<div class="panel" style="max-width:520px;margin:20px auto;text-align:center"><p class="mu">아직 만다라트가 없어요.</p></div>`;return}
+  const th=g.themes||[],ed=gEdit&&!readOnly,ce=ed?'contenteditable="plaintext-only" spellcheck="false"':"";
+  const block=p=>{
+    if(p===4){const cells=[];for(let c=0;c<9;c++){if(c===4){cells.push(`<div class="gc gmain" ${ce} data-gf="center">${esc(g.center||"")}</div>`);continue}
+        const t=G_POS.indexOf(c),T=th[t]||{},s=gStat({themes:[T]});cells.push(`<button class="gc gth" data-gjump="${t}">${esc(T.name||"")}${s.n?`<small>${s.d}/${s.n}</small>`:""}</button>`)}
+      return `<div class="gb gcenter">${cells.join("")}</div>`}
+    const t=G_POS.indexOf(p),T=th[t]||{},cells=[];
+    for(let c=0;c<9;c++){if(c===4){cells.push(`<div class="gc gtc" ${ce} data-gf="name" data-gt="${t}">${esc(T.name||"")}</div>`);continue}
+      const i=G_POS.indexOf(c),txt=(T.items||[])[i]||"",dn=!!(T.done||[])[i],emp=!String(txt).trim();
+      cells.push(`<div class="gc${emp?" gemp":""}${dn?" gdone":""}" ${ed?ce+' data-gf="item"':(emp||readOnly?"":'role="button" tabindex="0"')} data-gt="${t}" data-gi="${i}">${esc(txt)}</div>`)}
+    return `<div class="gb" id="gb${t}">${cells.join("")}</div>`};
+  const st=gStat(g),pc=st.n?Math.round(st.d/st.n*100):0,notes=th.map((T,t)=>({T,t})).filter(o=>ed||(o.T.notes||[]).length);
+  v.innerHTML=`<div class="gwrap">
+   <div class="ghead"><div class="gwish"><small>I wish</small><b ${ce} data-gf="wish">${esc(g.wish||"")}</b></div><span class="sp"></span><div class="gprog"><b>${pc}%</b><small>${st.d} / ${st.n}칸 달성</small><i style="--p:${pc}%"></i></div></div>
+   <div class="gm">${[0,1,2,3,4,5,6,7,8].map(block).join("")}</div>
+   ${notes.length?`<div class="gnotes">${notes.map(({T,t})=>`<div class="panel"><h3>${esc(T.name||"")} · 메모</h3>${ed?`<textarea data-gnote="${t}" rows="3" placeholder="한 줄에 하나씩">${esc((T.notes||[]).join("\n"))}</textarea>`:`<ul>${T.notes.map(n=>`<li>${esc(n)}</li>`).join("")}</ul>`}</div>`).join("")}</div>`:""}
+   ${readOnly?"":`<p class="mu gtip">${ed?"칸을 눌러 바로 고치면 저장돼요 · 다 고쳤으면 '편집 끝'":"칸을 누르면 달성 체크 · 다시 누르면 해제"}</p>`}
+  </div>`}
+document.addEventListener("click",e=>{const y=e.target.closest("[data-gyear]");if(y){gYear=y.dataset.gyear;gEdit=false;render();return}if(e.target.closest("[data-gedit]")){gEdit=!gEdit;render()}});
+$("#view").addEventListener("click",e=>{if(tab!=="goals")return;
+  const j=e.target.closest("[data-gjump]");if(j){const el=$("#gb"+j.dataset.gjump);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("gflash");setTimeout(()=>el.classList.remove("gflash"),900)}return}
+  if(gEdit||readOnly)return;
+  const c=e.target.closest(".gc[data-gi]");if(!c||c.classList.contains("gemp"))return;
+  const g=gClone(gCur()),t=+c.dataset.gt,i=+c.dataset.gi,T=g.themes[t];T.done=T.done||[];T.done[i]=!T.done[i];
+  gSave(g);renderView();renderSub();toast(T.done[i]?"달성 체크했어요":"체크를 풀었어요")});
+$("#view").addEventListener("keydown",e=>{if(tab!=="goals"||gEdit)return;if((e.key==="Enter"||e.key===" ")&&e.target.matches(".gc[data-gi][role=button]")){e.preventDefault();e.target.click()}});
+$("#view").addEventListener("focusout",e=>{if(tab!=="goals"||!gEdit)return;
+  const f=e.target.closest("[data-gf],[data-gnote]");if(!f||!gCur())return;const g=gClone(gCur());let ch=false;
+  if(f.dataset.gnote!==undefined){const t=+f.dataset.gnote,arr=f.value.split("\n").map(x=>x.trim()).filter(Boolean);if(JSON.stringify(arr)!==JSON.stringify(g.themes[t].notes||[])){g.themes[t].notes=arr;ch=true}}
+  else{const val=f.innerText.replace(/\n{3,}/g,"\n\n").trim(),k=f.dataset.gf;
+    if(k==="center"&&val!==(g.center||"")){g.center=val;ch=true}
+    if(k==="wish"&&val!==(g.wish||"")){g.wish=val;ch=true}
+    if(k==="name"){const T=g.themes[+f.dataset.gt];if(val!==(T.name||"")){T.name=val;ch=true}}
+    if(k==="item"){const T=g.themes[+f.dataset.gt],i=+f.dataset.gi;T.items=T.items||[];if(val!==(T.items[i]||"")){T.items[i]=val;if(!val&&T.done)T.done[i]=false;ch=true}}}
+  if(ch){gSave(g);toast("저장했어요")}});
 const W_TABS=[["dash","대시보드"],["budget","비용"],["pay","결제 일정"],["review","리뷰·포인트"],["check","체크리스트"],["ref","레퍼런스"],["hall","연락처"]];
 const W_VS=[["got","수령 완료","green"],["wait","심사·신청 대기","blue"],["later","작성 예정","orange"],["can","작성 가능한 후기","gray"]];
 const W_VIA={"다이렉트 포인트":"purple","다이렉트 캐시백":"purple","현금":"green","상품권":"orange"};
@@ -1938,7 +2012,7 @@ let toastT;function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=doc
 async function loadAll(){
   const all=[];let from=0;
   for(;;){const{data:rows,error}=await sb.from("desk_items").select("coll,id,data").range(from,from+999);if(error){toast("불러오지 못했어요");break}all.push(...rows);if(rows.length<1000)break;from+=1000}
-  const m={tasks:new Map(),sales:new Map(),sns:new Map(),ledger:new Map(),journal:new Map(),expense:new Map(),worker:new Map(),program:new Map(),client:new Map(),wedding:new Map()};
+  const m={tasks:new Map(),sales:new Map(),sns:new Map(),ledger:new Map(),journal:new Map(),expense:new Map(),worker:new Map(),program:new Map(),client:new Map(),wedding:new Map(),goals:new Map()};
   all.forEach(r=>{if(m[r.coll])m[r.coll].set(r.id,{...r.data,id:r.id})});
   if(openId&&dirty)m[openColl]=data[openColl];
   Object.assign(data,m);applyCustom();Object.keys(loaded).forEach(k=>loaded[k]=true);render();

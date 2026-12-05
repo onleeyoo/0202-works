@@ -6,7 +6,7 @@
 
 - 탭: 할 일 · 매출관리 · SNS 운영(블로그/릴스/유튜브) · 업무일지 · 가계부
 - 저장: Supabase 프로젝트 `0202transition-stats` 의 `public.desk_items` (user_id, coll, id, data jsonb)
-  - coll: `tasks` | `sales` | `sns` | `ledger` | `journal` | `expense`
+  - coll: `tasks` | `sales` | `sns` | `ledger` | `journal` | `expense` | `worker` | `program` | `client` | `wedding` | `goals`
   - RLS: 본인 행만, 그리고 `public.desk_owner`에 등록된 계정만 읽기·쓰기
 - 로그인: Supabase 이메일+비밀번호
 
@@ -34,3 +34,9 @@
 - **프로젝트 / SNS 운영 / 매출관리 / 업무일지 / 가계부**
 - 색 규칙: 카드는 흰색, 포인트는 보라 하나. 빨강=밀림·지출, 초록=완료·수입. 프로젝트 라벨만 색 점.
 - tasks 추가 필드: `archived`(보관), `doneAt`(완료한 날, 완료 처리 때 자동)
+
+## 만다라트 (2026-12-05 추가)
+
+- 기록 › 만다라트 탭 (모바일 하단 '목표'). coll `goals`, id = 연도(예: `2027`)
+- data: year, wish, center, date, themes[8]{name, items[8], done[8], notes[]} — themes 순서는 바깥 블록 위치(좌상→우하, 가운데 제외), items 순서도 블록 안 위치(가운데 제외)
+- 칸 누르면 달성 체크(보라 테두리 ✓), '편집'에서 칸을 바로 고치면 저장. 연도가 2개 이상이면 위에 연도 버튼
