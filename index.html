@@ -756,14 +756,11 @@ textarea.doc{width:100%;min-height:90px;overflow:hidden;border:1px solid var(--l
 @media (max-width:860px){.home{grid-template-columns:1fr}.ttl b{font-size:18px}.bottomnav .nav{font-size:10px;padding:6px 1px;min-width:0}.tr-a{padding:3px 6px}}
 @media (prefers-reduced-motion:no-preference){.drawer{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(24px);opacity:.6}}}
 /* 인스타 썸네일 달력 */
-.cd.ig{position:relative;padding:0;background:#111 center/cover no-repeat;cursor:pointer;overflow:hidden}
-.cd.ig .ign{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:700;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6);pointer-events:none}
-.cd.ig.today .ign{color:#fff;text-decoration:underline;text-underline-offset:4px}
-.cd.ig .igb{position:absolute;top:5px;right:5px;display:flex;gap:3px;pointer-events:none}
-.cd.ig .igb span{background:rgba(0,0,0,.6);color:#fff;font-size:10.5px;font-weight:600;border-radius:5px;padding:1px 5px;line-height:1.5}
-.cd.ig .igm{position:absolute;right:5px;bottom:5px;background:rgba(0,0,0,.6);color:#fff;font-size:10.5px;font-weight:700;border-radius:5px;padding:1px 5px;pointer-events:none}
-.cd.ig .igx{position:absolute;left:4px;right:4px;bottom:4px;display:flex;flex-direction:column;gap:2px}.cd.ig .igx .sce{background:rgba(255,255,255,.88)}
-.cd.ig .igm~.igx{right:34px}
+.cd.ig .igt{position:relative;aspect-ratio:3/4;border-radius:8px;background:#111 center/cover no-repeat;cursor:pointer;overflow:hidden;flex:none}
+.cd.ig .igt:hover{filter:brightness(.92)}
+.cd.ig .igb{position:absolute;top:4px;right:4px;display:flex;gap:3px;pointer-events:none}
+.cd.ig .igb span,.cd.ig .igm{background:rgba(0,0,0,.6);color:#fff;font-size:10.5px;font-weight:600;border-radius:5px;padding:1px 5px;line-height:1.5}
+.cd.ig .igm{position:absolute;right:4px;bottom:4px;font-weight:700;pointer-events:none}
 .igpop{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;z-index:80;padding:16px}
 .igpop>div{background:var(--card);border-radius:14px;padding:16px;width:min(440px,100%);max-height:85vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.25)}
 .igpop h4{margin:0 0 10px;display:flex;align-items:center;gap:8px}.igpop h4 .sp{flex:1}
@@ -772,7 +769,7 @@ textarea.doc{width:100%;min-height:90px;overflow:hidden;border:1px solid var(--l
 .igr .tx .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .igpop input[type=text]{width:100%;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;font:inherit;background:var(--bg);color:var(--fg)}
 .igpop ol{margin:6px 0 12px;padding-left:18px;font-size:12.5px;line-height:1.6;color:var(--muted)}
-@media (max-width:700px){.cd.ig .ign{font-size:18px}.cd.ig .igb span,.cd.ig .igm{font-size:9px;padding:0 3px}.cd.ig .igx{display:none}}
+@media (max-width:700px){.cd.ig .igt{width:96px}.cd.ig .igb span,.cd.ig .igm{font-size:9.5px;padding:0 4px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -1377,7 +1374,7 @@ function renderSnsCal(v){
   <div class="cal scal" role="grid" aria-label="${y}년 ${mo}월 업로드 달력"><div class="cal-w">${"일월화수목금토".split("").map((w,i)=>`<span class="${i===0?"sun":i===6?"sat":""}">${w}</span>`).join("")}</div>
   <div class="cal-g scg">${days.map(d=>{const k=iso(d),a=by[k]||[],out=d.getMonth()!==mo-1;
     const g=igBy[k];if(g&&g.length){const c=g[0],ad=g.some(m=>m.ad),pin=g.some(m=>m.pinned);
-      return `<div class="cd ig${out?" out":""}${k===TODAY?" today":""}" role="gridcell" data-igday="${k}" style="background-image:url('${esc(c.thumb||"")}')" title="${esc(g.map(m=>(m.caption||"").split("\n")[0]).join(" / "))}"><span class="ign">${d.getDate()}</span><span class="igb">${ad?"<span>광고</span>":""}${pin?"<span>📌</span>":""}</span>${g.length>1?`<span class="igm">+${g.length-1}</span>`:""}${a.length?`<div class="igx">${a.map(chip).join("")}</div>`:""}</div>`}
+      return `<div class="cd ig${out?" out":""}${k===TODAY?" today":""}" role="gridcell"><div class="cd-h"><span class="dn ${d.getDay()===0?"sun":d.getDay()===6?"sat":""}">${d.getDate()}</span><small class="swd">${"일월화수목금토"[d.getDay()]}</small></div><div class="igt" data-igday="${k}" style="background-image:url('${esc(c.thumb||"")}')" title="${esc(g.map(m=>(m.caption||"").split("\n")[0]).join(" / "))}"><span class="igb">${ad?"<span>광고</span>":""}${pin?"<span>📌</span>":""}</span>${g.length>1?`<span class="igm">+${g.length-1}</span>`:""}</div>${a.map(chip).join("")}</div>`}
     return `<div class="cd${out?" out":""}${k===TODAY?" today":""}" role="gridcell"><div class="cd-h"><span class="dn ${d.getDay()===0?"sun":d.getDay()===6?"sat":""}">${d.getDate()}</span><small class="swd">${"일월화수목금토"[d.getDay()]}</small></div>${a.map(chip).join("")}</div>`}).join("")}</div></div>`;
 }
 $("#view").addEventListener("click",e=>{
