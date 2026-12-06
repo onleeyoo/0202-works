@@ -89,7 +89,12 @@ body.resizing,body.resizing *{cursor:ew-resize!important;user-select:none}body.r
 .cal-nd{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .cal-nd b{font-size:13px}.cal-ndl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px;margin-top:8px}.cal-ndl .ce{padding:5px 8px;align-items:flex-start}.cal-ndl .ce input{width:15px;height:15px;margin-top:1px}
 .cd .ce:not(.cbar),.cal-ndl .ce{align-items:flex-start}.cd .ce:not(.cbar) input{margin-top:2px}.cd .ce:not(.cbar) .cet,.cal-ndl .cet{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}.cd .ce:not(.cbar) .ctg,.cal-ndl .ctg{max-width:none}
-@media (max-width:700px){.cal-ndl{grid-template-columns:1fr}.cal-nd{padding:12px}.cal-ndl .ce{padding:8px 10px}.cal-ndl .ce input{display:block!important;width:18px;height:18px;margin:0}.cal-ndl .cet{font-size:13px}.cal-ndl .ctg{font-size:11px}.cd{min-height:78px;padding:3px}.cal-w span{padding:6px 4px;text-align:center}.ce{padding:1px 3px}.ce input{display:none}.cet{font-size:10.5px}.cadd{display:none}.seg button{padding:5px 8px}}
+.cdots,.cal-day{display:none}
+@media (max-width:700px){.cd .ce:not(.cbar),.cd .cmore{display:none}.cdots{display:flex;flex-wrap:wrap;align-items:center;gap:3px;padding:2px 1px}.cdots i{width:6px;height:6px;border-radius:50%;background:var(--ink)}.cdots i.dn{opacity:.35}.cdots b{font-size:9.5px;color:var(--muted);font-weight:600}
+  .cd{cursor:pointer}.cbar{pointer-events:none}.cd.pick{box-shadow:inset 0 0 0 2px var(--accent);border-radius:4px}.cbar .cet{font-size:10px}.cbar .ctg{display:none}
+  .cal-day{display:block;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}.cal-dh{display:flex;align-items:center;gap:6px;margin-bottom:8px}.cal-dh .sp{flex:1}.cal-dh b{font-size:14px}.cal-dh small{color:var(--muted)}
+  .cal-day .ce{padding:8px 10px;align-items:flex-start}.cal-day .ce input{display:block!important;width:18px;height:18px;margin:0}.cal-day .cet{font-size:13px;white-space:normal;overflow:visible;line-height:1.4}.cal-day .ctg{font-size:11px;max-width:none}
+  .cal-ndl{grid-template-columns:1fr}.cal-nd{padding:12px}.cal-ndl .ce{padding:8px 10px}.cal-ndl .ce input{display:block!important;width:18px;height:18px;margin:0}.cal-ndl .cet{font-size:13px}.cal-ndl .ctg{font-size:11px}.cd{min-height:78px;padding:3px}.cal-w span{padding:6px 4px;text-align:center}.ce{padding:1px 3px}.ce input{display:none}.cet{font-size:10.5px}.cadd{display:none}.seg button{padding:5px 8px}}
 img{max-width:100%}
 body{background:var(--ground);color:var(--fg);font-family:var(--f);font-size:13px;line-height:1.45;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
 h1,h2,h3,h4,.title,.ttl,.wt,.tile .d,.whero *{text-wrap:balance}
@@ -1035,8 +1040,11 @@ function renderCal(v){
   const bar=(g,wa)=>chip(g.x).replace('<div class="ce','<div data-wk="'+wa+'" class="cbar'+(g.cl?" cl":"")+(g.cr?" cr":"")+' ce').replace('style="','style="--s0:'+g.s0+';--sp:'+(g.s1-g.s0+1)+';--ln:'+g.l+';');
   v.innerHTML=`<div class="cal" role="grid" aria-label="${y}년 ${mo}월 할 일 달력"><div class="cal-w">${"일월화수목금토".split("").map((w,i)=>`<span class="${i===0?"sun":i===6?"sat":""}">${w}</span>`).join("")}</div>
   <div class="cal-g">${weeks.map(W=>`<div class="cwk" style="--lanes:${W.n}">${W.wd.map(d=>{const k=iso(d),a=by[k]||[],out=d.getMonth()!==mo-1,open=calDay===k,show=open?a:a.slice(0,MAX);
-    return `<div class="cd${out?" out":""}${k===TODAY?" today":""}" data-cday="${k}" role="gridcell"><div class="cd-h"><span class="dn ${d.getDay()===0?"sun":d.getDay()===6?"sat":""}">${d.getDate()}</span>${readOnly?"":`<button class="cadd" data-cnew="${k}" aria-label="${d.getMonth()+1}월 ${d.getDate()}일에 할 일 추가">+</button>`}</div>${(()=>{const ci=W.wd.indexOf(d),g=W.segs.filter(x=>x.s0<=ci&&x.s1>=ci).reduce((m,x)=>Math.max(m,x.l+1),0);return g?`<div class="cgap" style="--lanes:${g}" aria-hidden="true"></div>`:""})()}
-    ${show.map(chip).join("")}${!open&&a.length>MAX?`<button class="cmore" data-cmore="${k}">+${a.length-MAX}개 더</button>`:""}${open&&a.length>MAX?`<button class="cmore" data-cmore="">접기</button>`:""}</div>`}).join("")}${W.segs.map(g=>bar(g,W.a)).join("")}</div>`).join("")}</div></div>
+    const pk=calPick===k,dots=a.length?`<div class="cdots" aria-hidden="true">${a.slice(0,4).map(x=>{const tg=String(x.tag||"").split(/[,·]/).map(s=>s.trim()).filter(Boolean)[0];return `<i class="${x.col==="done"?"dn":""}" style="${tintStyle(catOf(x)==="유정PD"?"purple":tg?tintOf(tg):"blue")}"></i>`}).join("")}${a.length>4?`<b>+${a.length-4}</b>`:""}</div>`:"";
+    return `<div class="cd${out?" out":""}${k===TODAY?" today":""}${pk?" pick":""}" data-cday="${k}" data-cpick="${k}" role="gridcell"><div class="cd-h"><span class="dn ${d.getDay()===0?"sun":d.getDay()===6?"sat":""}">${d.getDate()}</span>${readOnly?"":`<button class="cadd" data-cnew="${k}" aria-label="${d.getMonth()+1}월 ${d.getDate()}일에 할 일 추가">+</button>`}</div>${(()=>{const ci=W.wd.indexOf(d),g=W.segs.filter(x=>x.s0<=ci&&x.s1>=ci).reduce((m,x)=>Math.max(m,x.l+1),0);return g?`<div class="cgap" style="--lanes:${g}" aria-hidden="true"></div>`:""})()}
+    ${dots}${show.map(chip).join("")}${!open&&a.length>MAX?`<button class="cmore" data-cmore="${k}">+${a.length-MAX}개 더</button>`:""}${open&&a.length>MAX?`<button class="cmore" data-cmore="">접기</button>`:""}</div>`}).join("")}${W.segs.map(g=>bar(g,W.a)).join("")}</div>`).join("")}</div></div>
+  ${(()=>{const k=calPick,d=new Date(k+"T00:00"),list=[...dated.filter(x=>isSpan(x)&&x.due<=k&&x.dueEnd>=k),...(by[k]||[])].sort((p,q)=>(p.col==="done")-(q.col==="done")||ko(p,q));
+    return `<div class="cal-day"><div class="cal-dh"><b>${d.getMonth()+1}월 ${d.getDate()}일 ${"일월화수목금토"[d.getDay()]}요일</b><small>${list.length}개</small><span class="sp"></span>${readOnly?"":`<button class="btn ghost" data-cnew="${k}">${ic("plus")}추가</button>`}</div><div class="cal-ndl">${list.map(x=>chip(x).replace(/<span class="crs[^]*$/,"</div>")).join("")||`<div class="pc-e">할 일이 없어요</div>`}</div></div>`})()}
   ${nodate.length||!readOnly?`<div class="cal-nd" data-cday=""><b>날짜 없는 할 일 ${nodate.length}</b>${readOnly?"":`<small class="hint"> · 여기로 끌어오면 날짜가 빠져요</small>`}<div class="cal-ndl">${nodate.map(chip).join("")}</div></div>`:""}`;
   v.onclick=null;
 }
@@ -1046,9 +1054,10 @@ $("#view").addEventListener("click",e=>{
   const o=e.target.closest("[data-copen]");if(o){openItem("tasks",o.dataset.copen);return}
   const m=e.target.closest("[data-cmore]");if(m){calDay=m.dataset.cmore||null;renderView();return}
   const n=e.target.closest("[data-cnew]");if(n){openDrawer("tasks",null,{...BOARDS.todo.newItem("todo"),due:n.dataset.cnew});return}
+  const pk=e.target.closest("[data-cpick]");if(pk&&matchMedia("(max-width:700px)").matches){calPick=pk.dataset.cpick;renderView();const dp=$(".cal-day");if(dp)dp.scrollIntoView({behavior:"smooth",block:"nearest"})}
 });
 /* 달력 드래그앤드롭: 카드를 다른 날짜 칸으로 끌면 날짜 변경 (기간 일정은 기간 유지) */
-let calDrag=null,calFrom=null;const calSel=new Set();
+let calDrag=null,calFrom=null,calPick=TODAY;const calSel=new Set();
 const addDays=(d,n)=>{const t=new Date(d+"T00:00");t.setDate(t.getDate()+n);return t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate())};
 const dayDiff=(a,b)=>Math.round((new Date(b+"T00:00")-new Date(a+"T00:00"))/864e5);
 $("#view").addEventListener("dragstart",e=>{if(tab!=="todo"||todoView!=="cal")return;const c=e.target.closest("[data-cdrag]");if(!c)return;
