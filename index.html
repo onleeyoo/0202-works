@@ -248,6 +248,20 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .pmh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.pvt{display:inline-flex;background:var(--ground);border:1px solid var(--line);border-radius:10px;padding:3px}.pvt button{all:unset;cursor:pointer;padding:5px 12px;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--muted)}.pvt button[aria-selected=true]{background:var(--frame);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .pwire{position:relative}.wsvg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:3}
 .wsvg path{fill:none;stroke:color-mix(in srgb,var(--accent) 42%,var(--line));stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.wsvg circle{fill:var(--frame);stroke:color-mix(in srgb,var(--accent) 55%,var(--line));stroke-width:1.6}
+.nview{padding:6px 0 18px}
+.nv-root{display:inline-flex;flex-direction:column;background:var(--fg);color:var(--frame);border-radius:12px;padding:9px 16px}.nv-root b{font-size:14px}.nv-root small{font-size:11.5px;opacity:.7}
+.nv-g{margin:16px 0 0 28px}.nv-gn{display:inline-flex;align-items:baseline;gap:6px;background:var(--ground);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:13px;font-weight:700}.nv-gn small{color:var(--muted);font-weight:600}
+.nv-list{display:flex;flex-direction:column;gap:10px;margin:12px 0 0 28px}
+.nv-pn{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px 9px;max-width:100%;box-sizing:border-box;background:var(--frame);border:1.5px solid var(--line);border-radius:14px;padding:9px 12px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.nv-pn:hover,.nv-pn:focus-visible{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));outline:none}
+.nv-p.open>.nv-pn{border:2px solid var(--accent);box-shadow:0 6px 20px color-mix(in srgb,var(--accent) 14%,transparent)}
+.nv-pn b{font-size:14.5px;word-break:keep-all}.nv-pn .sd{margin:0}
+.nv-st{font-style:normal;font-size:11px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);padding:2px 8px;border-radius:999px;white-space:nowrap}.nv-st.live{color:var(--green-ink);background:color-mix(in srgb,var(--green-ink) 12%,transparent)}
+.nv-sum{font-size:12px;color:var(--muted)}
+.nv-tg{color:var(--faint);font-size:14px;transition:transform .15s}.nv-p.open .nv-tg{transform:rotate(180deg)}
+.nv-go{all:unset;cursor:pointer;font-size:12px;font-weight:600;color:var(--accent);padding:2px 4px;border-radius:6px}.nv-go:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.nv-tree{margin:14px 0 8px 28px}
+.nv-dead{display:flex;flex-wrap:wrap;gap:8px}.nv-dead .mn{width:auto;opacity:.7}
 .proot{display:flex;justify-content:center;position:relative;padding-bottom:34px;margin-top:6px}
 .pr-n{background:var(--fg);color:var(--frame);border-radius:12px;padding:9px 18px;text-align:center}.pr-n b{display:block;font-size:14px}.pr-n small{font-size:11.5px;opacity:.7}
 .planes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;padding:0 0 10px;position:relative}
@@ -287,7 +301,7 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .mn-e{cursor:default;color:var(--faint);border-style:dashed;text-align:center}.mn-more{text-align:center;color:var(--accent);font-weight:600}.mn-log{cursor:default;background:var(--ground);border-style:dashed}
 .pm-pipe{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px;padding-left:30px}.pp{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--faint);border:1px solid var(--line2);border-radius:999px;padding:2px 8px}.pp i{width:6px;height:6px;border-radius:50%;background:var(--sc);opacity:.4}.pp b{font-weight:700}.pp.on{color:var(--fg);border-color:var(--line)}.pp.on i{opacity:1}
 @media (max-width:1180px) and (min-width:901px){.planes{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:900px){.pm-tree{grid-template-columns:1fr;gap:18px;padding-left:28px}.pm-root,.proot{justify-content:flex-start;padding-bottom:18px}
+@media (max-width:900px){.pm-tree{grid-template-columns:1fr;gap:18px;padding-left:28px}.nv-tree{margin-left:0}.nv-g{margin-left:22px}.nv-list{margin-left:22px}.pm-root,.proot{justify-content:flex-start;padding-bottom:18px}
   .planes{grid-template-columns:1fr;overflow:visible;gap:18px;padding-left:28px}.plane{min-height:0}.pl-e{padding:12px 0}
   .pm-st{min-width:64px;font-size:10.5px}}
 .ugh{display:flex;align-items:baseline;gap:8px;margin:12px 2px 4px}.ugh:first-of-type{margin-top:4px}.ugh b{font-size:12.5px}.ugh small{font-size:11.5px;color:var(--muted)}
@@ -809,7 +823,7 @@ const BOARDS={
  sns:{name:"SNS 운영",icon:"play",coll:"sns",view:"유정PD · 세계쩡복 · 온니유쀼",
    cols:[{id:"idea",label:"아이디어"},{id:"prep",label:"기획·대본"},{id:"make",label:"촬영·제작"},{id:"review",label:"검수"},{id:"upload",label:"업로드 예정"},{id:"done",label:"업로드 완료"}],
    newItem:col=>({title:"",brand,program:brand==="pd"?(PROG[prog]?prog:"other"):"",channel:brand==="pd"?(snsView==="threads"?"threads":CH[filt.sns]&&filt.sns!=="threads"?filt.sns:"reels"):"blog",topic:"",col,date:"",next:"",link:"",dm:"",result:"",hold:false,docs:{}})},
- projects:{name:"프로젝트",icon:"grid",coll:"tasks",view:"배포 프로그램 · 단계·할 일·과정"},
+ projects:{name:"프로젝트·SNS",short:"프로젝트",icon:"grid",coll:"tasks",view:"배포 프로그램 · SNS 계정"},
  ledger:{name:"가계부",icon:"wallet",coll:"ledger",view:"월별 수입·지출"},
  wedding:{name:"결혼준비",icon:"heart",coll:"wedding",view:"2027.10.23 본식"},
  journal:{name:"업무일지",icon:"book",coll:"journal",view:"클로드 대화로 쓰는 회고"},
@@ -890,8 +904,8 @@ const navBtn=(k,bt)=>{const b=BOARDS[k],ct=k==="sns"?0:k==="wedding"?wDlabel():o
 function snsSubNav(){const live=[...data.sns.values()].filter(x=>!x.hold&&x.col!=="done");
   return `<div class="subnav"><button class="nav nsub" data-tab="sns" data-navscal="1" ${tab==="sns"&&snsView==="cal"?'aria-current="page"':""}>업로드 달력<span class="ct"></span></button>${Object.entries(BRANDS).map(([k,v])=>{const n=live.filter(x=>brandOf(x)===k).length;return `<button class="nav nsub" data-tab="sns" data-navbrand="${k}" ${tab==="sns"&&brand===k&&snsView!=="cal"?'aria-current="page"':""}>${esc(v.label)}<span class="ct">${n||""}</span></button>`}).join("")}</div>`}
 function renderNav(){
-  $("#navTop").innerHTML=navBtn("todo")+`<h6>업무</h6>`+navBtn("projects")+navBtn("sns")+snsSubNav()+navBtn("sales")+navBtn("wedding")+`<h6>기록</h6>`+navBtn("goals")+navBtn("journal")+navBtn("ledger");
-  $("#navBottom").innerHTML=Object.keys(BOARDS).map(k=>navBtn(k,1)).join("");
+  $("#navTop").innerHTML=navBtn("todo")+`<h6>업무</h6>`+navBtn("projects")+snsSubNav()+navBtn("sales")+navBtn("wedding")+`<h6>기록</h6>`+navBtn("goals")+navBtn("journal")+navBtn("ledger");
+  $("#navBottom").innerHTML=Object.keys(BOARDS).filter(k=>k!=="sns").map(k=>navBtn(k,1)).join("");
   const late=taskBuckets().over.length;
   $("#bell").innerHTML=ic("bell")+(late?`<span class="badge">${late}</span>`:"");
 }
@@ -914,21 +928,24 @@ function renderSub(){
   const d=new Date(),b=BOARDS[tab];
   const fo=filterOptions();
   const rec=tab==="ledger"||tab==="journal"||tab==="sales";
-  const left=`<div class="ttl"><b>${esc(b.name)}</b><small>${rec?(tab==="sales"&&salesMode==="db"?"프로젝트 DB · 수입 건별":tab==="sales"&&salesMode==="year"?`${month.slice(0,4)}년`:`${month.slice(0,4)}년 ${+month.slice(5)}월`):tab==="home"?`${d.getMonth()+1}월 ${d.getDate()}일 ${"일월화수목금토"[d.getDay()]}요일`:tab==="projects"&&projOpen&&PROG[projOpen]?esc(PROG[projOpen].label):tab==="sns"?(snsView==="cal"?"업로드 달력 · 전체 계정":esc(BRANDS[brand].label)):""}</small></div>`;
+  const left=`<div class="ttl"><b>${esc(tab==="sns"?BOARDS.projects.name:b.name)}</b><small>${rec?(tab==="sales"&&salesMode==="db"?"프로젝트 DB · 수입 건별":tab==="sales"&&salesMode==="year"?`${month.slice(0,4)}년`:`${month.slice(0,4)}년 ${+month.slice(5)}월`):tab==="home"?`${d.getMonth()+1}월 ${d.getDate()}일 ${"일월화수목금토"[d.getDay()]}요일`:tab==="projects"&&projOpen&&PROG[projOpen]?esc(PROG[projOpen].label):tab==="sns"?(snsView==="cal"?"업로드 달력 · 전체 계정":esc(BRANDS[brand].label)):""}</small></div>`;
   if(tab==="goals"){const g=gCur(),ds=gDocs(),st=g?gStat(g):{n:0,d:0};$("#sub").innerHTML=`<div class="ttl"><b>${g?esc(gY(g))+"년 목표":"목표"}</b><small>${g?st.d+" / "+st.n+"개 달성":"연간 목표"}</small></div><span class="sp"></span>${ds.length>1?`<div class="seg" role="tablist" aria-label="연도">${ds.map(d=>`<button role="tab" data-gyear="${esc(d.id)}" aria-selected="${!!g&&d.id===g.id}">${esc(String(d.year||d.id))}</button>`).join("")}</div>`:""}${readOnly||!g?"":`<button class="btn${gEdit?" pri":""}" data-gedit>${gEdit?"편집 끝":"편집"}</button>`}`;return}
   if(tab==="wedding"){const inf=wInfo();$("#sub").innerHTML=`<div class="ttl"><b>결혼준비</b><small>${wDlabel()} · ${wDate(inf.date)} ${esc(inf.time||"")} · ${esc((inf.venue||"").split(" (")[0])}</small></div><span class="sp"></span>`;return}
   const right=rec
     ?`${tab==="sales"?`<div class="seg" role="tablist" aria-label="보기"><button role="tab" data-smode="month" aria-selected="${salesMode==="month"}">월별</button><button role="tab" data-smode="year" aria-selected="${salesMode==="year"}">연도별</button><button role="tab" data-smode="db" aria-selected="${salesMode==="db"}">프로젝트 DB</button></div>`:""}${tab==="sales"&&salesMode==="db"?"":tab==="sales"&&salesMode==="year"?`<button class="btn ghost" data-m="-12" aria-label="이전 해">‹ 이전 해</button><button class="btn ghost" data-m="12" aria-label="다음 해">다음 해 ›</button>`:`<button class="btn ghost" data-m="-1" aria-label="이전 달">‹ 이전 달</button><button class="btn ghost" data-m="1" aria-label="다음 달">다음 달 ›</button>`}${tab==="journal"?`<button class="btn" data-jtoday>오늘</button>`:""}${tab==="sales"?`${salesMode==="db"?"":`<button class="btn" data-mnow>${salesMode==="year"?"올해":"이번 달"}</button>`}${readOnly?"":`<button class="btn" data-newexp>${ic("plus")}지출</button><button class="btn pri" data-new="x">${ic("plus")}수입</button>`}`:""}`
-    :tab==="projects"?(projOpen&&!readOnly?`<button class="btn" data-psns="${projOpen}">SNS 보드에서 보기</button><button class="btn pri" data-pnew="${projOpen}">${ic("plus")}할 일·단계 추가</button>`:"")
+    :tab==="projects"?(!projOpen||!PROG[projOpen]?nbSeg()+`<button class="btn ghost" data-nvall>${nvOpen.size?"모두 접기":"모두 펼치기"}</button>`:"")+(projOpen&&!readOnly?`<button class="btn" data-psns="${projOpen}">SNS 보드에서 보기</button><button class="btn pri" data-pnew="${projOpen}">${ic("plus")}할 일·단계 추가</button>`:"")
     :`
-      ${tab==="todo"?`<div class="seg" role="tablist" aria-label="보기"><button role="tab" data-tview="cal" aria-selected="${todoView==="cal"}">${ic("cal")}달력</button><button role="tab" data-tview="board" aria-selected="${todoView==="board"}">보드</button></div>${todoView==="cal"?`<button class="btn ghost" data-cm="-1" aria-label="이전 달">‹</button><b class="calm">${calM.slice(0,4)}년 ${+calM.slice(5)}월</b><button class="btn ghost" data-cm="1" aria-label="다음 달">›</button><button class="btn" data-cm="0">오늘</button><button class="chip" data-hidedone aria-pressed="${hideDone}">끝낸 일 숨기기</button>`:""}`:""}
+      ${tab==="sns"?nbSeg():""}${tab==="todo"?`<div class="seg" role="tablist" aria-label="보기"><button role="tab" data-tview="cal" aria-selected="${todoView==="cal"}">${ic("cal")}달력</button><button role="tab" data-tview="board" aria-selected="${todoView==="board"}">보드</button></div>${todoView==="cal"?`<button class="btn ghost" data-cm="-1" aria-label="이전 달">‹</button><b class="calm">${calM.slice(0,4)}년 ${+calM.slice(5)}월</b><button class="btn ghost" data-cm="1" aria-label="다음 달">›</button><button class="btn" data-cm="0">오늘</button><button class="chip" data-hidedone aria-pressed="${hideDone}">끝낸 일 숨기기</button>`:""}`:""}
       ${fo?`<label class="filter">${ic("filter")}<select id="fsel" aria-label="필터">${fo.map(([v,l])=>`<option value="${esc(v)}" ${filt[tab]===v?"selected":""}>${esc(l)}</option>`).join("")}</select></label>`:""}
       ${readOnly?"":`<button class="btn pri" data-new="${b.cols[0].id}">${ic("plus")}${tab==="sns"?"콘텐츠 추가":"할 일 추가"}</button>`}`;
   $("#sub").innerHTML=`${left}<span class="sp"></span>${right}`;
 
   const fs=$("#fsel");if(fs)fs.onchange=e=>{filt[tab]=e.target.value;renderView()};
 }
+const nbSeg=()=>`<div class="seg" role="tablist" aria-label="보기 방식"><button role="tab" data-nb="node" aria-selected="${tab==="projects"}">노드로 보기</button><button role="tab" data-nb="board" aria-selected="${tab==="sns"}">보드로 보기</button></div>`;
 $("#sub").addEventListener("click",e=>{
+  const nb=e.target.closest("[data-nb]");if(nb){if(nb.dataset.nb==="node"){projOpen=null;go("projects")}else{showHold=false;go("sns")}return}
+  if(e.target.closest("[data-nvall]")){if(nvOpen.size)nvOpen.clear();else nvKeys().forEach(k=>nvOpen.add(k));nvSave();renderSub();renderView();return}
   const sm=e.target.closest("[data-smode]");if(sm){salesMode=sm.dataset.smode;try{localStorage.setItem("desk-smode",salesMode)}catch(_){}renderSub();renderView();return}
   if(e.target.closest("[data-hidedone]")){hideDone=!hideDone;try{localStorage.setItem("desk-hidedone",hideDone?"1":"0")}catch(_){}renderSub();renderView();return}
   const tv=e.target.closest("[data-tview]");if(tv){todoView=tv.dataset.tview;try{localStorage.setItem("desk-tview",todoView)}catch(_){}renderSub();renderView();return}
@@ -1159,55 +1176,71 @@ $("#view").addEventListener("click",e=>{
   if(e.target.closest("[data-hyt]")){brand="pd";snsView="youtube";go("sns");return}
   const hp=e.target.closest("[data-hproj]");if(hp){projOpen=hp.dataset.hproj;go("projects");return}
 });
-let projView="map";try{projView=localStorage.getItem("desk-pview")||"map"}catch(_){}
 const SCOL={idea:"var(--faint)",prep:"var(--v3)",make:"var(--v2)",review:"var(--orange-ink)",upload:"var(--v1)",done:"var(--green-ink)"};
-function pStats(k){const t=ptasks(k),sn=psns(k).filter(x=>x.channel!=="threads");return {todo:t.filter(x=>x.col!=="done").length,done:t.filter(x=>x.col==="done").length,ing:sn.filter(x=>x.col!=="done").length,up:sn.filter(x=>x.col==="done").length,next:nextItems(k).find(i=>i.coll==="tasks"),secs:aboutSecs(k)}}
-function pNode(k,dragable){const p=PROG[k],s=pStats(k),live=isLive(k);
-  return `<article class="pnode${live?" live":""}" ${dragable&&!readOnly?`draggable="true" data-pdrag="${k}"`:""} data-popen="${k}" tabindex="0">
-   <div class="pn-h"><span class="sd${live?" on":""}"></span><b>${esc(p.label)}</b></div>
-   <div class="pn-m">${s.todo?`<span>할 일 <b>${s.todo}</b></span>`:""}${s.ing?`<span>콘텐츠 <b>${s.ing}</b></span>`:""}${s.up?`<span>업로드 <b>${s.up}</b></span>`:""}${s.secs?`<span>기능 <b>${s.secs}</b></span>`:""}${!s.todo&&!s.ing&&!s.up&&!s.secs?"<span>아직 기록 없음</span>":""}</div>
-   ${s.next?`<div class="pn-n"><i>다음</i>${esc(s.next.title)}</div>`:""}</article>`}
-/* 노드 연결선: 카드 위치를 재서 SVG로 선을 그림 */
-function wPath(a,b,h,mode){const A=a.getBoundingClientRect(),B=b.getBoundingClientRect(),H=h.getBoundingClientRect(),ox=H.left,oy=H.top;
-  if(mode==="down"){const x1=A.left+A.width/2-ox,y1=A.bottom-oy,x2=B.left+B.width/2-ox,y2=B.top-oy,ym=(y1+y2)/2,dx=x2-x1;
+/* 노드 연결선: data-wn(노드 id)·data-wp(부모 id)를 재서 SVG로 선을 그림. data-wd 형제들이 한 줄에 나란히 있으면 위→아래 꺾은선, 아니면 왼쪽 줄기 */
+function wPath(A,B,mode){
+  if(mode==="down"){const x1=A.left+A.width/2,y1=A.bottom,x2=B.left+B.width/2,y2=B.top,ym=(y1+y2)/2,dx=x2-x1;
     if(Math.abs(dx)<2)return [`M${x1} ${y1}V${y2}`,x1,y1,x1,y2];const s=Math.sign(dx),r=Math.min(10,Math.abs(dx)/2,ym-y1);
     return [`M${x1} ${y1}V${ym-r}Q${x1} ${ym} ${x1+s*r} ${ym}H${x2-s*r}Q${x2} ${ym} ${x2} ${ym+r}V${y2}`,x1,y1,x2,y2]}
-  const sx=A.left-ox+Math.min(12,A.width/2),y1=A.bottom-oy,x2=B.left-ox,y2=B.top+Math.min(B.height/2,22)-oy,r=Math.max(0,Math.min(10,x2-sx,y2-y1));
+  const sx=A.left+Math.min(12,A.width/2),y1=A.bottom,x2=B.left,y2=B.top+Math.min(B.height/2,22),r=Math.max(0,Math.min(10,x2-sx,y2-y1));
   return [`M${sx} ${y1}V${y2-r}Q${sx} ${y2} ${sx+r} ${y2}H${x2}`,sx,y1,x2,y2]}
-function wDraw(h){const narrow=h.clientWidth<700,E=[];const kids=(p,sel)=>[...p.querySelectorAll(sel)];
-  if(h.dataset.wire==="road"){const root=h.querySelector(".pr-n");
-    kids(h,".plane").forEach(l=>{const hd=l.querySelector(".pl-h");E.push([root,hd,narrow?"spine":"down"]);kids(l,".pnode").forEach(n=>E.push([hd,n,"spine"]))})}
-  else{const root=h.querySelector(".pm-rn");
-    kids(h,".pm-br").forEach(b=>{const hd=b.querySelector(".pm-bh");E.push([root,hd,narrow?"spine":"down"]);kids(b,".pm-ch>.mn").forEach(n=>E.push([hd,n,"spine"]))})}
+function wDraw(h){const H=h.getBoundingClientRect(),R=el=>{const r=el.getBoundingClientRect();return {left:r.left-H.left,top:r.top-H.top,width:r.width,height:r.height,right:r.right-H.left,bottom:r.bottom-H.top}};
+  const nodes={};h.querySelectorAll("[data-wn]").forEach(n=>nodes[n.dataset.wn]=n);
+  const groups={};h.querySelectorAll("[data-wp]").forEach(c=>{const p=nodes[c.dataset.wp];if(!p||!c.offsetParent)return;(groups[c.dataset.wp]=groups[c.dataset.wp]||[]).push(c)});
+  let out="";Object.entries(groups).forEach(([pid,cs])=>{const A=R(nodes[pid]),rs=cs.map(R),dn=cs.filter(c=>c.hasAttribute("data-wd")).map(R);
+    const row=dn.length>1&&dn.every(r=>Math.abs(r.top-dn[0].top)<4);
+    cs.forEach((c,i)=>{const [d,x1,y1,x2,y2]=wPath(A,rs[i],row&&c.hasAttribute("data-wd")?"down":"spine");out+=`<path d="${d}"/><circle cx="${x1}" cy="${y1}" r="3"/><circle cx="${x2}" cy="${y2}" r="3"/>`})});
   let svg=h.querySelector(":scope>.wsvg");if(!svg){svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("class","wsvg");svg.setAttribute("aria-hidden","true");h.appendChild(svg)}
-  svg.setAttribute("width",h.scrollWidth);svg.setAttribute("height",h.scrollHeight);
-  svg.innerHTML=E.filter(e=>e[0]&&e[1]).map(([a,b,m])=>{const [d,x1,y1,x2,y2]=wPath(a,b,h,m);return `<path d="${d}"/><circle cx="${x1}" cy="${y1}" r="3"/><circle cx="${x2}" cy="${y2}" r="3"/>`}).join("")}
+  svg.setAttribute("width",h.scrollWidth);svg.setAttribute("height",h.scrollHeight);svg.innerHTML=out}
 let wRO=null;
 function wireAll(v){if(wRO)wRO.disconnect();const hs=[...v.querySelectorAll(".pwire")];if(!hs.length)return;
   const go=()=>hs.forEach(h=>h.isConnected&&wDraw(h));requestAnimationFrame(go);
   if(window.ResizeObserver){wRO=new ResizeObserver(()=>requestAnimationFrame(go));hs.forEach(h=>wRO.observe(h))}
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go)}
+/* 프로젝트·SNS 노드로 보기: 0202 Production → 프로젝트 / SNS 계정 → 각 노드 → (펼치면) 구분 → 항목 */
+let nvOpen=new Set();try{nvOpen=new Set(JSON.parse(localStorage.getItem("desk-nvopen")||"[]"))}catch(_){}
+const nvSave=()=>{try{localStorage.setItem("desk-nvopen",JSON.stringify([...nvOpen]))}catch(_){}};
+const SNODES=[["pdo","유정PD · 그 외 콘텐츠","프로젝트에 안 묶인 릴스·스레드·쇼츠"],["bok","복쩡이의 세계쩡복","여행 블로그"],["only","온니유쀼","부부 · 결혼 생활 블로그"]];
+const nvSns=k=>[...data.sns.values()].filter(x=>!x.hold&&(k==="pdo"?brandOf(x)==="pd"&&progOf(x)==="other":brandOf(x)===k));
+const nvProgs=()=>{const ord=["운영·업데이트","배포 준비","테스트","제작","기획","아이디어"];return PROGRAMS.map(([k])=>k).filter(k=>!isDead(k)).sort((a,b)=>ord.indexOf(stageOf(a))-ord.indexOf(stageOf(b)))};
+const nvKeys=()=>[...nvProgs(),...SNODES.map(([k])=>"s:"+k)];
+function projData(k){
+  const order=c=>BOARDS.sns.cols.findIndex(z=>z.id===c);
+  const sns=psns(k).sort((a,b)=>(a.col==="done")-(b.col==="done")||order(b.col)-order(a.col)||(b.date||"").localeCompare(a.date||""));
+  const todo=nextItems(k).filter(i=>i.coll==="tasks");
+  const doneT=ptasks(k).filter(x=>x.col==="done").map(x=>({t:"task",x,date:x.doneAt||x.due||""}));
+  const log=[...doneT,...projJournal(k).map(j=>({t:"j",...j}))].sort((a,b)=>(b.date||"0").localeCompare(a.date||"0"));
+  return {sns,todo,log}}
 function renderProjects(v){
   if(projOpen&&PROG[projOpen])return renderProjectPage(v,projOpen);
-  const vt=`<div class="pvt" role="tablist"><button role="tab" data-pview="map" aria-selected="${projView==="map"}">로드맵</button><button role="tab" data-pview="card" aria-selected="${projView==="card"}">카드</button></div>`;
-  if(projView==="map"){const ks=PROGRAMS.map(([k])=>k),lanes=STAGES.filter(s=>s!=="폐기"),dead=ks.filter(isDead);
-    v.innerHTML=`<div class="phint pmh">${vt}<span>카드를 다른 단계로 끌어 놓으면 단계가 바뀌어요 · 누르면 프로젝트가 열려요</span></div>
-    <div class="pwire" data-wire="road"><div class="proot"><div class="pr-n"><b>0202 Production</b><small>프로젝트 ${ks.length-dead.length}개 · 운영 중 ${ks.filter(isLive).length}</small></div></div>
-    <div class="planes">${lanes.map((st,i)=>{const its=ks.filter(k=>stageOf(k)===st);return `<section class="plane${st==="운영·업데이트"?" pl-live":""}" data-plane="${esc(st)}"><div class="pl-h"><span class="pl-i">${i+1}</span><b>${esc(st)}</b><small>${its.length}</small></div><div class="pl-b">${its.map(k=>pNode(k,1)).join("")||'<div class="pl-e">비어 있어요</div>'}</div></section>`}).join("")}</div></div>
-    ${dead.length?`<details class="pdead"><summary class="pgrp">폐기 <small>${dead.length}</small></summary><div class="pl-b pl-dead" data-plane="폐기">${dead.map(k=>pNode(k,1)).join("")}</div></details>`:""}`;
-    return}
-  const ks=PROGRAMS.map(([k])=>k),dead=ks.filter(isDead);
-  const order=ks.filter(k=>isLive(k)).concat(ks.filter(k=>!isLive(k)&&!isDead(k)));
-  const card=k=>{const its=nextItems(k);const p=PROG[k];const sn=psns(k).filter(x=>x.channel!=="threads");
-    return `<section class="pcard${its.length?"":" quiet"}"><div class="pc-h"><span class="sd${isLive(k)?" on":""}"></span><button class="pc-t" data-popen="${k}">${esc(p.label)}</button>${stageSel(k)}</div>
-    <div class="pc-m">SNS 진행 ${sn.filter(x=>x.col!=="done").length} · 업로드 ${sn.filter(x=>x.col==="done").length}${plinks(k)?` · ${plinks(k)}`:""}</div>
-    <div class="pc-b">${its.slice(0,5).map(nextHTML).join("")||`<div class="pc-e">다음 할 일이 없어요</div>`}${its.length>5?`<div class="pc-e">외 ${its.length-5}개</div>`:""}</div>
-    <div class="pc-f">${readOnly?"":`<button class="btn ghost" data-pnew="${k}">${ic("plus")}할 일</button>`}<span class="sp"></span><button class="btn ghost" data-popen="${k}">열기 →</button></div></section>`};
-  v.innerHTML=`<div class="phint pmh">${vt}<span>카드 이름을 누르면 프로젝트 페이지가 열려요 · 단계는 오른쪽 위에서 바꿔요</span></div>
-  <h4 class="pgrp">운영 중 <small>${order.filter(isLive).length}</small></h4><div class="phome">${order.filter(isLive).map(card).join("")}</div>
-  <h4 class="pgrp">준비 중 <small>${order.filter(k=>!isLive(k)).length}</small></h4><div class="phome">${order.filter(k=>!isLive(k)).map(card).join("")}</div>
-  ${dead.length?`<details class="pdead"><summary class="pgrp">폐기 <small>${dead.length}</small><span class="pgd">단계를 다시 바꾸면 돌아와요</span></summary><div class="phome">${dead.map(card).join("")}</div></details>`:""}`;
+  const ps=nvProgs(),dead=PROGRAMS.map(([k])=>k).filter(isDead);
+  const pnode=k=>{const p=PROG[k],st=stageOf(k),live=isLive(k),open=nvOpen.has(k),d=projData(k),secs=aboutSecs(k),ing=d.sns.filter(x=>x.col!=="done").length;
+    return `<section class="nv-p${open?" open":""}"><div class="nv-pn" data-wn="p:${k}" data-wp="g:p" data-nvt="${k}" role="button" tabindex="0" aria-expanded="${open}">
+      <span class="sd${live?" on":""}"></span><b>${esc(p.label)}</b><em class="nv-st${live?" live":""}">${esc(st)}</em>
+      <span class="nv-sum">${[`기능 ${secs}묶음`,`할 일 ${d.todo.length}`,`콘텐츠 ${ing}`].join(" · ")}</span>
+      <span class="nv-tg" aria-hidden="true">⌄</span><button class="nv-go" data-popen="${k}">열기 →</button></div>
+      ${open?projTree(k,d.todo,d.log,d.sns,"p:"+k,true):""}</section>`};
+  const COLG=[[["idea","prep"],"아이디어 · 기획"],[["make","review"],"제작 · 검수"],[["upload"],"업로드 예정"]];
+  const snode=([k,label,desc])=>{const id="s:"+k,open=nvOpen.has(id),it=nvSns(k),live=it.filter(x=>x.col!=="done"),up=it.filter(x=>x.col==="done").length;
+    const tree=open?`<div class="pm-tree nv-tree">${COLG.map(([cs,l],gi)=>{const g=live.filter(x=>cs.includes(x.col)).sort((a,b)=>(a.date||"9").localeCompare(b.date||"9"));
+      return `<section class="pm-br"><button class="pm-bh" data-wn="${id}:${gi}" data-wp="${id}" data-wd data-gobrand="${k}"><b>${l}</b><small>${g.length}개</small></button>
+      <div class="pm-ch">${g.slice(0,5).map(x=>`<button class="mn ms" data-wp="${id}:${gi}" data-nopen="sns:${esc(x.id)}" style="--sc:${SCOL[x.col]||"var(--muted)"}"><span class="mn-k">${esc((CH[x.channel]||CH.etc).label)}</span><b>${esc(x.title)||"제목 없음"}</b>${x.next?`<small>${esc(x.next)}</small>`:x.date?`<small>${fmtD(x.date)}</small>`:""}</button>`).join("")||`<div class="mn mn-e" data-wp="${id}:${gi}">없어요</div>`}${g.length>5?`<button class="mn mn-more" data-wp="${id}:${gi}" data-gobrand="${k}">외 ${g.length-5}개 · 보드에서 보기 →</button>`:""}</div></section>`}).join("")}</div>`:"";
+    return `<section class="nv-p${open?" open":""}"><div class="nv-pn" data-wn="${id}" data-wp="g:s" data-nvt="${id}" role="button" tabindex="0" aria-expanded="${open}">
+      <b>${esc(label)}</b><span class="nv-sum">${esc(desc)} · 진행 ${live.length} · 업로드 ${up}</span>
+      <span class="nv-tg" aria-hidden="true">⌄</span><button class="nv-go" data-gobrand="${k}">보드 →</button></div>${tree}</section>`};
+  v.innerHTML=`<div class="phint">노드를 누르면 펼쳐져요 · 열기를 누르면 프로젝트 페이지로 가요</div>
+  <div class="nview pwire">
+   <div class="nv-root" data-wn="root"><b>0202 Production</b><small>프로젝트 ${ps.length}개 · 운영 중 ${ps.filter(isLive).length} · SNS 계정 3</small></div>
+   <div class="nv-g"><div class="nv-gn" data-wn="g:p" data-wp="root">프로젝트 <small>${ps.length}</small></div><div class="nv-list">${ps.map(pnode).join("")}</div></div>
+   <div class="nv-g"><div class="nv-gn" data-wn="g:s" data-wp="root">SNS 계정 <small>3</small></div><div class="nv-list">${SNODES.map(snode).join("")}</div></div>
+  </div>
+  ${dead.length?`<details class="pdead"><summary class="pgrp">폐기 <small>${dead.length}</small><span class="pgd">단계를 다시 바꾸면 돌아와요</span></summary><div class="nv-dead">${dead.map(k=>`<button class="mn" data-popen="${k}"><b>${esc(PROG[k].label)}</b></button>`).join("")}</div></details>`:""}`;
 }
+$("#view").addEventListener("click",e=>{if(tab!=="projects"||projOpen)return;
+  const gb=e.target.closest("[data-gobrand]");if(gb){const k=gb.dataset.gobrand;brand=k==="pdo"?"pd":k;if(k==="pdo")prog="other";snsView="board";showHold=false;filt.sns="all";try{localStorage.setItem("desk-brand",brand);localStorage.setItem("desk-sview","board");localStorage.setItem("desk-prog",prog)}catch(_){}go("sns");return}
+  if(e.target.closest("[data-popen],[data-nopen],[data-ptab]"))return;
+  const t=e.target.closest("[data-nvt]");if(t){const k=t.dataset.nvt;nvOpen.has(k)?nvOpen.delete(k):nvOpen.add(k);nvSave();renderSub();renderView()}});
+$("#view").addEventListener("keydown",e=>{if(tab!=="projects"||e.key!=="Enter")return;const t=e.target.closest("[data-nvt]");if(t&&e.target===t)t.click()});
 /* 프로젝트 페이지: 개발 과정(할 일·단계 기록 + 업무일지의 그날 작업)과 콘텐츠(SNS·블로그)를 탭으로 분리 */
 let projTab="map",aboutEdit=false;
 const aboutOf=k=>(data.program.get(k)||{}).about||"";
@@ -1227,32 +1260,30 @@ function projJournal(k){const re=JMATCH[k],out=[];if(!re)return out;
   data.journal.forEach(j=>{const add=(arr,kind)=>(arr||[]).forEach(it=>{const pj=typeof it==="object"?it.project||"":"",t=typeof it==="string"?it:it.text||"";if(re.test(pj)||(!pj&&re.test(t)))out.push({date:j.id,kind,text:t})});
     add(j.done,"작업");add(j.decisions,"결정");add(j.issues,"문제")});
   return out}
+function projTree(k,todo,log,sns,pid,nv){
+  const a=aboutOf(k),secs=a.split(/\n(?=##\s)/).filter(x=>x.startsWith("##")).map(x=>{const [h,...r]=x.split("\n");return {h:h.replace(/^##\s+/,""),n:r.filter(l=>/^\s*-\s/.test(l)).length}});
+  const cols=BOARDS.sns.cols,cnt=c=>sns.filter(x=>x.col===c).length,po=nv?` data-popen="${k}"`:"",b=n=>`data-wp="${pid}:${n}"`;
+  const tnode=it=>`<button class="mn" ${b("dev")} data-nopen="tasks:${esc(it.id)}"><span class="mn-k">${esc(it.kind)}</span><b>${esc(it.title)||"제목 없음"}</b>${it.due?`<small>${fmtD(it.due)}${it.due<TODAY?" · 지남":""}</small>`:it.sub.length?`<small>체크 ${it.sub.length}${it.more?"+":""}개 남음</small>`:""}</button>`;
+  const snode=x=>`<button class="mn ms" ${b("ct")} data-nopen="sns:${esc(x.id)}" style="--sc:${SCOL[x.col]||"var(--muted)"}"><span class="mn-k">${esc((CH[x.channel]||CH.etc).label)}</span><b>${esc(x.title)||"제목 없음"}</b>${x.next?`<small>${esc(x.next)}</small>`:""}</button>`;
+  return `<div class="pm-tree${nv?" nv-tree":""}">
+    <section class="pm-br"><button class="pm-bh" data-wn="${pid}:ab" data-wp="${pid}" data-wd data-ptab="about"${po}><b>소개 · 기능</b><small>${secs.length}개 묶음</small></button>
+      <div class="pm-ch">${secs.map(x=>`<button class="mn" ${b("ab")} data-ptab="about"${po}><b>${esc(x.h)}</b>${x.n?`<small>기능 ${x.n}개</small>`:""}</button>`).join("")||`<div class="mn mn-e" ${b("ab")}>소개가 아직 없어요</div>`}</div></section>
+    <section class="pm-br"><button class="pm-bh" data-wn="${pid}:dev" data-wp="${pid}" data-wd data-ptab="dev"${po}><b>개발</b><small>할 일 ${todo.length} · 기록 ${log.length}</small></button>
+      <div class="pm-ch">${todo.slice(0,6).map(tnode).join("")||`<div class="mn mn-e" ${b("dev")}>다음 할 일이 없어요</div>`}${todo.length>6?`<button class="mn mn-more" ${b("dev")} data-ptab="dev"${po}>외 ${todo.length-6}개 →</button>`:""}
+      ${log[0]?`<div class="mn mn-log" ${b("dev")}><span class="mn-k">최근 기록</span><b>${esc(log[0].t==="j"?log[0].text:log[0].x.title)}</b><small>${log[0].date?fmtD(log[0].date):""}</small></div>`:""}</div></section>
+    <section class="pm-br"><button class="pm-bh" data-wn="${pid}:ct" data-wp="${pid}" data-wd data-ptab="content"${po}><b>콘텐츠</b><small>진행 ${sns.filter(x=>x.col!=="done").length} · 업로드 ${cnt("done")}</small></button>
+      <div class="pm-pipe">${cols.map(c=>`<span class="pp${cnt(c.id)?" on":""}" style="--sc:${SCOL[c.id]}"><i></i>${esc(c.label)}<b>${cnt(c.id)}</b></span>`).join("")}</div>
+      <div class="pm-ch">${sns.filter(x=>x.col!=="done").slice(0,6).map(snode).join("")||`<div class="mn mn-e" ${b("ct")}>진행 중인 콘텐츠가 없어요</div>`}</div></section>
+   </div>`}
 function projMap(k,todo,log,sns){
   const p=PROG[k],st=stageOf(k),steps=STAGES.filter(s=>s!=="폐기"),si=steps.indexOf(st);
-  const a=aboutOf(k),secs=a.split(/\n(?=##\s)/).filter(x=>x.startsWith("##")).map(x=>{const [h,...r]=x.split("\n");return {h:h.replace(/^##\s+/,""),n:r.filter(l=>/^\s*-\s/.test(l)).length}});
-  const cols=BOARDS.sns.cols,cnt=c=>sns.filter(x=>x.col===c).length;
-  const tnode=it=>`<button class="mn" data-nopen="tasks:${esc(it.id)}"><span class="mn-k">${esc(it.kind)}</span><b>${esc(it.title)||"제목 없음"}</b>${it.due?`<small>${fmtD(it.due)}${it.due<TODAY?" · 지남":""}</small>`:it.sub.length?`<small>체크 ${it.sub.length}${it.more?"+":""}개 남음</small>`:""}</button>`;
-  const snode=x=>`<button class="mn ms" data-nopen="sns:${esc(x.id)}" style="--sc:${SCOL[x.col]||"var(--muted)"}"><span class="mn-k">${esc((CH[x.channel]||CH.etc).label)}</span><b>${esc(x.title)||"제목 없음"}</b>${x.next?`<small>${esc(x.next)}</small>`:""}</button>`;
-  return `<div class="pmap pwire" data-wire="map">
+  return `<div class="pmap pwire">
    <div class="pm-steps" aria-label="단계">${steps.map((s,i)=>`<div class="pm-st${i<si?" past":i===si?" now":""}"><i>${i<si?"✓":i+1}</i><span>${esc(s)}</span></div>`).join("")}</div>
-   <div class="pm-root"><div class="pm-rn"><span class="sd${isLive(k)?" on":""}"></span><b>${esc(p.label)}</b><em>${esc(st)}</em></div></div>
-   <div class="pm-tree">
-    <section class="pm-br"><button class="pm-bh" data-ptab="about"><b>소개 · 기능</b><small>${secs.length}개 묶음</small></button>
-      <div class="pm-ch">${secs.map(x=>`<button class="mn" data-ptab="about"><b>${esc(x.h)}</b>${x.n?`<small>기능 ${x.n}개</small>`:""}</button>`).join("")||`<div class="mn mn-e">소개가 아직 없어요</div>`}</div></section>
-    <section class="pm-br"><button class="pm-bh" data-ptab="dev"><b>개발</b><small>할 일 ${todo.length} · 기록 ${log.length}</small></button>
-      <div class="pm-ch">${todo.slice(0,6).map(tnode).join("")||`<div class="mn mn-e">다음 할 일이 없어요</div>`}${todo.length>6?`<button class="mn mn-more" data-ptab="dev">외 ${todo.length-6}개 →</button>`:""}
-      ${log[0]?`<div class="mn mn-log"><span class="mn-k">최근 기록</span><b>${esc(log[0].t==="j"?log[0].text:log[0].x.title)}</b><small>${log[0].date?fmtD(log[0].date):""}</small></div>`:""}</div></section>
-    <section class="pm-br"><button class="pm-bh" data-ptab="content"><b>콘텐츠</b><small>진행 ${sns.filter(x=>x.col!=="done").length} · 업로드 ${cnt("done")}</small></button>
-      <div class="pm-pipe">${cols.map(c=>`<span class="pp${cnt(c.id)?" on":""}" style="--sc:${SCOL[c.id]}"><i></i>${esc(c.label)}<b>${cnt(c.id)}</b></span>`).join("")}</div>
-      <div class="pm-ch">${sns.filter(x=>x.col!=="done").slice(0,6).map(snode).join("")||`<div class="mn mn-e">진행 중인 콘텐츠가 없어요</div>`}</div></section>
-   </div></div>`}
+   <div class="pm-root"><div class="pm-rn" data-wn="r"><span class="sd${isLive(k)?" on":""}"></span><b>${esc(p.label)}</b><em>${esc(st)}</em></div></div>
+   ${projTree(k,todo,log,sns,"r",false)}</div>`}
 function renderProjectPage(v,k){
-  const colL=c=>{const f=BOARDS.sns.cols.find(z=>z.id===c);return f?f.label:c},order=c=>BOARDS.sns.cols.findIndex(z=>z.id===c);
-  const sns=psns(k).sort((a,b)=>(a.col==="done")-(b.col==="done")||order(b.col)-order(a.col)||(b.date||"").localeCompare(a.date||""));
-  const todo=nextItems(k).filter(i=>i.coll==="tasks");
-  const doneT=ptasks(k).filter(x=>x.col==="done").map(x=>({t:"task",x,date:x.doneAt||x.due||""}));
-  const jr=projJournal(k).map(j=>({t:"j",...j}));
-  const log=[...doneT,...jr].sort((a,b)=>(b.date||"0").localeCompare(a.date||"0"));
+  const colL=c=>{const f=BOARDS.sns.cols.find(z=>z.id===c);return f?f.label:c};
+  const {sns,todo,log}=projData(k);
   const row=o=>{if(o.t==="j")return `<button class="tl" data-jgo="${o.date}"><span class="tl-d">${fmtD(o.date)}</span><span class="nk">${o.kind}</span><span class="tl-t"><b style="font-weight:500">${esc(o.text)}</b></span></button>`;
     const x=o.x,ch=x.checks||[],dn=ch.filter(c=>c.done).length,rf=parseRefs(x.refs).length;
     return `<button class="tl" data-nopen="tasks:${esc(x.id)}"><span class="tl-d">${o.date?fmtD(o.date):"—"}</span><span class="tl-o">✓</span><span class="nk">${esc(x.kind||"할 일")}</span><span class="tl-t"><b>${esc(x.title)}</b>${ch.length||rf?`<small>${[ch.length?`체크 ${dn}/${ch.length}`:"",rf?`자료 ${rf}`:""].filter(Boolean).join(" · ")}</small>`:""}</span></button>`};
@@ -1269,7 +1300,6 @@ function renderProjectPage(v,k){
   </div>`;
 }
 $("#view").addEventListener("click",e=>{if(tab!=="projects")return;
-  const pv=e.target.closest("[data-pview]");if(pv){projView=pv.dataset.pview;try{localStorage.setItem("desk-pview",projView)}catch(_){}renderView();return}
   const t=e.target.closest("[data-ptab]");if(t){projTab=t.dataset.ptab;aboutEdit=false;renderView();return}
   if(e.target.closest("[data-abedit]")){aboutEdit=true;renderView();const ta=$("#abTxt");if(ta)ta.focus();return}
   if(e.target.closest("[data-abcancel]")){aboutEdit=false;renderView();return}
@@ -1289,14 +1319,6 @@ $("#view").addEventListener("change",e=>{
   if(e.target.id==="fch"){filt.sns=e.target.value;renderView();return}
 });
 $("#view").addEventListener("change",e=>{const s=e.target.closest("[data-pstage]");if(!s)return;const k=s.dataset.pstage;const body={...(data.program.get(k)||{}),stage:s.value,updated:Date.now()};delete body.id;data.program.set(k,{...body,id:k});renderView();put("program",k,body).then(()=>toast("단계를 바꿨어요")).catch(handleWriteErr)});
-(()=>{let dk=null;const V=$("#view");
-  V.addEventListener("dragstart",e=>{const n=e.target.closest("[data-pdrag]");if(!n||tab!=="projects")return;dk=n.dataset.pdrag;n.classList.add("dragging");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",dk)}catch(_){}});
-  V.addEventListener("dragend",()=>{dk=null;V.querySelectorAll(".dragging,.pl-over").forEach(x=>x.classList.remove("dragging","pl-over"))});
-  V.addEventListener("dragover",e=>{if(!dk)return;const l=e.target.closest("[data-plane]");if(!l)return;e.preventDefault();V.querySelectorAll(".pl-over").forEach(x=>x!==l&&x.classList.remove("pl-over"));l.classList.add("pl-over")});
-  V.addEventListener("drop",e=>{if(!dk)return;const l=e.target.closest("[data-plane]");if(!l)return;e.preventDefault();const k=dk,st=l.dataset.plane;dk=null;if(stageOf(k)===st){renderView();return}
-    const body={...(data.program.get(k)||{}),stage:st,updated:Date.now()};delete body.id;data.program.set(k,{...body,id:k});renderView();put("program",k,body).then(()=>toast(`${PROG[k].label} → ${st}`)).catch(handleWriteErr)});
-  V.addEventListener("keydown",e=>{if(tab!=="projects"||e.key!=="Enter")return;const n=e.target.closest(".pnode[data-popen]");if(n){n.click()}});
-})();
 /* SNS 업로드 달력: 모든 계정·채널을 한 달력에 (올린 날 = date, 쇼츠 = ytDate) */
 let snsM=TODAY.slice(0,7),snsPlan=true;try{snsPlan=localStorage.getItem("desk-snsplan")!=="0"}catch(_){}
 const BSHORT={pd:"PD",bok:"복쩡",only:"온니"};
