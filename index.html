@@ -1218,7 +1218,7 @@ function renderProjects(v){
     return `<section class="nv-p${open?" open":""}"><div class="nv-pn" data-wn="p:${k}" data-wp="g:p" data-nvt="${k}" role="button" tabindex="0" aria-expanded="${open}">
       <span class="sd${live?" on":""}"></span><b>${esc(p.label)}</b><em class="nv-st${live?" live":""}">${esc(st)}</em>
       <span class="nv-sum">${[`기능 ${secs}묶음`,`할 일 ${d.todo.length}`,`콘텐츠 ${ing}`].join(" · ")}</span>
-      <span class="nv-tg" aria-hidden="true">⌄</span><button class="nv-go" data-popen="${k}">열기 →</button></div>
+      <span class="nv-go">${open?"접기 ⌃":"열기 ⌄"}</span></div>
       ${open?projTree(k,d.todo,d.log,d.sns,"p:"+k,true):""}</section>`};
   const COLG=[[["idea","prep"],"아이디어 · 기획"],[["make","review"],"제작 · 검수"],[["upload"],"업로드 예정"]];
   const snode=([k,label,desc])=>{const id="s:"+k,open=nvOpen.has(id),it=nvSns(k),live=it.filter(x=>x.col!=="done"),up=it.filter(x=>x.col==="done").length;
@@ -1228,7 +1228,7 @@ function renderProjects(v){
     return `<section class="nv-p${open?" open":""}"><div class="nv-pn" data-wn="${id}" data-wp="g:s" data-nvt="${id}" role="button" tabindex="0" aria-expanded="${open}">
       <b>${esc(label)}</b><span class="nv-sum">${esc(desc)} · 진행 ${live.length} · 업로드 ${up}</span>
       <span class="nv-tg" aria-hidden="true">⌄</span><button class="nv-go" data-gobrand="${k}">보드 →</button></div>${tree}</section>`};
-  v.innerHTML=`<div class="phint">노드를 누르면 펼쳐져요 · 열기를 누르면 프로젝트 페이지로 가요</div>
+  v.innerHTML=`<div class="phint">노드를 누르면 그 자리에서 펼쳐져요 · 펼친 뒤 소개·기능, 개발, 콘텐츠를 누르면 프로젝트 페이지로 가요</div>
   <div class="nview pwire">
    <div class="nv-root" data-wn="root"><b>0202 Production</b><small>프로젝트 ${ps.length}개 · 운영 중 ${ps.filter(isLive).length} · SNS 계정 3</small></div>
    <div class="nv-g"><div class="nv-gn" data-wn="g:p" data-wp="root">프로젝트 <small>${ps.length}</small></div><div class="nv-list">${ps.map(pnode).join("")}</div></div>
