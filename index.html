@@ -57,6 +57,8 @@ body{margin:0}
 .sce i{font-style:normal;font-size:10.5px;font-weight:600;flex:none;color:var(--ink);background:var(--tint);border-radius:4px;padding:0 4px}
 .sce.plan{background:transparent;border:1px dashed var(--line2);color:var(--muted)}.sce:hover{filter:brightness(.97)}
 .cal-g{display:block}
+@media (min-width:701px){.scg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}}.scg .sce{white-space:normal;overflow:visible;align-items:flex-start;line-height:1.35;overflow-wrap:anywhere}.scg .sce i{margin-top:1px}.swd{display:none}
+@media (max-width:700px){.scal .cal-w{display:none}.scg .cd{min-height:0;padding:6px 8px}.scg .cd-h{display:flex;align-items:baseline;justify-content:flex-start;gap:6px}.swd{display:inline;font-size:11px;color:var(--muted)}.scg .cd.out{display:none}}
 .ce{position:relative}.crs{position:absolute;top:0;bottom:0;width:7px;cursor:ew-resize;z-index:3;border-radius:3px}.crs.l{left:-2px}.crs.r{right:-2px}
 .ce:hover .crs{background:linear-gradient(90deg,transparent 2px,color-mix(in srgb,var(--accent) 55%,transparent) 2px,color-mix(in srgb,var(--accent) 55%,transparent) 4px,transparent 4px)}
 body.resizing,body.resizing *{cursor:ew-resize!important;user-select:none}body.resizing .cbar{pointer-events:none}body.resizing .crs{background:none!important}
@@ -1372,11 +1374,11 @@ function renderSnsCal(v){
   const lab=k=>k==="insta"?"인스타":CH[k]?CH[k].label:BRANDS[k]?BRANDS[k].label:k;
   const chip=e=>{const c=CH[e.ch]||CH.etc;return `<button class="sce${e.done?"":" plan"}" style="${tintStyle(c.t)}" data-sopen="${esc(e.x.id)}" title="${esc(`[${BRANDS[e.b].label} · ${e.yt?"쇼츠":c.label}] ${e.x.title||""}${e.done?"":" (예정)"}`)}"><i>${esc(e.b==="pd"?(e.yt?"쇼츠":c.label):BSHORT[e.b])}</i>${esc(e.x.title)||"제목 없음"}</button>`};
   v.innerHTML=(brand==="pd"?snsBar():"")+`<div class="scbar"><button class="btn ghost" data-sm="-1" aria-label="이전 달">‹</button><b class="calm">${y}년 ${mo}월</b><button class="btn ghost" data-sm="1" aria-label="다음 달">›</button><button class="btn" data-sm="0">오늘</button><button class="chip" data-splan aria-pressed="${snsPlan}">예정도 보기</button>${readOnly?"":`<button class="chip" data-igconn title="${esc(igStat&&igStat.last_error?"마지막 오류: "+igStat.last_error:"인스타 게시물을 달력에 자동으로 불러와요")}">${igStat&&igStat.username?`${igStat.last_error?"⚠ ":""}@${esc(igStat.username)} · 새로고침`:"인스타 연결"}</button>`}<span class="sp"></span><span class="scsum">이번 달 올린 것 <b>${inM.length}</b>${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,n])=>` · ${esc(lab(k))} ${n}`).join("")}</span></div>
-  <div class="cal" role="grid" aria-label="${y}년 ${mo}월 업로드 달력"><div class="cal-w">${"일월화수목금토".split("").map((w,i)=>`<span class="${i===0?"sun":i===6?"sat":""}">${w}</span>`).join("")}</div>
-  <div class="cal-g">${days.map(d=>{const k=iso(d),a=by[k]||[],out=d.getMonth()!==mo-1;
+  <div class="cal scal" role="grid" aria-label="${y}년 ${mo}월 업로드 달력"><div class="cal-w">${"일월화수목금토".split("").map((w,i)=>`<span class="${i===0?"sun":i===6?"sat":""}">${w}</span>`).join("")}</div>
+  <div class="cal-g scg">${days.map(d=>{const k=iso(d),a=by[k]||[],out=d.getMonth()!==mo-1;
     const g=igBy[k];if(g&&g.length){const c=g[0],ad=g.some(m=>m.ad),pin=g.some(m=>m.pinned);
       return `<div class="cd ig${out?" out":""}${k===TODAY?" today":""}" role="gridcell" data-igday="${k}" style="background-image:url('${esc(c.thumb||"")}')" title="${esc(g.map(m=>(m.caption||"").split("\n")[0]).join(" / "))}"><span class="ign">${d.getDate()}</span><span class="igb">${ad?"<span>광고</span>":""}${pin?"<span>📌</span>":""}</span>${g.length>1?`<span class="igm">+${g.length-1}</span>`:""}${a.length?`<div class="igx">${a.map(chip).join("")}</div>`:""}</div>`}
-    return `<div class="cd${out?" out":""}${k===TODAY?" today":""}" role="gridcell"><div class="cd-h"><span class="dn ${d.getDay()===0?"sun":d.getDay()===6?"sat":""}">${d.getDate()}</span></div>${a.map(chip).join("")}</div>`}).join("")}</div></div>`;
+    return `<div class="cd${out?" out":""}${k===TODAY?" today":""}" role="gridcell"><div class="cd-h"><span class="dn ${d.getDay()===0?"sun":d.getDay()===6?"sat":""}">${d.getDate()}</span><small class="swd">${"일월화수목금토"[d.getDay()]}</small></div>${a.map(chip).join("")}</div>`}).join("")}</div></div>`;
 }
 $("#view").addEventListener("click",e=>{
   if(tab!=="sns"||snsView!=="cal")return;
