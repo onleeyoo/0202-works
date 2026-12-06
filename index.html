@@ -770,6 +770,28 @@ textarea.doc{width:100%;min-height:90px;overflow:hidden;border:1px solid var(--l
 .igpop input[type=text]{width:100%;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;font:inherit;background:var(--bg);color:var(--fg)}
 .igpop ol{margin:6px 0 12px;padding-left:18px;font-size:12.5px;line-height:1.6;color:var(--muted)}
 @media (max-width:700px){.cd.ig .igt{width:96px}.cd.ig .igb span,.cd.ig .igm{font-size:9.5px;padding:0 4px}}
+/* 2026-12 리뉴얼: 연보라 배경 + 반투명 유리 창 + 흰 카드 (light 테마만) */
+html:not([data-theme="dark"]){--ground:#ecebf8;--side:transparent;--col:#f4f3fb;--line:#ebe9f6;--line2:#e1def0;--muted:#86839a;--accent:#5b4cf0}
+html:not([data-theme="dark"]) body{background:radial-gradient(1200px 700px at 85% -10%,#d9d3ff 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#e4dcff 0%,transparent 55%),linear-gradient(160deg,#f1f0fb,#e6e4f7);background-attachment:fixed}
+html:not([data-theme="dark"]) .app{background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(24px) saturate(1.2);backdrop-filter:blur(24px) saturate(1.2);border:1px solid rgba(255,255,255,.9);border-radius:26px;box-shadow:0 30px 80px rgba(70,50,170,.14),0 2px 6px rgba(70,50,170,.05),inset 0 1px 0 rgba(255,255,255,.8)}
+html:not([data-theme="dark"]) .side{border-right:1px solid rgba(120,100,200,.10);padding:22px 14px}
+html:not([data-theme="dark"]) .main{background:rgba(248,247,253,.55)}
+html:not([data-theme="dark"]) .brand b{color:var(--accent)}
+html:not([data-theme="dark"]) .side .nav{padding:9px 12px;border-radius:10px;font-size:13.5px}
+html:not([data-theme="dark"]) .side .nav:hover{background:rgba(91,76,240,.07)}
+html:not([data-theme="dark"]) .side .nav[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(91,76,240,.28)}
+html:not([data-theme="dark"]) .side .nav[aria-current="page"] .i,html:not([data-theme="dark"]) .side .nav[aria-current="page"] .ct{color:#fff}
+html:not([data-theme="dark"]) .side h6{text-transform:uppercase;letter-spacing:.06em;font-size:10.5px;color:var(--muted)}
+html:not([data-theme="dark"]) .top{border-bottom:0;padding:16px 24px 6px}
+html:not([data-theme="dark"]) .search{background:#fff;border-color:var(--line);border-radius:12px;padding:9px 12px;box-shadow:0 1px 3px rgba(70,50,170,.05)}
+html:not([data-theme="dark"]) .icb{background:#fff}
+html:not([data-theme="dark"]) :is(.cal,.cal-nd,.cal-day,.pgrp2,.tile,.wsum,.pnode,.panel,.psec,.thc,.pcard,.pdet,.ghero,.gcard,.psec2,.hsec,.me,.wrc,.nv-pn){background:#fff;border-color:var(--line);border-radius:16px;box-shadow:0 1px 2px rgba(70,50,170,.04),0 8px 24px rgba(70,50,170,.05)}
+html:not([data-theme="dark"]) .me{border-radius:14px}
+html:not([data-theme="dark"]) .btn{border-radius:10px}
+html:not([data-theme="dark"]) .btn.pri{box-shadow:0 6px 16px rgba(91,76,240,.25)}
+html:not([data-theme="dark"]) .seg{background:rgba(91,76,240,.07)}
+html:not([data-theme="dark"]) .bottomnav{background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+@media (max-width:900px){html:not([data-theme="dark"]) .app{border-radius:0;border:0;box-shadow:none;background:rgba(255,255,255,.55)}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
