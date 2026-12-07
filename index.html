@@ -2234,9 +2234,16 @@ async function remove(coll,id){if(!db)return;const prev=data[coll].get(id);data[
 function handleWriteErr(e){console.warn(e);toast(navigator.onLine?"저장하지 못했어요. 새로고침 후 다시 해주세요":"인터넷 연결이 끊겨서 저장하지 못했어요")}
 let toastT;function toast(m){clearTimeout(toastT);let t=$(".toast");if(!t){t=document.createElement("div");t.className="toast";t.setAttribute("role","status");document.body.appendChild(t)}t.textContent=m;toastT=setTimeout(()=>t.remove(),2200)}
 
+/* 빠른 열기: 마지막으로 받은 데이터를 기기에 저장해 두고 먼저 보여준 뒤, 새 데이터는 뒤에서 받아 바꿔 끼움. 1000개씩 여러 쪽을 동시에 받음 */
+const cacheKey=()=>"desk-cache-"+uid;
+function cacheLoad(){try{const t=localStorage.getItem(cacheKey());return t?JSON.parse(t):null}catch(_){return null}}
+function cacheSave(all){try{localStorage.setItem(cacheKey(),JSON.stringify(all))}catch(_){}}
+async function fetchAll(){const P=1000,page=i=>sb.from("desk_items").select("coll,id,data").order("coll").order("id").range(i*P,i*P+P-1);
+  const all=[];for(let b=0;;b+=4){const rs=await Promise.all([0,1,2,3].map(j=>page(b+j)));for(const r of rs){if(r.error)throw r.error;all.push(...r.data)}if(rs[3].data.length<P)return all}}
 async function loadAll(){
-  const all=[];let from=0;
-  for(;;){const{data:rows,error}=await sb.from("desk_items").select("coll,id,data").range(from,from+999);if(error){toast("불러오지 못했어요");break}all.push(...rows);if(rows.length<1000)break;from+=1000}
+  let all;try{all=await fetchAll()}catch(_){toast("불러오지 못했어요");return}
+  applyRows(all);cacheSave(all)}
+function applyRows(all){
   const m={tasks:new Map(),sales:new Map(),sns:new Map(),ledger:new Map(),journal:new Map(),expense:new Map(),worker:new Map(),program:new Map(),client:new Map(),wedding:new Map(),goals:new Map()};
   all.forEach(r=>{if(m[r.coll])m[r.coll].set(r.id,{...r.data,id:r.id})});
   if(openId&&dirty)m[openColl]=data[openColl];
@@ -2271,15 +2278,19 @@ function showNewPw(){if($("#npF"))return;
 let recovering=/type=recovery/.test(location.hash);
 async function enter(session){if(recovering){showNewPw();return}
   uid=session.user.id;
+  const c=cacheLoad(),cached=!!c;
+  if(c){db=true;gate("");$("#meMail").textContent=session.user.email||"";applyRows(c)}
+  const lp=loadAll();
   const{data:own}=await sb.from("desk_owner").select("uid").eq("uid",uid).maybeSingle();
+  if(!own){try{localStorage.removeItem(cacheKey())}catch(_){}db=null;Object.keys(data).forEach(k=>data[k]=new Map())}
   if(!own){gate(`<div class="gate-card"><div class="brand"><span class="mk"><i></i></span><b>0202 Desk</b></div><p class="gate-sub">로그인은 됐는데 아직 이 계정에 작업대 권한이 없어요. Claude에게 "데스크 가입했어"라고 말하면 열어드려요.</p><p class="gate-msg">계정: ${esc(session.user.email||"")}</p><button class="btn" id="lgOut">로그아웃</button></div>`);$("#lgOut").onclick=()=>sb.auth.signOut();return}
-  db=true;gate("");$("#meMail").textContent=session.user.email||"";await loadAll();
+  db=true;gate("");$("#meMail").textContent=session.user.email||"";if(!cached)await lp;
 }
 render();
 if(!sb){offline=true;renderView();showLogin("로그인 모듈을 불러오지 못했어요. 새로고침해 주세요.")}
 else{
   sb.auth.getSession().then(({data:{session}})=>session?enter(session):showLogin());
-  sb.auth.onAuthStateChange((ev,session)=>{if(ev==="PASSWORD_RECOVERY"){recovering=true;showNewPw();return}if(ev==="SIGNED_IN"&&session&&!db)enter(session);if(ev==="SIGNED_OUT"){db=null;uid=null;Object.keys(data).forEach(k=>data[k]=new Map());render();showLogin()}});
+  sb.auth.onAuthStateChange((ev,session)=>{if(ev==="PASSWORD_RECOVERY"){recovering=true;showNewPw();return}if(ev==="SIGNED_IN"&&session&&!db)enter(session);if(ev==="SIGNED_OUT"){try{localStorage.removeItem(cacheKey())}catch(_){}db=null;uid=null;Object.keys(data).forEach(k=>data[k]=new Map());render();showLogin()}});
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&db&&!openId)loadAll()});
   $("#logout").onclick=()=>sb.auth.signOut();
 }
