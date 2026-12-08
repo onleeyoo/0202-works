@@ -757,6 +757,10 @@ textarea.doc{width:100%;min-height:90px;overflow:hidden;border:1px solid var(--l
 @media (prefers-reduced-motion:no-preference){.drawer{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(24px);opacity:.6}}}
 /* 인스타 썸네일 달력 */
 .cd.ig .igt{position:relative;aspect-ratio:3/4;border-radius:8px;background:#111 center/cover no-repeat;cursor:pointer;overflow:hidden;flex:none}
+.plg{flex:none;display:inline-flex;width:14px;height:14px;margin-top:1px;vertical-align:-2px;margin-right:4px}.plg svg{width:14px;height:14px;display:block}
+.cd.ig .igs{display:flex;gap:3px;min-width:0}
+@media (min-width:701px){.scal{height:calc(100dvh - 250px);min-height:480px;display:flex;flex-direction:column}.scg{flex:1 1 0;min-height:0;grid-auto-rows:minmax(0,1fr)}.scg .cd{min-height:0;overflow:hidden}.scg .sce{flex:none;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.scg .sce i{display:inline;margin-right:4px}.cd.ig .igs{flex:1 1 0;min-height:24px}.cd.ig .igs .igt{height:100%;aspect-ratio:3/4;min-width:0;flex:0 1 auto}}
+@media (max-width:700px){.cd.ig .igs .igt{width:96px}}
 .cd.ig .igt:hover{filter:brightness(.92)}
 .cd.ig .igb{position:absolute;top:4px;right:4px;display:flex;gap:3px;pointer-events:none}
 .cd.ig .igb span,.cd.ig .igm{background:rgba(0,0,0,.6);color:#fff;font-size:10.5px;font-weight:600;border-radius:5px;padding:1px 5px;line-height:1.5}
@@ -1370,6 +1374,13 @@ $("#view").addEventListener("change",e=>{const s=e.target.closest("[data-pstage]
 let igM=new Map(),igLoaded=false,igLoading=false,igStat=null;
 let snsM=TODAY.slice(0,7),snsPlan=true;try{snsPlan=localStorage.getItem("desk-snsplan")!=="0"}catch(_){}
 const BSHORT={pd:"PD",bok:"복쩡",only:"온니"};
+const PLOGO={
+  reels:'<svg viewBox="0 0 24 24"><defs><linearGradient id="igg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".6" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs><rect x="1" y="1" width="22" height="22" rx="6.5" fill="url(#igg)"/><rect x="6" y="6" width="12" height="12" rx="3.8" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="2.9" fill="none" stroke="#fff" stroke-width="2"/><circle cx="17.2" cy="6.8" r="1.1" fill="#fff"/></svg>',
+  threads:'<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#000"/><path d="M15.6 11.3c-.1-2-1.3-3.2-3.4-3.2-1.3 0-2.3.5-2.9 1.4l1.1.8c.4-.6 1-.8 1.8-.8 1 0 1.7.5 1.9 1.4-.6-.1-1.2-.2-1.9-.1-1.9.1-3.1 1.2-3 2.7.1 1.5 1.4 2.4 3 2.3 1.2-.1 2.1-.6 2.6-1.5.3.2.6.5.7.8.4.9.3 2.2-.7 3.2-.9.9-2 1.3-3.7 1.3-1.9 0-3.3-.6-4.2-1.8C6 16.6 5.6 15 5.6 13s.4-3.6 1.3-4.8c.9-1.2 2.3-1.8 4.2-1.8 1.9 0 3.4.6 4.3 1.8.5.6.8 1.3 1 2.1l1.4-.4c-.3-1-.7-1.9-1.3-2.7C15.4 5.7 13.6 5 11.1 5 8.7 5 6.9 5.8 5.7 7.3 4.6 8.7 4.1 10.6 4.1 13s.5 4.3 1.6 5.7c1.2 1.5 3 2.3 5.4 2.3 2 0 3.5-.5 4.7-1.7 1.5-1.5 1.4-3.4.9-4.6-.3-.8-1-1.4-1.9-1.8zm-3.8 3.4c-.9 0-1.5-.4-1.5-1.1 0-.5.4-1.1 1.6-1.2.6 0 1.2 0 1.8.2-.2 1.6-1 2.1-1.9 2.1z" fill="#fff"/></svg>',
+  youtube:'<svg viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="5" fill="#ff0000"/><path d="M10 8.5v7l6-3.5z" fill="#fff"/></svg>',
+  blog:'<svg viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#03c75a"/><path d="M7 6.5h3.3l3.5 5.3V6.5H17v11h-3.3l-3.5-5.3v5.3H7z" fill="#fff"/></svg>'
+};PLOGO.carousel=PLOGO.reels;
+
 function renderSnsCal(v){
   const [y,mo]=snsM.split("-").map(Number),first=new Date(y,mo-1,1),start=new Date(y,mo-1,1-first.getDay());
   const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
@@ -1391,12 +1402,12 @@ function renderSnsCal(v){
   Object.entries(igBy).forEach(([k,a])=>{if(k.startsWith(snsM))inM.push(...a.map(()=>({b:"pd",ch:"insta"})))});
   const cnt={};inM.forEach(e=>{const k=e.b==="pd"?e.ch:e.b;cnt[k]=(cnt[k]||0)+1});
   const lab=k=>k==="insta"?"인스타":CH[k]?CH[k].label:BRANDS[k]?BRANDS[k].label:k;
-  const chip=e=>{const c=CH[e.ch]||CH.etc;return `<button class="sce${e.done?"":" plan"}" style="${tintStyle(c.t)}" data-sopen="${esc(e.x.id)}" title="${esc(`[${BRANDS[e.b].label} · ${e.yt?"쇼츠":c.label}] ${e.x.title||""}${e.done?"":" (예정)"}`)}"><i>${esc(e.b==="pd"?(e.yt?"쇼츠":c.label):BSHORT[e.b])}</i>${esc(e.x.title)||"제목 없음"}</button>`};
+  const chip=e=>{const lg=PLOGO[e.ch]||"";const c=CH[e.ch]||CH.etc;return `<button class="sce${e.done?"":" plan"}" style="${tintStyle(c.t)}" data-sopen="${esc(e.x.id)}" title="${esc(`[${BRANDS[e.b].label} · ${e.yt?"쇼츠":c.label}] ${e.x.title||""}${e.done?"":" (예정)"}`)}">${lg?`<span class="plg">${lg}</span>`:""}<i>${esc(e.b==="pd"?(e.yt?"쇼츠":c.label):BSHORT[e.b])}</i>${esc(e.x.title)||"제목 없음"}</button>`};
   v.innerHTML=(brand==="pd"?snsBar():"")+`<div class="scbar"><button class="btn ghost" data-sm="-1" aria-label="이전 달">‹</button><b class="calm">${y}년 ${mo}월</b><button class="btn ghost" data-sm="1" aria-label="다음 달">›</button><button class="btn" data-sm="0">오늘</button><button class="chip" data-splan aria-pressed="${snsPlan}">예정도 보기</button>${readOnly?"":`<button class="chip" data-igconn title="${esc(igStat&&igStat.last_error?"마지막 오류: "+igStat.last_error:"인스타 게시물을 달력에 자동으로 불러와요")}">${igStat&&igStat.username?`${igStat.last_error?"⚠ ":""}@${esc(igStat.username)} · 새로고침`:"인스타 연결"}</button>`}<span class="sp"></span><span class="scsum">이번 달 올린 것 <b>${inM.length}</b>${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,n])=>` · ${esc(lab(k))} ${n}`).join("")}</span></div>
   <div class="cal scal" role="grid" aria-label="${y}년 ${mo}월 업로드 달력"><div class="cal-w">${"일월화수목금토".split("").map((w,i)=>`<span class="${i===0?"sun":i===6?"sat":""}">${w}</span>`).join("")}</div>
   <div class="cal-g scg">${days.map(d=>{const k=iso(d),a=by[k]||[],out=d.getMonth()!==mo-1;
-    const g=igBy[k];if(g&&g.length){const c=g[0],ad=g.some(m=>m.ad),pin=g.some(m=>m.pinned);
-      return `<div class="cd ig${out?" out":""}${k===TODAY?" today":""}" role="gridcell"><div class="cd-h"><span class="dn ${d.getDay()===0?"sun":d.getDay()===6?"sat":""}">${d.getDate()}</span><small class="swd">${"일월화수목금토"[d.getDay()]}</small></div><div class="igt" data-igday="${k}" style="background-image:url('${esc(c.thumb||"")}')" title="${esc(g.map(m=>(m.caption||"").split("\n")[0]).join(" / "))}"><span class="igb">${ad?"<span>광고</span>":""}${pin?"<span>📌</span>":""}</span>${g.length>1?`<span class="igm">+${g.length-1}</span>`:""}</div>${a.map(chip).join("")}</div>`}
+    const g=igBy[k];if(g&&g.length){const ad=g.some(m=>m.ad),pin=g.some(m=>m.pinned);
+      return `<div class="cd ig${out?" out":""}${k===TODAY?" today":""}" role="gridcell"><div class="cd-h"><span class="dn ${d.getDay()===0?"sun":d.getDay()===6?"sat":""}">${d.getDate()}</span><small class="swd">${"일월화수목금토"[d.getDay()]}</small></div><div class="igs">${g.slice(0,3).map((m,j,arr)=>`<div class="igt" data-igday="${k}" style="background-image:url('${esc(m.thumb||"")}')" title="${esc(g.map(m=>(m.caption||"").split("\n")[0]).join(" / "))}">${j===0?`<span class="igb">${ad?"<span>광고</span>":""}${pin?"<span>📌</span>":""}</span>`:""}${j===arr.length-1&&g.length>3?`<span class="igm">+${g.length-3}</span>`:""}</div>`).join("")}</div>${a.map(chip).join("")}</div>`}
     return `<div class="cd${out?" out":""}${k===TODAY?" today":""}" role="gridcell"><div class="cd-h"><span class="dn ${d.getDay()===0?"sun":d.getDay()===6?"sat":""}">${d.getDate()}</span><small class="swd">${"일월화수목금토"[d.getDay()]}</small></div>${a.map(chip).join("")}</div>`}).join("")}</div></div>`;
 }
 $("#view").addEventListener("click",e=>{
