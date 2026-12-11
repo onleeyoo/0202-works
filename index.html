@@ -686,6 +686,7 @@ textarea.doc{width:100%;min-height:90px;overflow:hidden;border:1px solid var(--l
   .bottomnav{display:flex;border-top:1px solid var(--line);background:var(--frame);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
   .bottomnav .nav{flex-direction:column;gap:2px;font-size:11px;padding:6px 4px;justify-content:center;border:0;box-shadow:none}
   .bottomnav .nav .ct{display:none}
+  .bottomnav{overflow-x:auto;scrollbar-width:none}.bottomnav .nav{flex:1 0 auto;min-width:44px;white-space:nowrap}
   .bottomnav .nav[aria-current="page"]{color:var(--accent);background:none}
   .bottomnav .nav[aria-current="page"] .i{color:var(--accent)}
   .top{padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
@@ -952,8 +953,9 @@ const navBtn=(k,bt)=>{const b=BOARDS[k],ct=k==="sns"?0:k==="wedding"?wDlabel():o
 function snsSubNav(){const live=[...data.sns.values()].filter(x=>!x.hold&&x.col!=="done");
   return `<div class="subnav"><button class="nav nsub" data-tab="sns" data-navscal="1" ${tab==="sns"&&snsView==="cal"?'aria-current="page"':""}>업로드 달력<span class="ct"></span></button>${Object.entries(BRANDS).map(([k,v])=>{const n=live.filter(x=>brandOf(x)===k).length;return `<button class="nav nsub" data-tab="sns" data-navbrand="${k}" ${tab==="sns"&&brand===k&&snsView!=="cal"?'aria-current="page"':""}>${esc(v.label)}<span class="ct">${n||""}</span></button>`}).join("")}</div>`}
 function renderNav(){
-  $("#navTop").innerHTML=navBtn("todo")+`<h6>업무</h6>`+navBtn("projects")+snsSubNav()+navBtn("sales")+navBtn("wedding")+`<h6>기록</h6>`+navBtn("goals")+navBtn("journal")+navBtn("ledger");
-  $("#navBottom").innerHTML=Object.keys(BOARDS).filter(k=>k!=="sns").map(k=>navBtn(k,1)).join("");
+  $("#navTop").innerHTML=navBtn("todo")+`<h6>업무</h6>`+navBtn("projects")+snsSubNav()+navBtn("sales")+`<h6>기록</h6>`+navBtn("journal")+navBtn("goals")+`<h6>개인</h6>`+navBtn("ledger")+navBtn("wedding");
+  /* 모바일 하단: 사이드바와 같은 순서, SNS 운영도 바로 가기 */
+  $("#navBottom").innerHTML=["todo","projects","sns","sales","journal","goals","ledger","wedding"].map(k=>k==="sns"?`<button class="nav" data-tab="sns" ${tab==="sns"?'aria-current="page"':""}>${ic(BOARDS.sns.icon)}SNS<span class="ct"></span></button>`:navBtn(k,1)).join("");
   const late=taskBuckets().over.length;
   $("#bell").innerHTML=ic("bell")+(late?`<span class="badge">${late}</span>`:"");
 }
@@ -976,14 +978,14 @@ function renderSub(){
   const d=new Date(),b=BOARDS[tab];
   const fo=filterOptions();
   const rec=tab==="ledger"||tab==="journal"||tab==="sales";
-  const left=`<div class="ttl"><b>${esc(tab==="sns"?BOARDS.projects.name:b.name)}</b><small>${rec?(tab==="sales"&&salesMode==="db"?"프로젝트 DB · 수입 건별":tab==="sales"&&salesMode==="year"?`${month.slice(0,4)}년`:`${month.slice(0,4)}년 ${+month.slice(5)}월`):tab==="home"?`${d.getMonth()+1}월 ${d.getDate()}일 ${"일월화수목금토"[d.getDay()]}요일`:tab==="projects"&&projOpen&&PROG[projOpen]?esc(PROG[projOpen].label):tab==="sns"?(snsView==="cal"?"업로드 달력 · 전체 계정":esc(BRANDS[brand].label)):""}</small></div>`;
+  const left=`<div class="ttl"><b>${esc(b.name)}</b><small>${rec?(tab==="sales"&&salesMode==="db"?"프로젝트 DB · 수입 건별":tab==="sales"&&salesMode==="year"?`${month.slice(0,4)}년`:`${month.slice(0,4)}년 ${+month.slice(5)}월`):tab==="home"?`${d.getMonth()+1}월 ${d.getDate()}일 ${"일월화수목금토"[d.getDay()]}요일`:tab==="projects"&&projOpen&&PROG[projOpen]?esc(PROG[projOpen].label):tab==="sns"?(snsView==="cal"?"업로드 달력 · 전체 계정":esc(BRANDS[brand].label)):""}</small></div>`;
   if(tab==="goals"){const g=gCur(),ds=gDocs(),st=g?gStat(g):{n:0,d:0};$("#sub").innerHTML=`<div class="ttl"><b>${g?esc(gY(g))+"년 목표":"목표"}</b><small>${g?st.d+" / "+st.n+"개 달성":"연간 목표"}</small></div><span class="sp"></span>${ds.length>1?`<div class="seg" role="tablist" aria-label="연도">${ds.map(d=>`<button role="tab" data-gyear="${esc(d.id)}" aria-selected="${!!g&&d.id===g.id}">${esc(String(d.year||d.id))}</button>`).join("")}</div>`:""}${readOnly||!g?"":`<button class="btn${gEdit?" pri":""}" data-gedit>${gEdit?"편집 끝":"편집"}</button>`}`;return}
   if(tab==="wedding"){const inf=wInfo();$("#sub").innerHTML=`<div class="ttl"><b>결혼준비</b><small>${wDlabel()} · ${wDate(inf.date)} ${esc(inf.time||"")} · ${esc((inf.venue||"").split(" (")[0])}</small></div><span class="sp"></span>`;return}
   const right=rec
     ?`${tab==="sales"?`<div class="seg" role="tablist" aria-label="보기"><button role="tab" data-smode="month" aria-selected="${salesMode==="month"}">월별</button><button role="tab" data-smode="year" aria-selected="${salesMode==="year"}">연도별</button><button role="tab" data-smode="db" aria-selected="${salesMode==="db"}">프로젝트 DB</button></div>`:""}${tab==="sales"&&salesMode==="db"?"":tab==="sales"&&salesMode==="year"?`<button class="btn ghost" data-m="-12" aria-label="이전 해">‹ 이전 해</button><button class="btn ghost" data-m="12" aria-label="다음 해">다음 해 ›</button>`:`<button class="btn ghost" data-m="-1" aria-label="이전 달">‹ 이전 달</button><button class="btn ghost" data-m="1" aria-label="다음 달">다음 달 ›</button>`}${tab==="journal"?`<button class="btn" data-jtoday>오늘</button>`:""}${tab==="sales"?`${salesMode==="db"?"":`<button class="btn" data-mnow>${salesMode==="year"?"올해":"이번 달"}</button>`}${readOnly?"":`<button class="btn" data-newexp>${ic("plus")}지출</button><button class="btn pri" data-new="x">${ic("plus")}수입</button>`}`:""}`
     :tab==="projects"?(!projOpen||!PROG[projOpen]?nbSeg()+`<button class="btn ghost" data-nvall>${nvOpen.size?"모두 접기":"모두 펼치기"}</button>`:"")+(projOpen&&!readOnly?`<button class="btn" data-psns="${projOpen}">SNS 보드에서 보기</button><button class="btn pri" data-pnew="${projOpen}">${ic("plus")}할 일·단계 추가</button>`:"")
     :`
-      ${tab==="sns"?nbSeg():""}${tab==="todo"?`<div class="seg" role="tablist" aria-label="보기"><button role="tab" data-tview="cal" aria-selected="${todoView==="cal"}">${ic("cal")}달력</button><button role="tab" data-tview="board" aria-selected="${todoView==="board"}">보드</button></div>${todoView==="cal"?`<button class="btn ghost" data-cm="-1" aria-label="이전 달">‹</button><b class="calm">${calM.slice(0,4)}년 ${+calM.slice(5)}월</b><button class="btn ghost" data-cm="1" aria-label="다음 달">›</button><button class="btn" data-cm="0">오늘</button><button class="chip" data-hidedone aria-pressed="${hideDone}">끝낸 일 숨기기</button>`:""}`:""}
+      ${tab==="sns"?nbSeg():""}${tab==="todo"?`<div class="seg" role="tablist" aria-label="보기"><button role="tab" data-tview="cal" aria-selected="${todoView==="cal"}">${ic("cal")}달력</button><button role="tab" data-tview="board" aria-selected="${todoView==="board"}">보드</button>${(()=>{const n=taskBuckets().stale.length;return n||todoView==="clean"?`<button role="tab" data-tview="clean" aria-selected="${todoView==="clean"}">오래 밀린 일 ${n}</button>`:""})()}</div>${todoView==="cal"?`<button class="btn ghost" data-cm="-1" aria-label="이전 달">‹</button><b class="calm">${calM.slice(0,4)}년 ${+calM.slice(5)}월</b><button class="btn ghost" data-cm="1" aria-label="다음 달">›</button><button class="btn" data-cm="0">오늘</button><button class="chip" data-hidedone aria-pressed="${hideDone}">끝낸 일 숨기기</button>`:""}`:""}
       ${fo?`<label class="filter">${ic("filter")}<select id="fsel" aria-label="필터">${fo.map(([v,l])=>`<option value="${esc(v)}" ${filt[tab]===v?"selected":""}>${esc(l)}</option>`).join("")}</select></label>`:""}
       ${readOnly?"":`<button class="btn pri" data-new="${b.cols[0].id}">${ic("plus")}${tab==="sns"?"콘텐츠 추가":"할 일 추가"}</button>`}`;
   $("#sub").innerHTML=`${left}<span class="sp"></span>${right}`;
@@ -996,7 +998,7 @@ $("#sub").addEventListener("click",e=>{
   if(e.target.closest("[data-nvall]")){if(nvOpen.size)nvOpen.clear();else nvKeys().forEach(k=>nvOpen.add(k));nvSave();renderSub();renderView();return}
   const sm=e.target.closest("[data-smode]");if(sm){salesMode=sm.dataset.smode;try{localStorage.setItem("desk-smode",salesMode)}catch(_){}renderSub();renderView();return}
   if(e.target.closest("[data-hidedone]")){hideDone=!hideDone;try{localStorage.setItem("desk-hidedone",hideDone?"1":"0")}catch(_){}renderSub();renderView();return}
-  const tv=e.target.closest("[data-tview]");if(tv){todoView=tv.dataset.tview;try{localStorage.setItem("desk-tview",todoView)}catch(_){}renderSub();renderView();return}
+  const tv=e.target.closest("[data-tview]");if(tv){todoView=tv.dataset.tview;try{if(todoView!=="clean")localStorage.setItem("desk-tview",todoView)}catch(_){}renderSub();renderView();return}
   const cm=e.target.closest("[data-cm]");if(cm){const k=+cm.dataset.cm;if(!k)calM=TODAY.slice(0,7);else{const[y,mo]=calM.split("-").map(Number);const d=new Date(y,mo-1+k,1);calM=d.getFullYear()+"-"+pad(d.getMonth()+1)}calDay=null;renderSub();renderView();return}
   const m=e.target.closest("[data-m]");if(m){const[y,mo]=month.split("-").map(Number);const d=new Date(y,mo-1+Number(m.dataset.m),1);month=d.getFullYear()+"-"+pad(d.getMonth()+1);renderSub();renderView();return}
   const pn=e.target.closest("[data-pnew]");if(pn){openDrawer("tasks",null,{...BOARDS.todo.newItem("todo"),program:pn.dataset.pnew,kind:"제작",tag:"유정PD"});return}
@@ -1006,7 +1008,7 @@ $("#sub").addEventListener("click",e=>{
   if(e.target.closest("[data-newexp]")){openDrawer("expense",null,{title:"",worker:"",type:"외주 용역",tax:"원천징수",amount:0,sent:false,date:month===TODAY.slice(0,7)?TODAY:month+"-01",payMonth:month,project:"",memo:""});return}
   if(e.target.closest("[data-jtoday]")){jday=TODAY;month=TODAY.slice(0,7);renderSub();renderView()}
 });
-function match(x){if(!query)return true;return [x.title,x.tag,x.note,x.client,x.memo,x.next,x.cat].some(v=>String(v||"").toLowerCase().includes(query))}
+function match(x){if(!query)return true;const d=x.docs&&typeof x.docs==="object"?Object.values(x.docs):[];return [x.title,x.tag,x.note,x.client,x.memo,x.next,x.cat,x.topic,x.dm,x.worker,...d].some(v=>String(v||"").toLowerCase().includes(query))}
 function passFilter(coll,x){const f=filt[{tasks:"todo",sales:"sales",sns:"sns"}[coll]];
   if(coll==="sns"){if(brandOf(x)!==brand)return false;if(showHold)return !!x.hold;if(x.hold)return false;if(brand!=="pd")return true;const th=x.channel==="threads";if(snsView==="threads")return th;if(snsView==="youtube")return true;if(th)return false;if(snsView==="board"&&prog!=="all"&&progOf(x)!==prog)return false;if(!f||f==="all")return true;return (x.channel||"etc")===f}
   if(coll==="tasks"){if(f==="__arch")return !!x.archived;if(x.archived)return false}
@@ -1023,6 +1025,7 @@ function renderView(){
   if(tab==="goals")return renderGoals(v);
   if(tab==="sales")return renderSales(v);
   if(tab==="todo"&&todoView==="cal")return renderCal(v);
+  if(tab==="todo"&&todoView==="clean")return renderStale(v);
   if(tab==="home")return renderHomeToday(v);
   if(tab==="projects"){renderProjects(v);wireAll(v);return}
   if(tab==="sns"&&snsView==="cal"&&!showHold)return renderSnsCal(v);
@@ -1210,9 +1213,16 @@ function renderHomeToday(v){
   const det=$("#staleDet");if(det)det.ontoggle=()=>{staleOpen=det.open};
   const hq=$("#hq");if(hq)hq.onkeydown=async e=>{if(e.key!=="Enter"||e.isComposing)return;const t=hq.value.trim();if(!t)return;hq.value="";await create("tasks",{title:t,col:"todo",tag:"",note:"",due:TODAY,checks:[]});const n=$("#hq");if(n)n.focus()};
 }
-$("#view").addEventListener("change",e=>{if(tab!=="home")return;const c=e.target.closest("[data-hdone]");if(!c)return;save("tasks",c.dataset.hdone,{col:c.checked?"done":"todo"});if(c.checked)toast("완료!")});
+/* 할 일 › 오래 밀린 일: 2주 넘게 지난 일을 한곳에서 오늘로·체크·보관 */
+function renderStale(v){
+  const stale=taskBuckets().stale.filter(x=>match(x));
+  v.innerHTML=`<div class="home"><div class="hcol"><section class="hsec"><h3>오래 밀린 일 <small>${stale.length}</small></h3>
+    <div class="stalebar"><span>기한이 2주 넘게 지난 일이에요. 할 거면 '오늘로', 끝났으면 체크, 안 할 거면 '보관'. 보관한 일은 필터 › 보관한 일에서 다시 꺼낼 수 있어요.</span><span class="sp"></span>${readOnly||!stale.length||query?"":`<button class="btn${staleArm?" danger":""}" data-harchall>${staleArm?`${stale.length}개 모두 보관 — 한 번 더 누르면 실행`:"모두 보관"}</button>`}</div>
+    ${stale.slice(0,staleShow).map(x=>taskRow(x,"stale")).join("")||`<div class="hempty">정리할 일이 없어요.</div>`}${stale.length>staleShow?`<button class="btn ghost moreb" data-hmore>${stale.length-staleShow}개 더 보기</button>`:""}</section></div></div>`}
+const homeLike=()=>tab==="home"||(tab==="todo"&&todoView==="clean");
+$("#view").addEventListener("change",e=>{if(!homeLike())return;const c=e.target.closest("[data-hdone]");if(!c)return;save("tasks",c.dataset.hdone,{col:c.checked?"done":"todo"});if(c.checked)toast("완료!")});
 $("#view").addEventListener("click",e=>{
-  if(tab!=="home")return;
+  if(!homeLike())return;
   if(e.target.closest("[data-hdone]"))return;
   if(!e.target.closest("[data-harchall]")&&staleArm){staleArm=false}
   const o=e.target.closest("[data-hopen]");if(o){openItem("tasks",o.dataset.hopen);return}
@@ -1221,7 +1231,7 @@ $("#view").addEventListener("click",e=>{
   if(e.target.closest("[data-hmore]")){staleShow+=50;renderView();return}
   if(e.target.closest("[data-harchall]")){if(!staleArm){staleArm=true;renderView();return}staleArm=false;const list=taskBuckets().stale;const now=Date.now();
     const jobs=list.map(x=>{const body={...x,archived:true,updated:now};delete body.id;data.tasks.set(x.id,{...body,id:x.id});return put("tasks",x.id,body)});
-    render();Promise.all(jobs).then(()=>toast(`${list.length}개를 보관했어요`)).catch(handleWriteErr);return}
+    if(tab==="todo")todoView="cal";render();Promise.all(jobs).then(()=>toast(`${list.length}개를 보관했어요`)).catch(handleWriteErr);return}
   const hs=e.target.closest("[data-hsales]");if(hs){salesTab=hs.dataset.hsales;salesMode="month";month=TODAY.slice(0,7);go("sales");return}
   if(e.target.closest("[data-hthreads]")){brand="pd";snsView="threads";go("sns");return}
   if(e.target.closest("[data-hyt]")){brand="pd";snsView="youtube";go("sns");return}
@@ -2155,7 +2165,7 @@ function drawDrawer(){
   else if(c==="sales"){sub="수입";
     const cls=[...new Set([...data.sales.values()].map(i=>i.client).filter(Boolean))].sort();
     const ex=openId?[...data.expense.values()].filter(e=>e.project===openId):[];
-    body=`<div class="fields">${F("클라이언트","client","text",{ph:"예: 폴킴",list:"clList"})}${F("분류","kind","select",{items:KINDS})}${F("받는 금액 (원, VAT 포함)","amount","number")}${F("세금 형태","tax","select",{items:TAXES})}${F(x.paid?"입금일":"입금 예정일","date","date")}${F("진행","status","select",{items:["시작 전","진행 중","종료"]})}</div>
+    body=`<div class="fields">${F("클라이언트","client","text",{ph:"예: 폴킴",list:"clList"})}${F("분류","kind","select",{items:KINDS})}${F("받는 금액 (원, VAT 포함)","amount","number")}${F("세금 형태","tax","select",{items:TAXES})}${F(x.paid?"입금일":"입금 예정일","date","date")}${F("진행","status","select",{items:["시작 전","진행 중","종료","보류"]})}</div>
     <datalist id="clList">${cls.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
     <label class="holdck"><input type="checkbox" id="paidCk" ${x.paid?"checked":""}${readOnly?" disabled":""}> 입금 완료</label>
     ${F("메모","memo","area",{full:1,ph:"작업 내역, 단가, 세금계산서 발행 여부 등"})}
