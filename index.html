@@ -797,6 +797,49 @@ html:not([data-theme="dark"]) .btn.pri{box-shadow:0 6px 16px rgba(91,76,240,.25)
 html:not([data-theme="dark"]) .seg{background:rgba(91,76,240,.07)}
 html:not([data-theme="dark"]) .bottomnav{background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
 @media (max-width:900px){html:not([data-theme="dark"]) .app{border-radius:0;border:0;box-shadow:none;background:rgba(255,255,255,.55)}}
+/* 흐름 보기 (유정PD › 흐름): 프로젝트마다 지나온 일 → 지금 → 다음을 왼쪽→오른쪽 노드로 */
+.fl-pick{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 12px}
+.fl-pick button{all:unset;cursor:pointer;display:inline-flex;align-items:baseline;gap:6px;font-size:13px;font-weight:600;color:var(--fg);background:var(--col);border:1px solid var(--line);border-radius:10px;padding:6px 11px}
+.fl-pick button small{font-size:11px;font-weight:500;color:var(--muted)}
+.fl-pick button[aria-pressed=true]{background:var(--fg);color:var(--frame);border-color:var(--fg)}.fl-pick button[aria-pressed=true] small{color:inherit;opacity:.7}
+.fl-pick button .sd{align-self:center;margin:0}
+.fl-head{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;margin:0 2px 10px}
+.fl-head>b{font-size:17px}
+.fl-stat{display:inline-flex;gap:2px;background:var(--col);border-radius:10px;padding:3px}
+.fl-stat span{display:inline-flex;flex-direction:column;padding:3px 10px;font-size:10.5px;color:var(--muted);line-height:1.25}.fl-stat span b{font-size:13px;color:var(--fg)}
+.fl-zoom{display:inline-flex;gap:4px}.fl-zoom button{all:unset;cursor:pointer;width:28px;height:28px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--frame);font-size:15px}
+.fl-steps{margin:2px 0 14px}
+.fl-wrap{overflow:auto;border-radius:16px;background:var(--col);border:1px solid var(--line);max-height:calc(100vh - 290px);min-height:420px}
+.fl-can{position:relative;display:flex;align-items:stretch;gap:56px;padding:20px 24px 28px;width:max-content;zoom:var(--z,1)}
+.fl-can>.wsvg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.fl-can>.wsvg path{fill:none;stroke:var(--faint);stroke-width:1.5}
+.fl-can>.wsvg path.on{stroke:var(--accent);stroke-width:2}
+.fl-ph{position:relative;z-index:1;display:flex;flex-direction:column;background:color-mix(in srgb,var(--frame) 55%,transparent);border:1px solid var(--line);border-radius:16px;padding:12px 18px 18px;min-width:220px}
+.fl-ph.now{border:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 5%,var(--frame))}
+.fl-ph-h{display:flex;align-items:baseline;gap:8px;font-size:13px;font-weight:700;margin-bottom:14px;white-space:nowrap}
+.fl-ph-h small{font-size:11px;font-weight:600;color:var(--muted)}
+.fl-ph-h em{font-style:normal;font-size:10.5px;font-weight:700;color:var(--frame);background:var(--accent);border-radius:999px;padding:1px 8px}
+.fl-cols{flex:1;display:flex;align-items:center;gap:56px}
+.fl-col{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+.fl-dt{align-self:flex-start;font-size:10.5px;font-weight:700;color:var(--muted);background:var(--frame);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-bottom:-6px}
+.fl-dt.late{color:var(--red-ink);border-color:color-mix(in srgb,var(--red-ink) 35%,var(--line))}
+.fn{all:unset;box-sizing:border-box;position:relative;display:block;width:212px;background:var(--frame);border:1px solid var(--line);border-radius:12px;padding:9px 11px 10px;box-shadow:0 1px 2px rgba(20,20,40,.04);font-size:12px}
+button.fn{cursor:pointer}button.fn:hover,button.fn:focus-visible{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 6px 18px rgba(20,20,40,.08);outline:none}
+.fn-h{display:flex;align-items:center;gap:6px;margin-bottom:5px}
+.fn-k{font-size:10.5px;font-weight:700;color:var(--ink);background:var(--tint);border-radius:5px;padding:1px 6px}
+.fn-s{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:0 7px}
+.fn b{display:block;font-size:12.5px;font-weight:600;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+.fn small{display:block;margin-top:5px;font-size:10.5px;color:var(--muted)}
+.fn.done .fn-s{color:var(--green-ink);border-color:color-mix(in srgb,var(--green-ink) 35%,var(--line))}
+.fn.doing{border:2px solid var(--accent);box-shadow:0 6px 18px color-mix(in srgb,var(--accent) 16%,transparent)}.fn.doing .fn-s{color:var(--frame);background:var(--accent);border-color:var(--accent)}
+.fn.todo{border-style:dashed;border-color:var(--line2)}
+.fn.issue{border-left:3px solid var(--red-ink)}
+.fn.late .fn-s{color:var(--red-ink);border-color:color-mix(in srgb,var(--red-ink) 35%,var(--line))}
+.fl-empty{color:var(--muted);font-size:12.5px;padding:24px 8px;max-width:240px}
+.fl-note{font-size:11.5px;color:var(--muted);margin:8px 4px 0}
+html:not([data-theme="dark"]) .fl-wrap{background:#f7f6fb}
+html:not([data-theme="dark"]) .fn{background:#fff}
+@media (max-width:700px){.fl-wrap{max-height:none;min-height:0}.fl-can{gap:36px;padding:14px}.fl-cols{gap:36px}.fn{width:180px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 </head>
@@ -902,7 +945,7 @@ const KINDS_T=["","제작","배포","운영"];
 const PROG=Object.fromEntries(PROGRAMS.map(([k,l,st])=>[k,{label:l,st}]));
 const TOPIC2PROG={"0202Transition":"transition","0202Swatch":"swatch","Korean Typewriter":"typewriter","카메라 앵글":"camera","0202Lumetri":"lumetri"};
 const progOf=x=>PROG[x.program]?x.program:x.program==="other"?"other":(TOPIC2PROG[x.topic]||"other");
-let prog="all",snsView="board",projOpen=null;try{const v=localStorage.getItem("desk-prog");if(v&&(PROG[v]||v==="other"))prog=v;const w=localStorage.getItem("desk-sview");if(w==="board"||w==="project"||w==="threads"||w==="youtube"||w==="cal")snsView=w}catch(_){}
+let prog="all",snsView="flow",projOpen=null;try{const v=localStorage.getItem("desk-prog");if(v&&(PROG[v]||v==="other"))prog=v;const w=localStorage.getItem("desk-sview");if(w==="flow"||w==="board"||w==="project"||w==="threads"||w==="youtube"||w==="cal")snsView=w}catch(_){}
 /* 프로젝트 라벨 색 (트렐로 라벨처럼) */
 const PCOL={transition:"purple",swatch:"peach",camera:"cyan",typewriter:"orange",lumetri:"blue",analyzer:"green",feedback:"red",fontsearch:"orange",videohelper:"blue",subtitle:"green"};
 /* 페이지에서 직접 추가한 프로젝트·구분 (program 컬렉션: 프로젝트는 custom:true + label, 구분은 _kinds.list) */
@@ -1016,7 +1059,7 @@ function passFilter(coll,x){const f=filt[{tasks:"todo",sales:"sales",sns:"sns"}[
 function sorted(coll,col){return [...data[coll].values()].filter(x=>x.col===col&&match(x)&&passFilter(coll,x)).sort((a,b)=>(a.order??0)-(b.order??0))}
 
 function renderView(){
-  const vv=$("#view");if(vv)vv.classList.toggle("fixed",(tab==="todo"&&todoView==="board")||(tab==="sns"&&snsView!=="cal"&&!(brand==="pd"&&(snsView==="threads"||snsView==="youtube"||snsView==="project")&&!showHold)));
+  const vv=$("#view");if(vv)vv.classList.toggle("fixed",(tab==="todo"&&todoView==="board")||(tab==="sns"&&snsView!=="cal"&&!(brand==="pd"&&(snsView==="threads"||snsView==="youtube"||snsView==="project"||snsView==="flow")&&!showHold)));
   const v=$("#view");
   if(!db&&offline){v.innerHTML=`<div class="note-box">저장소에 연결하지 못했어요. 새로고침해 주세요.</div>`;return}
   if(tab==="ledger")return renderLedger(v);
@@ -1031,6 +1074,7 @@ function renderView(){
   if(tab==="sns"&&snsView==="cal"&&!showHold)return renderSnsCal(v);
   if(tab==="sns"&&brand==="pd"&&snsView==="threads"&&!showHold)return renderThreads(v);
   if(tab==="sns"&&brand==="pd"&&snsView==="youtube"&&!showHold)return renderYoutube(v);
+  if(tab==="sns"&&brand==="pd"&&snsView==="flow"&&!showHold)return renderFlow(v);
   if(tab==="sns"&&brand==="pd"&&snsView==="project"&&!showHold)return renderProjBoard(v);
   if(tab==="sns"&&brand==="pd"&&snsView==="board"&&!showHold)return renderWorkBoard(v);
   const b=BOARDS[tab];const top=tab==="sales"?salesSummary():tab==="sns"?snsBar():"";const blogB=tab==="sns"&&brand!=="pd";
@@ -1489,7 +1533,7 @@ function snsBar(){
   if(brand!=="pd")return `<div class="vbar">${acct}<span class="sp"></span>${nh||showHold?`<button class="chip" data-hold aria-pressed="${showHold}">보류·폐기 ${nh}</button>`:""}</div>`;
   const nt=inB.filter(x=>!x.hold&&x.channel==="threads"&&x.col!=="done").length;
   const ny=ytQueue().length+[...data.sns.values()].filter(x=>!x.hold&&brandOf(x)==="pd"&&x.channel==="youtube"&&x.col!=="done").length;
-  const views=[["board","보드","개발 · 배포 · 콘텐츠"],["project","프로젝트별","프로그램마다 한 칸"],["youtube","유튜브",ny?`올릴 것 ${ny}`:"쇼츠 배포"],["threads","스레드",nt?`쓸 글 ${nt}`:"목록"],["cal","달력","전체 계정 통합"]];
+  const views=[["flow","흐름","프로젝트별 진행"],["board","보드","개발 · 배포 · 콘텐츠"],["project","프로젝트별","프로그램마다 한 칸"],["youtube","유튜브",ny?`올릴 것 ${ny}`:"쇼츠 배포"],["threads","스레드",nt?`쓸 글 ${nt}`:"목록"],["cal","달력","전체 계정 통합"]];
   const chs=[["all","모든 채널"],["reels","릴스"],["carousel","캐러셀"],["youtube","쇼츠·유튜브"],...(snsView==="cal"?[["threads","스레드"]]:[]),["blog","블로그"],["etc","형식 미정"]];
   const fsel=snsView==="board"&&!showHold?`<label class="filter">${ic("filter")}<select id="fprog" aria-label="프로젝트 필터"><option value="all">모든 프로젝트</option>${PROGRAMS.filter(([k])=>!isDead(k)||prog===k).map(([k,l])=>`<option value="${k}" ${prog===k?"selected":""}>${esc(l)}</option>`).join("")}<option value="other" ${prog==="other"?"selected":""}>그 외 콘텐츠</option></select></label>`:"";
   const csel=snsView!=="threads"&&snsView!=="youtube"&&!showHold?`<label class="filter"><select id="fch" aria-label="채널 필터">${chs.map(([k,l])=>`<option value="${k}" ${filt.sns===k?"selected":""}>${l}</option>`).join("")}</select></label>`:"";
@@ -1531,6 +1575,77 @@ function renderProjBoard(v){
     col.addEventListener("drop",e=>{e.preventDefault();col.classList.remove("drop");if(!did)return;const x=data.sns.get(did);const k=col.dataset.pcol;did=null;if(!x||progOf(x)===k)return;save("sns",x.id,{program:k});toast(`${PROG[k]?PROG[k].label:"그 외 콘텐츠"}로 옮겼어요`)});
   });
 }
+/* 흐름 보기 (유정PD › 흐름): 프로젝트 하나를 골라 지나온 일(완료한 할 일·업로드한 콘텐츠·업무일지·program.flow 기록)을 날짜순 노드로 잇고, 끝에 '지금 · 다음' 칸
+   program 문서의 flow = {phases:[{name,from:"YYYY-MM-DD"}], items:[{date,t,kind,src,note}]} 가 있으면 그 구간 이름으로 묶고 기록을 더함. 없으면 달마다 묶음 */
+let flowP="transition",flowZ=1;try{const v=localStorage.getItem("desk-flowp");if(v)flowP=v;const z=+localStorage.getItem("desk-flowz");if(z>=.5&&z<=1.4)flowZ=z}catch(_){}
+const FL_T={"제작":"purple","배포":"blue","운영":"orange","작업":"green","결정":"cyan","문제":"red","기록":"peach","할 일":"blue"};
+const flBig=s=>{const t=String(s||"").toLowerCase().replace(/[^0-9a-z가-힣]/g,"");const o=new Set();for(let i=0;i<t.length-1;i++)o.add(t.slice(i,i+2));return o};
+const flSame=(a,b)=>{const A=flBig(a),B=flBig(b);if(!A.size||!B.size)return false;let c=0;A.forEach(x=>{if(B.has(x))c++});return c/Math.min(A.size,B.size)>=.5};
+function flowNodes(k){
+  const out=[],add=n=>{if(n.date&&!n.coll&&out.some(o=>o.date===n.date&&flSame(o.t,n.t)))return;out.push(n)};
+  [...data.tasks.values()].filter(x=>x.program===k&&!x.archived).forEach(x=>{const dn=x.col==="done",ch=x.checks||[],cd=ch.filter(c=>c.done).length;
+    add({coll:"tasks",id:x.id,t:x.title||"제목 없음",kind:x.kind||"할 일",date:dn?(x.doneAt||x.due||""):(x.due||""),st:dn?"done":x.col==="doing"||x.col==="review"?"doing":"todo",src:"할 일",sub:ch.length?`체크 ${cd}/${ch.length}`:""})});
+  psns(k).forEach(x=>{const dn=x.col==="done",c=CH[x.channel]||CH.etc;
+    add({coll:"sns",id:x.id,t:x.title||"제목 없음",kind:c.label,tint:c.t,date:x.date||"",st:dn?"done":["make","review","upload"].includes(x.col)?"doing":"todo",src:"콘텐츠",sub:dn?"업로드":((BOARDS.sns.cols.find(z=>z.id===x.col)||{}).label||"")})});
+  projJournal(k).forEach(j=>add({jday:j.date,t:j.text,kind:j.kind,date:j.date,st:j.kind==="문제"?"issue":"done",src:"업무일지"}));
+  const fl=(data.program.get(k)||{}).flow||{};(Array.isArray(fl.items)?fl.items:[]).forEach(it=>it&&it.t&&add({t:it.t,kind:it.kind||"기록",date:it.date||"",st:it.st||"done",src:it.src||"기록",sub:it.note||""}));
+  return out}
+const flPast=n=>n.st==="done"||n.st==="issue";
+function flowPhases(k,past){
+  const fl=(data.program.get(k)||{}).flow||{};
+  let ph=(Array.isArray(fl.phases)?fl.phases:[]).filter(p=>p&&p.name).map(p=>({name:p.name,from:p.from||""})).sort((a,b)=>a.from.localeCompare(b.from));
+  if(!ph.length){const ms=[...new Set(past.filter(n=>n.date).map(n=>n.date.slice(0,7)))].sort(),yrs=new Set(ms.map(m=>m.slice(0,4))).size>1;
+    ph=ms.map(m=>({name:(yrs?m.slice(2,4)+"년 ":"")+(+m.slice(5))+"월",from:m+"-01"}));
+    if(!ph.length&&past.length)ph=[{name:"지나온 일",from:""}]}
+  ph.forEach(p=>p.nodes=[]);
+  past.forEach(n=>{let i=0;if(n.date)ph.forEach((p,j)=>{if(p.from<=n.date)i=j});ph[i].nodes.push(n)});
+  return ph.filter(p=>p.nodes.length)}
+const flByDate=(ns,undatedFirst)=>{const m=new Map();ns.forEach(n=>{const d=n.date||"";if(!m.has(d))m.set(d,[]);m.get(d).push(n)});
+  const key=d=>d||(undatedFirst?"0000":"9999");return [...m.entries()].sort((a,b)=>key(a[0]).localeCompare(key(b[0])))};
+function flNode(n){
+  const late=!flPast(n)&&n.date&&n.date<TODAY,tint=n.tint||FL_T[n.kind]||"blue";
+  const S={done:"✓ 완료",doing:"진행 중",todo:late?"지남":"다음",issue:"문제"}[n.st]||"";
+  const attr=n.coll?`data-nopen="${n.coll}:${esc(n.id)}"`:n.jday?`data-jgo="${esc(n.jday)}"`:"",tag=attr?"button":"div";
+  return `<${tag} class="fn ${n.st}${late?" late":""}" ${attr}${tag==="button"?' type="button"':""}><div class="fn-h"><span class="fn-k" style="${tintStyle(tint)}">${esc(n.kind)}</span><span class="fn-s">${S}</span></div><b>${esc(n.t)}</b><small>${[n.src,n.sub].filter(Boolean).map(esc).join(" · ")}</small></${tag}>`}
+const flCols=(ns,undatedFirst)=>flByDate(ns,undatedFirst).map(([d,g])=>`<div class="fl-col" data-fdone="${g.every(flPast)?1:0}"><span class="fl-dt${d&&d<TODAY&&!g.every(flPast)?" late":""}">${d?fmtD(d)+" "+WD(d):"날짜 모름"}</span>${g.map(flNode).join("")}</div>`).join("");
+function flowStats(k){const ns=flowNodes(k);return {ns,done:ns.filter(flPast).length,open:ns.filter(n=>!flPast(n)).length}}
+function renderFlow(v){
+  const ps=nvProgs();if(!ps.includes(flowP))flowP=ps[0];const k=flowP;
+  const all=PROGRAMS.map(([p])=>p).filter(p=>ps.includes(p));
+  const picks=all.map(p=>{const s=flowStats(p);return `<button data-flp="${p}" aria-pressed="${p===k}"><span class="sd${isLive(p)?" on":""}"></span>${esc(PROG[p].label)}<small>${s.done} / ${s.done+s.open}</small></button>`}).join("");
+  const {ns}=flowStats(k),past=ns.filter(flPast),open=ns.filter(n=>!flPast(n)),phases=flowPhases(k,past);
+  const ups=past.filter(n=>n.coll==="sns").length,last=past.filter(n=>n.date).map(n=>n.date).sort().pop();
+  const steps=STAGES.filter(s=>s!=="폐기"),si=steps.indexOf(stageOf(k));
+  const range=p=>{const ds=p.nodes.map(n=>n.date).filter(Boolean).sort();return ds.length?(ds[0]===ds[ds.length-1]?fmtD(ds[0]):fmtD(ds[0])+"–"+fmtD(ds[ds.length-1])):""};
+  const panel=(p,i)=>`<section class="fl-ph"><div class="fl-ph-h">${i+1}. ${esc(p.name)} <small>${p.nodes.length}개${range(p)?" · "+range(p):""}</small></div><div class="fl-cols">${flCols(p.nodes,true)}</div></section>`;
+  const nowP=`<section class="fl-ph now"><div class="fl-ph-h">${phases.length+1}. 지금 · 다음 <small>${open.length}개</small><em>${esc(stageOf(k))}</em></div><div class="fl-cols">${open.length?flCols(open,false):`<div class="fl-empty">남은 할 일·콘텐츠가 없어요. 할 일이나 콘텐츠에 이 프로젝트를 달면 여기에 나와요.</div>`}</div></section>`;
+  v.innerHTML=snsBar()+`<div class="fl-pick" role="group" aria-label="프로젝트">${picks}</div>
+  <div class="fl-head"><span class="sd${isLive(k)?" on":""}"></span><b>${esc(PROG[k].label)}</b>${stageSel(k)}
+   <div class="fl-stat"><span>지나온 일<b>${past.length}</b></span><span>지금 · 다음<b>${open.length}</b></span><span>콘텐츠 업로드<b>${ups}</b></span><span>마지막 기록<b>${last?fmtD(last):"—"}</b></span></div>
+   <span class="sp"></span><div class="fl-zoom"><button data-fz="-1" aria-label="작게">−</button><button data-fz="1" aria-label="크게">+</button></div><button class="btn ghost" data-fpage="${k}">프로젝트 페이지 →</button></div>
+  <div class="pm-steps fl-steps" aria-label="단계">${steps.map((s,i)=>`<div class="pm-st${i<si?" past":i===si?" now":""}"><i>${i<si?"✓":i+1}</i><span>${esc(s)}</span></div>`).join("")}</div>
+  <div class="fl-wrap" id="flWrap"><div class="fl-can" id="flCan" style="--z:${flowZ}">${phases.map(panel).join("")}${nowP}</div></div>
+  ${past.length?"":`<p class="fl-note">지나온 기록이 아직 없어요. 할 일을 완료하거나 업무일지에 이 프로젝트 이름이 들어가면 왼쪽부터 쌓여요.</p>`}`;
+  const w=$("#flWrap");requestAnimationFrame(()=>{flDraw();if(w)w.scrollLeft=w.scrollWidth});
+  if(window.ResizeObserver){if(flRO)flRO.disconnect();flRO=new ResizeObserver(()=>requestAnimationFrame(flDraw));const c=$("#flCan");if(c)flRO.observe(c)}
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(flDraw)}
+let flRO=null;
+/* 칸(같은 날짜 묶음) 사이를 꺾은선으로 연결: 앞 칸 노드들 → 가운데 세로줄 → 다음 칸 노드들 (영상외주 보드의 분기선 모양) */
+function flDraw(){const can=$("#flCan");if(!can||!can.isConnected)return;
+  const pos=el=>{let x=0,y=0,e=el;while(e&&e!==can){x+=e.offsetLeft;y+=e.offsetTop;e=e.offsetParent}return {l:x,t:y,r:x+el.offsetWidth,cy:y+el.offsetHeight/2}};
+  const cols=[...can.querySelectorAll(".fl-col")];let out="";
+  for(let i=0;i<cols.length-1;i++){const A=[...cols[i].querySelectorAll(".fn")].map(pos),B=[...cols[i+1].querySelectorAll(".fn")].map(pos);if(!A.length||!B.length)continue;
+    const on=cols[i].dataset.fdone==="1"&&cols[i+1].dataset.fdone==="1"?' class="on"':"";
+    const xr=Math.max(...A.map(a=>a.r)),xl=Math.min(...B.map(b=>b.l)),xm=Math.round((xr+xl)/2),ys=[...A,...B].map(p=>p.cy);
+    A.forEach(a=>out+=`<path${on} d="M${a.r} ${a.cy}H${xm}"/>`);B.forEach(b=>out+=`<path${on} d="M${xm} ${b.cy}H${b.l}"/>`);
+    if(Math.max(...ys)-Math.min(...ys)>1)out+=`<path${on} d="M${xm} ${Math.min(...ys)}V${Math.max(...ys)}"/>`}
+  let svg=can.querySelector(":scope>.wsvg");if(!svg){svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("class","wsvg");svg.setAttribute("aria-hidden","true");can.prepend(svg)}
+  svg.setAttribute("width",can.offsetWidth);svg.setAttribute("height",can.offsetHeight);svg.innerHTML=out}
+$("#view").addEventListener("click",e=>{if(tab!=="sns"||snsView!=="flow")return;
+  const p=e.target.closest("[data-flp]");if(p){flowP=p.dataset.flp;try{localStorage.setItem("desk-flowp",flowP)}catch(_){}renderView();return}
+  const z=e.target.closest("[data-fz]");if(z){flowZ=Math.min(1.4,Math.max(.5,Math.round((flowZ+(+z.dataset.fz)*.1)*10)/10));try{localStorage.setItem("desk-flowz",flowZ)}catch(_){}const c=$("#flCan");if(c){c.style.setProperty("--z",flowZ);requestAnimationFrame(flDraw)}return}
+  const pg=e.target.closest("[data-fpage]");if(pg){projOpen=pg.dataset.fpage;projTab="map";go("projects");return}
+  const j=e.target.closest("[data-jgo]");if(j){jday=j.dataset.jgo;month=jday.slice(0,7);go("journal")}});
 /* 보드: 개발 · 배포 · 콘텐츠 세 칸. 칸 안에서 프로젝트별로 묶어 지금 해야 하는 일만 보여줌 */
 function renderWorkBoard(v){
   const inP=k=>prog==="all"||prog===k;
