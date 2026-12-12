@@ -743,6 +743,9 @@ textarea.doc{width:100%;min-height:90px;overflow:hidden;border:1px solid var(--l
 .tr-t b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tr-t small{display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tr-t:hover b{color:var(--accent)}
 .tr-d{flex:none;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}.trow.late .tr-d{color:var(--bad);font-weight:600}
+.tr-l{display:inline-flex;align-items:center;gap:4px;color:#6d4fd8!important;border-color:#d9cffb!important;background:#f6f2ff!important}.tr-l svg{width:12px;height:12px}
+.clnk{display:flex;align-items:center;gap:5px;max-width:100%;margin:4px 0 2px;padding:4px 8px;border:1px solid #d9cffb;background:#f6f2ff;color:#6d4fd8;border-radius:7px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;text-align:left}.clnk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clnk svg{width:12px;height:12px;flex:none}
+.lbox{display:flex;flex-direction:column;gap:4px;width:100%;margin:0 0 14px;padding:12px 14px;border:1px solid #d9cffb;background:#f6f2ff;border-radius:12px;font:inherit;text-align:left;cursor:pointer;color:var(--fg)}.lbox:hover{border-color:#a993f2}.lb-h{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;color:#6d4fd8}.lb-h svg{width:13px;height:13px}.lb-h em{margin-left:auto;font-style:normal}.lbox b{font-size:14px}.lbox small{white-space:pre-line;color:var(--muted);font-size:12px;line-height:1.5}
 .tr-a{flex:none;border:1px solid var(--line2);background:var(--card);border-radius:7px;font:inherit;font-size:11.5px;font-weight:600;color:var(--muted);padding:3px 8px;cursor:pointer;white-space:nowrap}.tr-a:hover{color:var(--fg);border-color:var(--faint)}
 .trow.dn b{text-decoration:line-through;color:var(--muted);font-weight:500}
 .hempty{font-size:12.5px;color:var(--muted);padding:10px 2px}
@@ -1219,7 +1222,7 @@ function taskRow(x,mode){
   const ln=x.snsId&&data.sns.get(x.snsId);const meta=[ln?`→ ${ln.title}`:"",catLabel(x),ch.length?`체크 ${dn}/${ch.length}`:""].filter(Boolean).map(esc).join(" · ");
   const late=mode==="over"||mode==="stale";
   const act=readOnly||mode==="done"?"":mode==="today"||mode==="doing"?`<button class="tr-a" data-hmove="${esc(x.id)}|1">내일로</button>`:mode==="week"?"":`<button class="tr-a" data-hmove="${esc(x.id)}|0">오늘로</button>${mode==="stale"?`<button class="tr-a" data-harch="${esc(x.id)}">보관</button>`:""}`;
-  return `<div class="trow${late?" late":""}${mode==="done"?" dn":""}">${readOnly?"":`<input type="checkbox" data-hdone="${esc(x.id)}" ${mode==="done"?"checked":""} aria-label="${esc(x.title)} 완료">`}<button class="tr-t" data-hopen="${esc(x.id)}"><b>${esc(x.title)||"제목 없음"}</b>${meta?`<small>${meta}</small>`:""}</button>${x.due&&mode!=="today"&&mode!=="done"?`<span class="tr-d">${fmtD(x.due)}${mode==="week"?` ${WD(x.due)}`:""}${x.dueEnd&&x.dueEnd>x.due?"~"+fmtD(x.dueEnd):""}</span>`:""}${act}</div>`}
+  return `<div class="trow${late?" late":""}${mode==="done"?" dn":""}">${readOnly?"":`<input type="checkbox" data-hdone="${esc(x.id)}" ${mode==="done"?"checked":""} aria-label="${esc(x.title)} 완료">`}<button class="tr-t" data-hopen="${esc(x.id)}"><b>${esc(x.title)||"제목 없음"}</b>${meta?`<small>${meta}</small>`:""}</button>${ln?`<button class="tr-a tr-l" data-lnk="sns:${esc(ln.id)}" title="${esc(ln.title)} 열기">${ic("clip")}${(CH[ln.channel]||CH.etc).label.split("·")[0]} 보기</button>`:""}${x.due&&mode!=="today"&&mode!=="done"?`<span class="tr-d">${fmtD(x.due)}${mode==="week"?` ${WD(x.due)}`:""}${x.dueEnd&&x.dueEnd>x.due?"~"+fmtD(x.dueEnd):""}</span>`:""}${act}</div>`}
 function renderHomeToday(v){
   const b=taskBuckets(),q=x=>match(x);
   const over=b.over.filter(q),today=b.today.filter(q),doing=b.doing.filter(q),week=b.week.filter(q),stale=b.stale.filter(q),done=b.doneToday;
@@ -1698,6 +1701,7 @@ function cardHTML(x){
     const showList=ch.length&&ch.length<=5&&(x.col==="done"||x.col==="review"||ch.length<=3);
     body=`<div class="row1">${catLabel(x)?`<span class="pill">${esc(catLabel(x))}</span>`:""}</div>
       <div class="tt">${esc(x.title)||"제목 없음"}</div>
+      ${linkOf(x)?`<button class="clnk" data-lnk="sns:${esc(x.snsId)}">${ic("clip")}<span>${esc(linkOf(x).title)}</span></button>`:""}
       ${x.note?`<div class="note">${esc(String(x.note).split("\n")[0]).slice(0,70)}</div>`:""}
       ${showList?`<div class="cl">${ch.map(k=>`<span><i class="${k.done?"on":""}"></i>${esc(k.t)}</span>`).join("")}</div>`:""}
       ${footer(`${x.due?`<span class="${late?"late":""}">${ic("cal")}${fmtD(x.due)}${x.dueEnd?"~"+fmtD(x.dueEnd):""}</span>`:""}${ch.length?`<span>${ic("check")}${dn}/${ch.length}</span>`:""}${x.note?`<span>${ic("msg")}1</span>`:""}`)}`;
@@ -2242,6 +2246,10 @@ function renderLedger(v){
 /* ---------- drawer ---------- */
 function openNew(col){const b=BOARDS[tab];openDrawer(b.coll,null,b.newItem(col))}
 function openItem(coll,id){const it=data[coll].get(id);if(it){if(coll==="sns")docTab="plan";openDrawer(coll,id,{...it,checks:it.checks?it.checks.map(c=>({...c})):undefined,docs:it.docs?{...it.docs}:undefined})}}
+/* 할 일 ↔ 연결된 항목: 바로 열기 (캡션 있으면 캡션 탭부터) */
+function openLinked(c,id){const it=data[c]&&data[c].get(id);if(!it)return;if(openId)flush();openItem(c,id);if(c==="sns"){const d=it.docs||{};docTab=d.caption?"caption":d.slides?"slides":d.blog?"blog":d.script?"script":"plan";drawDrawer()}}
+function linkOf(x){const z=x&&x.snsId&&data.sns.get(x.snsId);return z||null}
+document.addEventListener("click",e=>{const l=e.target.closest("[data-lnk]");if(!l)return;e.preventDefault();e.stopPropagation();const[c,id]=l.dataset.lnk.split(/:(.+)/);openLinked(c,id)},true);
 let draft=null,dirty=false,saveTimer=null;
 function openDrawer(coll,id,it){docEdit=new Set();openColl=coll;openId=id;draft=it;dirty=false;drawDrawer()}
 function closeDrawer(){flush();$("#layer").innerHTML="";openId=null;openColl=null;draft=null}
@@ -2273,8 +2281,9 @@ function drawDrawer(){
   const cols=BOARDS[{tasks:"todo",sales:"sales",sns:"sns"}[c]]?.cols;
   if(cols){const idx=cols.findIndex(k=>k.id===x.col);const bl=c==="sns"&&brandOf(x)!=="pd";steps=`<div class="steps">${cols.map((k,i)=>`<button type="button" data-step="${k.id}" class="${i<idx?"done":i===idx?"cur":""}"${readOnly?" disabled":""}><i></i>${bl?BLOGLBL[k.id].replace(/ \(.*/,""):k.label}</button>`).join("")}</div>`}
   if(c==="tasks"){sub="할 일";
-    const rfs=parseRefs(x.refs).filter(r=>r.u);
-    body=`<div class="fields">${F("카테고리","tag","select",{items:[["","(없음)"],...taskCats().map(t=>[t,t]),...(x.tag&&!taskCats().includes(x.tag)?[[x.tag,x.tag]]:[]),["__new","＋ 새 카테고리 추가…"]]})}${catOf(x)==="유정PD"?F("프로젝트","program","select",{items:[["","(선택)"],...PROGRAMS.filter(([k])=>!isDead(k)||x.program===k).map(([k,l])=>[k,l]),...PDSUB,["__new","＋ 새 프로젝트 추가…"]]}):""}${catOf(x)==="유정PD"&&PROG[x.program]?F("구분","kind","select",{items:[...KINDS_T.map(k=>[k,k||"(없음)"]),...(x.kind&&!KINDS_T.includes(x.kind)?[[x.kind,x.kind]]:[]),["__new","＋ 새 구분 추가…"]]}):""}${F("날짜 (시작)","due","date")}${F("끝나는 날 (기간일 때)","dueEnd","date")}${F("연결된 콘텐츠","snsId","select",{full:1,items:[["","(없음)"],...[...data.sns.values()].filter(z=>!z.hold&&brandOf(z)==="pd"&&z.channel!=="threads").sort((a,b)=>(a.title||"").localeCompare(b.title||"")).map(z=>[z.id,`[${(CH[z.channel]||CH.etc).label}] ${z.title||"제목 없음"}`])]})}${x.snsId?F("이 할 일을 끝내면","snsAct","select",{items:[["yt","콘텐츠에 '유튜브 올림' 표시"],["insta","콘텐츠를 '업로드 완료'로"]]}):""}${x.archived?F("보관","archived","select",{items:[["true","보관함에 있음"],["","다시 꺼내기"]]}):""}${F("메모","note","area",{full:1,ph:"자세한 내용"})}${F("자료 (한 줄에 하나: 이름 | 링크)","refs","area",{full:1,ph:"상세페이지 | https://...\n설치 가이드 PDF"})}</div>
+    const rfs=parseRefs(x.refs).filter(r=>r.u);const lz=linkOf(x),ld=lz&&(lz.docs||{}),lt=ld&&(ld.caption||ld.slides||ld.blog||ld.script||ld.plan||"");
+    const lbox=lz?`<button type="button" class="lbox" data-lnk="sns:${esc(lz.id)}"><span class="lb-h">${ic("clip")}연결된 콘텐츠 · ${esc((CH[lz.channel]||CH.etc).label)}${lz.col?` · ${esc((BOARDS.sns.cols.find(k=>k.id===lz.col)||{}).label||"")}`:""}<em>열기 ›</em></span><b>${esc(lz.title)||"제목 없음"}</b>${lt?`<small>${esc(String(lt).split("\n").filter(Boolean).slice(0,3).join("\n"))}</small>`:""}</button>`:"";
+    body=`${lbox}<div class="fields">${F("카테고리","tag","select",{items:[["","(없음)"],...taskCats().map(t=>[t,t]),...(x.tag&&!taskCats().includes(x.tag)?[[x.tag,x.tag]]:[]),["__new","＋ 새 카테고리 추가…"]]})}${catOf(x)==="유정PD"?F("프로젝트","program","select",{items:[["","(선택)"],...PROGRAMS.filter(([k])=>!isDead(k)||x.program===k).map(([k,l])=>[k,l]),...PDSUB,["__new","＋ 새 프로젝트 추가…"]]}):""}${catOf(x)==="유정PD"&&PROG[x.program]?F("구분","kind","select",{items:[...KINDS_T.map(k=>[k,k||"(없음)"]),...(x.kind&&!KINDS_T.includes(x.kind)?[[x.kind,x.kind]]:[]),["__new","＋ 새 구분 추가…"]]}):""}${F("날짜 (시작)","due","date")}${F("끝나는 날 (기간일 때)","dueEnd","date")}${F("연결된 콘텐츠","snsId","select",{full:1,items:[["","(없음)"],...[...data.sns.values()].filter(z=>!z.hold||z.id===x.snsId).sort((a,b)=>(brandOf(a)==="pd"?0:1)-(brandOf(b)==="pd"?0:1)||(a.title||"").localeCompare(b.title||"")).map(z=>[z.id,`${brandOf(z)==="pd"?"":(BRANDS[brandOf(z)]?.label||"")+" › "}[${(CH[z.channel]||CH.etc).label}] ${z.title||"제목 없음"}`])]})}${x.snsId?F("이 할 일을 끝내면","snsAct","select",{items:[["yt","콘텐츠에 '유튜브 올림' 표시"],["insta","콘텐츠를 '업로드 완료'로"],["none","연결만 (콘텐츠 상태는 그대로)"]]}):""}${x.archived?F("보관","archived","select",{items:[["true","보관함에 있음"],["","다시 꺼내기"]]}):""}${F("메모","note","area",{full:1,ph:"자세한 내용"})}${F("자료 (한 줄에 하나: 이름 | 링크)","refs","area",{full:1,ph:"상세페이지 | https://...\n설치 가이드 PDF"})}</div>
     ${rfs.length?`<div class="reflinks">${rfs.map(r=>`<a class="plink" href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.t)} ↗</a>`).join("")}</div>`:""}
     <div class="field"><span>체크리스트</span><div class="checks">${(x.checks||[]).map((k,i)=>`<label><input type="checkbox" data-ci="${i}" ${k.done?"checked":""}${readOnly?" disabled":""}><input type="text" data-ct="${i}" value="${esc(k.t)}"${readOnly?" disabled":""}></label>`).join("")}</div>${readOnly?"":`<button class="btn ghost" type="button" id="addCheck" style="align-self:flex-start">${ic("plus")}항목 추가</button>`}</div>`}
   else if(c==="sales"){sub="수입";
@@ -2345,7 +2354,7 @@ const newId=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+M
 async function put(coll,id,body){const{error}=await sb.from("desk_items").upsert({user_id:uid,coll,id,data:body,updated_at:new Date().toISOString()});if(error)throw error;setTimeout(()=>syncLinks(coll,id,body),0)}
 /* 할 일 ↔ 콘텐츠 연결: 할 일을 끝내면 연결된 콘텐츠에 '유튜브 올림'(또는 인스타 업로드 완료)을 표시하고, 반대로 콘텐츠에서 표시하면 연결된 할 일도 완료 */
 function syncLinks(coll,id,b){
-  if(coll==="tasks"&&b.snsId&&b.col==="done"){const x=data.sns.get(b.snsId);if(!x)return;
+  if(coll==="tasks"&&b.snsId&&b.col==="done"&&b.snsAct!=="none"){const x=data.sns.get(b.snsId);if(!x)return;
     if(b.snsAct==="insta"){if(x.col!=="done")save("sns",x.id,{col:"done",date:x.date||TODAY})}
     else if(x.yt!=="done")save("sns",x.id,{yt:"done",ytDate:x.ytDate||TODAY})}
   if(coll==="sns")data.tasks.forEach(t=>{if(t.snsId!==id||t.col==="done")return;const act=t.snsAct||"yt";if((act==="yt"&&b.yt==="done")||(act==="insta"&&b.col==="done"))save("tasks",t.id,{col:"done"})});
