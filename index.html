@@ -686,7 +686,8 @@ textarea.doc{width:100%;min-height:90px;overflow:hidden;border:1px solid var(--l
   .bottomnav{display:flex;border-top:1px solid var(--line);background:var(--frame);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
   .bottomnav .nav{flex-direction:column;gap:2px;font-size:11px;padding:6px 4px;justify-content:center;border:0;box-shadow:none}
   .bottomnav .nav .ct{display:none}
-  .bottomnav{overflow-x:auto;scrollbar-width:none}.bottomnav .nav{flex:1 0 auto;min-width:44px;white-space:nowrap}
+  /* 하단 메뉴 8칸을 고르게 나눔 (.nav의 width:100% 때문에 칸마다 화면 폭을 차지해 한 칸만 보이던 문제) */
+  .bottomnav .nav{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .bottomnav .nav[aria-current="page"]{color:var(--accent);background:none}
   .bottomnav .nav[aria-current="page"] .i{color:var(--accent)}
   .top{padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px))}
