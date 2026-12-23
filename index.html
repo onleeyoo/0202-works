@@ -629,6 +629,13 @@ textarea.doc{width:100%;min-height:90px;overflow:hidden;border:1px solid var(--l
 .jchats a:hover{border-color:var(--accent)}
 .jsec textarea{width:100%;min-height:90px;border:1px solid var(--line2);border-radius:10px;padding:10px;background:var(--frame);resize:vertical;line-height:1.6}
 .jempty{color:var(--muted);line-height:1.6}
+/* 대시보드 */
+.dmenu{max-width:1080px;padding:4px 0 24px;display:grid;gap:28px}
+.dmenu h3{margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line2);font-size:17px;font-weight:700;letter-spacing:-.02em}
+.dm-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px}
+.dm-b{display:flex;align-items:center;gap:14px;padding:18px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;color:var(--fg);text-decoration:none;transition:border-color .15s,box-shadow .15s}
+.dm-b:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:0 6px 18px rgba(20,20,40,.08)}
+.dm-i{font-size:26px;line-height:1;flex:none}.dm-t{flex:1;min-width:0}.dm-t b{display:block;font-size:15px;font-weight:700}.dm-t small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}.dm-b .i{color:var(--faint)}
 /* 목표 */
 .gwrap{max-width:1080px;margin:0 auto;padding:4px 0 24px}
 .ghero{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;background:var(--frame);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:12px}
@@ -758,7 +765,7 @@ textarea.doc{width:100%;min-height:90px;overflow:hidden;border:1px solid var(--l
 .crow em{font-style:normal;font-size:11px;font-weight:700;color:var(--accent);margin-right:6px}
 .mrow{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 2px;font:inherit;color:var(--fg);cursor:pointer;text-align:left}.mrow:last-child{border-bottom:0}
 .mrow span{flex:1;font-size:13px}.mrow span small{color:var(--muted);margin-left:6px}.mrow b{font-size:14px;font-variant-numeric:tabular-nums}.mrow:hover span{color:var(--accent)}
-@media (max-width:860px){.home{grid-template-columns:1fr}.ttl b{font-size:18px}.bottomnav .nav{font-size:10px;padding:6px 1px;min-width:0}.tr-a{padding:3px 6px}}
+@media (max-width:860px){.home{grid-template-columns:1fr}.ttl b{font-size:18px}.bottomnav .nav{font-size:9.5px;letter-spacing:-.03em;padding:6px 0;min-width:0}.tr-a{padding:3px 6px}}
 @media (prefers-reduced-motion:no-preference){.drawer{animation:slide .18s ease-out}@keyframes slide{from{transform:translateX(24px);opacity:.6}}}
 /* 인스타 썸네일 달력 */
 .cd.ig .igt{position:relative;aspect-ratio:3/4;border-radius:8px;background:#111 center/cover no-repeat;cursor:pointer;overflow:hidden;flex:none}
@@ -911,6 +918,7 @@ const dots=(pct,n=12)=>{const on=Math.round(pct/100*n);return `<div class="dotsb
 
 /* ---------- config ---------- */
 const BOARDS={
+ dash:{name:"대시보드",icon:"bolt",coll:"program",view:"작업 페이지 바로가기"},
  todo:{name:"할 일",icon:"check",coll:"tasks",view:"Daily Tasks",
    cols:[{id:"todo",label:"할 일"},{id:"doing",label:"진행 중"},{id:"review",label:"확인"},{id:"done",label:"완료"}],
    newItem:col=>({title:"",col,tag:"",note:"",due:"",checks:[]})},
@@ -1000,9 +1008,9 @@ const navBtn=(k,bt)=>{const b=BOARDS[k],ct=k==="sns"?0:k==="wedding"?wDlabel():o
 function snsSubNav(){const live=[...data.sns.values()].filter(x=>!x.hold&&x.col!=="done");
   return `<div class="subnav"><button class="nav nsub" data-tab="sns" data-navscal="1" ${tab==="sns"&&snsView==="cal"?'aria-current="page"':""}>업로드 달력<span class="ct"></span></button>${Object.entries(BRANDS).map(([k,v])=>{const n=live.filter(x=>brandOf(x)===k).length;return `<button class="nav nsub" data-tab="sns" data-navbrand="${k}" ${tab==="sns"&&brand===k&&snsView!=="cal"?'aria-current="page"':""}>${esc(v.label)}<span class="ct">${n||""}</span></button>`}).join("")}</div>`}
 function renderNav(){
-  $("#navTop").innerHTML=navBtn("todo")+`<h6>업무</h6>`+navBtn("projects")+snsSubNav()+navBtn("sales")+`<h6>기록</h6>`+navBtn("journal")+navBtn("goals")+`<h6>개인</h6>`+navBtn("ledger")+navBtn("wedding");
+  $("#navTop").innerHTML=navBtn("dash")+navBtn("todo")+`<h6>업무</h6>`+navBtn("projects")+snsSubNav()+navBtn("sales")+`<h6>기록</h6>`+navBtn("journal")+navBtn("goals")+`<h6>개인</h6>`+navBtn("ledger")+navBtn("wedding");
   /* 모바일 하단: 사이드바와 같은 순서, SNS 운영도 바로 가기 */
-  $("#navBottom").innerHTML=["todo","projects","sns","sales","journal","goals","ledger","wedding"].map(k=>k==="sns"?`<button class="nav" data-tab="sns" ${tab==="sns"?'aria-current="page"':""}>${ic(BOARDS.sns.icon)}SNS<span class="ct"></span></button>`:navBtn(k,1)).join("");
+  $("#navBottom").innerHTML=["dash","todo","projects","sns","sales","journal","goals","ledger","wedding"].map(k=>k==="sns"?`<button class="nav" data-tab="sns" ${tab==="sns"?'aria-current="page"':""}>${ic(BOARDS.sns.icon)}SNS<span class="ct"></span></button>`:navBtn(k,1)).join("");
   const late=taskBuckets().over.length;
   $("#bell").innerHTML=ic("bell")+(late?`<span class="badge">${late}</span>`:"");
 }
@@ -1027,6 +1035,7 @@ function renderSub(){
   const rec=tab==="ledger"||tab==="journal"||tab==="sales";
   const left=`<div class="ttl"><b>${esc(b.name)}</b><small>${rec?(tab==="sales"&&salesMode==="db"?"프로젝트 DB · 수입 건별":tab==="sales"&&salesMode==="year"?`${month.slice(0,4)}년`:`${month.slice(0,4)}년 ${+month.slice(5)}월`):tab==="home"?`${d.getMonth()+1}월 ${d.getDate()}일 ${"일월화수목금토"[d.getDay()]}요일`:tab==="projects"&&projOpen&&PROG[projOpen]?esc(PROG[projOpen].label):tab==="sns"?(snsView==="cal"?"업로드 달력 · 전체 계정":esc(BRANDS[brand].label)):""}</small></div>`;
   if(tab==="goals"){const g=gCur(),ds=gDocs(),st=g?gStat(g):{n:0,d:0};$("#sub").innerHTML=`<div class="ttl"><b>${g?esc(gY(g))+"년 목표":"목표"}</b><small>${g?st.d+" / "+st.n+"개 달성":"연간 목표"}</small></div><span class="sp"></span>${ds.length>1?`<div class="seg" role="tablist" aria-label="연도">${ds.map(d=>`<button role="tab" data-gyear="${esc(d.id)}" aria-selected="${!!g&&d.id===g.id}">${esc(String(d.year||d.id))}</button>`).join("")}</div>`:""}${readOnly||!g?"":`<button class="btn${gEdit?" pri":""}" data-gedit>${gEdit?"편집 끝":"편집"}</button>`}`;return}
+  if(tab==="dash"){$("#sub").innerHTML=`<div class="ttl"><b>대시보드</b><small>누르면 새 탭에서 열려요</small></div>`;return}
   if(tab==="wedding"){const inf=wInfo();$("#sub").innerHTML=`<div class="ttl"><b>결혼준비</b><small>${wDlabel()} · ${wDate(inf.date)} ${esc(inf.time||"")} · ${esc((inf.venue||"").split(" (")[0])}</small></div><span class="sp"></span>`;return}
   const right=rec
     ?`${tab==="sales"?`<div class="seg" role="tablist" aria-label="보기"><button role="tab" data-smode="month" aria-selected="${salesMode==="month"}">월별</button><button role="tab" data-smode="year" aria-selected="${salesMode==="year"}">연도별</button><button role="tab" data-smode="db" aria-selected="${salesMode==="db"}">프로젝트 DB</button></div>`:""}${tab==="sales"&&salesMode==="db"?"":tab==="sales"&&salesMode==="year"?`<button class="btn ghost" data-m="-12" aria-label="이전 해">‹ 이전 해</button><button class="btn ghost" data-m="12" aria-label="다음 해">다음 해 ›</button>`:`<button class="btn ghost" data-m="-1" aria-label="이전 달">‹ 이전 달</button><button class="btn ghost" data-m="1" aria-label="다음 달">다음 달 ›</button>`}${tab==="journal"?`<button class="btn" data-jtoday>오늘</button>`:""}${tab==="sales"?`${salesMode==="db"?"":`<button class="btn" data-mnow>${salesMode==="year"?"올해":"이번 달"}</button>`}${readOnly?"":`<button class="btn" data-newexp>${ic("plus")}지출</button><button class="btn pri" data-new="x">${ic("plus")}수입</button>`}`:""}`
@@ -1066,6 +1075,7 @@ function renderView(){
   const vv=$("#view");if(vv)vv.classList.toggle("fixed",(tab==="todo"&&todoView==="board")||(tab==="sns"&&snsView!=="cal"&&!(brand==="pd"&&(snsView==="threads"||snsView==="youtube"||snsView==="project"||snsView==="flow")&&!showHold)));
   const v=$("#view");
   if(!db&&offline){v.innerHTML=`<div class="note-box">저장소에 연결하지 못했어요. 새로고침해 주세요.</div>`;return}
+  if(tab==="dash")return renderDash(v);
   if(tab==="ledger")return renderLedger(v);
   if(tab==="journal")return renderJournal(v);
   if(tab==="wedding")return renderWedding(v);
@@ -1967,6 +1977,11 @@ function openTileList(title,groups){
 }
 /* ---------- 결혼준비 (2027.10.23 본식) ---------- */
 let wTab="dash",wRef="all",wGotOpen=false,wUndOpen=false,wGdOpen=false;try{const t=localStorage.getItem("desk-wtab");if(t)wTab=t}catch(_){}
+/* ---------- 대시보드 (program/_menu: sections[{name, items[{icon,t,d,url}]}]) — 주소는 공개 저장소에 두지 않고 DB에만 ---------- */
+function renderDash(v){
+  const secs=((data.program.get("_menu")||{}).sections||[]).map(s=>({...s,items:(s.items||[]).filter(x=>/^https:\/\//.test(x.url||"")&&(!query||[x.t,x.d].some(t=>String(t||"").toLowerCase().includes(query))))})).filter(s=>s.items.length);
+  v.innerHTML=secs.length?`<div class="dmenu">${secs.map(s=>`<section><h3>${esc(s.name)}</h3><div class="dm-g">${s.items.map(x=>`<a class="dm-b" href="${esc(x.url)}" target="_blank" rel="noopener"><span class="dm-i" aria-hidden="true">${esc(x.icon||"📄")}</span><span class="dm-t"><b>${esc(x.t)}</b>${x.d?`<small>${esc(x.d)}</small>`:""}</span>${ic("chev")}</a>`).join("")}</div></section>`).join("")}</div>`
+    :`<p class="mu">${query?"찾는 페이지가 없어요.":loaded.tasks?"아직 등록한 페이지가 없어요.":"불러오는 중…"}</p>`}
 /* ---------- 목표 (goals: id=연도, cats[{name,style?,items[{t,done,mind?,target?,cur?,unit?,auto?}]}]) ---------- */
 let gYear=null,gEdit=false;
 const gDocs=()=>[...data.goals.values()].sort((a,b)=>(b.year||0)-(a.year||0));
