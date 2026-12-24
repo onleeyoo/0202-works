@@ -2654,7 +2654,7 @@ function syncLinks(coll,id,b){
 async function save(coll,id,patch){
   if(!db||readOnly)return;
   const cur=data[coll].get(id)||{};const body={...cur,...patch,updated:Date.now()};delete body.id;
-  if(coll==="tasks"&&patch.col){if(patch.col==="done"&&cur.col!=="done")body.doneAt=TODAY;else if(patch.col!=="done")delete body.doneAt}
+  if(coll==="tasks"&&patch.col){if(patch.col==="done"&&cur.col!=="done"){body.doneAt=ymd(new Date());if(!body.due){body.due=body.doneAt;body.dueAuto=true}}else if(patch.col!=="done"){delete body.doneAt;if(body.dueAuto&&!patch.due)body.due="";delete body.dueAuto}} /* 날짜 없는 할 일을 완료하면 그날 날짜로, 완료를 풀면 다시 날짜 없음 */
   data[coll].set(id,{...body,id});renderNav();renderView();
   try{await put(coll,id,body)}catch(e){handleWriteErr(e)}
 }

@@ -48,6 +48,7 @@
     - 스레드는 뮤즈(Meta AI)가 보냄: 콘텐츠 달력의 '뮤즈 연결' → Supabase 함수 `desk-muse`(MCP). 콘텐츠 카드는 보기 전용, 쓰기는 `report_threads_posts`뿐. 키는 해시만 `desk_muse`에 저장
 - 온니유쀼 > 다이렉트 포인트 가이드북 `새로고침`: `desk-guide` 함수(본인 로그인만)가 guide.directwed.co.kr를 읽어 오고, 화면(`gdDiff`)이 `wedding/guide`와 비교해 바뀐 항목만 저장. 아직 안 받은(`later`/`can`) 연결 항목은 금액이 그대로 맞을 때만 같이 고침. 한 페이지라도 실패하면 아무것도 안 바꿈
 - 복쩡이 > 블로그 협찬(탭 `spon`, coll `sponsor`): st = rec 추천 → go 신청해줘 → applied 신청함 → won 선정 / lost 미선정, skip 안 함. 선정되면 `글 만들기`로 복쩡이 블로그 카드 생성(snsId). 버드는 `desk-bird` 함수(MCP, 키는 `desk_bird` 표에 해시만)로 이 목록만 읽고 추천 추가·신청 결과 기록. 지우기는 화면에서만
+- 할 일: 날짜 없는 일을 완료하면 due = 완료한 날(dueAuto), 완료를 풀면 다시 날짜 없음
     - 블로그 카테고리로 계정을 나눔: 유정PD_ = 유정PD, 결혼 = 온니유쀼, 나머지 = 복쩡이
   - 업로드 예정 카드에 지난 날짜를 적으면 완료로 바꿈
   - 온니유쀼(`wIdeas`): 결혼준비 일정(t)·후기 포인트(v)에서 글감을 뽑음. 만든 카드는 wid로 연결
