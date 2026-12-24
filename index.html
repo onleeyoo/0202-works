@@ -1546,30 +1546,61 @@ const igBody=t=>String(t||"").replace(/\s+/g," ").slice(0,160);
 function igSame(x,m){const q=String(m.caption||"").replace(/[“”‘’「」『』"'`]/g,'"').toLowerCase();
   if(String(x.dm||"").split(/[,/·]/).map(s=>s.trim().toLowerCase()).some(k=>k&&q.includes(`"${k}"`)))return true;
   const a=flBig(igBody((x.docs||{}).caption)),b=flBig(igBody(m.caption));if(a.size<20||b.size<20)return false;let n=0;a.forEach(k=>{if(b.has(k))n++});return n/Math.min(a.size,b.size)>=.7}
+/* 유튜브·블로그 새 글(desk_feed)과 카드 짝짓기: 링크 → 제목이 거의 같은 것 → 같은 날 → 하루 차이.
+   hit = 아직 완료가 아닌 카드 하나와 맞은 것, reel = 쇼츠로도 올라간 릴스, loose = 맞는 카드가 없는 것 */
+let fdM=new Map();
+const fdBrand=m=>m.src==="youtube"||/^유정PD/.test(m.cat||"")?"pd":/결혼/.test(m.cat||"")?"only":"bok";
+const fdLike=(a,b)=>{const A=flBig(String(a||"").replace(/#\S+/g,"")),B=flBig(String(b||"").replace(/#\S+/g,""));if(Math.min(A.size,B.size)<8)return false;let n=0;A.forEach(k=>{if(B.has(k))n++});return n/Math.min(A.size,B.size)>=.7};
+const fdHead=t=>(String(t||"").split("\n").map(l=>l.replace(/^\(?제목\)?\s*:?\s*/,"").trim()).find(Boolean))||"";
+function fdPairs(){
+  const from=dPlus(TODAY,-30),skip=ctSkip("ig"),on=new Map(),hit=[],reel=[],loose=[],used=new Set(),ig=igPairs().on,fam=ctFam(),all=[...data.sns.values()];
+  const sibs=x=>(fam.get(ctKey(x))||[]),caps=x=>[igBody((x.docs||{}).caption),ig.has(x.id)?igBody(ig.get(x.id).caption):""];
+  const texts=x=>{const d=x.docs||{};return [ctBase(x.title),fdHead(ctCh(x)==="blog"?d.blog:d.caption),...(ctCh(x)==="youtube"?sibs(x).filter(z=>ctCh(z)==="reels").flatMap(caps):[])]};
+  const key=m=>m.id.slice(3),same=(x,m)=>ctCh(x)===m.src&&brandOf(x)===fdBrand(m),like=(x,m)=>texts(x).some(t=>fdLike(t,m.title)),free=x=>!used.has(x.id);
+  const take=(x,m)=>{used.add(x.id);on.set(x.id,m)};
+  let left=[...fdM.values()].filter(m=>{const x=all.find(x=>String(x.link||"").includes(key(m))||String(x.ytLink||"").includes(key(m)));if(x)take(x,m);return !x});
+  left=left.filter(m=>{const x=all.find(x=>x.col==="done"&&free(x)&&same(x,m)&&!x.link&&like(x,m));if(x)take(x,m);return !x});
+  left=left.filter(m=>{if(m.day<from||skip.includes(m.id))return true;
+    const c=ctLive().filter(x=>x.col!=="done"&&free(x)&&same(x,m)&&like(x,m));if(c.length===1){used.add(c[0].id);hit.push([c[0],m]);return false}
+    if(c.length||m.src!=="youtube")return true;
+    const z=all.filter(x=>brandOf(x)==="pd"&&x.channel==="reels"&&x.col==="done"&&!sibs(x).some(q=>ctCh(q)==="youtube")&&[ctBase(x.title),...caps(x)].some(t=>fdLike(t,m.title)));
+    if(z.length!==1)return true;if(!z[0].yt)reel.push([z[0],m]);return false});
+  [0,1].forEach(gap=>{left=left.filter(m=>{const x=all.find(x=>x.col==="done"&&free(x)&&same(x,m)&&!x.link&&x.date&&!/커뮤니티/.test(x.title||"")&&Math.abs(dayDiff(x.date,m.day))===gap);if(x)take(x,m);return !x})});
+  loose.push(...left.filter(m=>m.day>=from&&!skip.includes(m.id)));
+  return {on,hit,reel,loose}}
 function igMatch(){if(!fresh||!igLoaded||!db||readOnly||openId)return;let n=0;
   igPairs().loose.forEach(m=>{const c=igCand(m).filter(x=>igSame(x,m));if(c.length===1){save("sns",c[0].id,{col:"done",date:m.day,link:m.permalink,star:false});n++}});
-  if(n)toast(`인스타에 올라간 콘텐츠 ${n}개를 '올린 것'으로 옮겼어요`)}
-function igLink(id){const m=igM.get(id);if(!m)return;
-  const w=igPop(`<h4>카드 연결<span class="sp"></span><button class="btn ghost" data-igclose aria-label="닫기">✕</button></h4><p class="ct-upt">${esc(igTitle(m))}</p><select class="ct-sel" aria-label="어떤 콘텐츠인지 고르기"><option value="">어떤 콘텐츠예요?</option>${igCand(m).map(x=>`<option value="${esc(x.id)}">${esc(x.title)||"제목 없음"}</option>`).join("")}<option value="__new">목록에 없어요 · 새 카드로 추가</option></select><div class="ct-lk"><a class="btn ghost" href="${esc(m.permalink)}" target="_blank" rel="noopener">인스타에서 보기</a><span class="sp"></span><button class="btn ghost" data-hide>목록에서 빼기</button></div>`);
+  const f=fdPairs();
+  f.hit.forEach(([x,m])=>{save("sns",x.id,{col:"done",date:m.day,link:m.link,star:false});n++});
+  f.reel.forEach(([x,m])=>{save("sns",x.id,{yt:"done",ytDate:m.day,ytLink:m.link});n++});
+  if(n)toast(`이미 올라간 콘텐츠 ${n}개를 자동으로 체크했어요`)}
+/* 인스타·유튜브·블로그 게시물을 같은 모양으로 */
+const upOf=m=>m.src?{id:m.id,ch:m.src,brand:fdBrand(m),t:m.title,day:m.day,link:m.link,text:m.title,thumb:m.thumb}:{id:m.id,ch:igType(m),brand:"pd",t:igTitle(m),day:m.day,link:m.permalink,text:m.caption,thumb:m.thumb};
+const ytPart=m=>m?{yt:"done",ytDate:m.day,ytLink:m.link}:{};
+/* 인스타와 유튜브에 같이 올렸는데 둘 다 카드가 없으면 한 줄로 */
+function upLoose(){const ig=igPairs().loose.map(m=>({m})),f=fdPairs().loose.filter(y=>{if(y.src!=="youtube")return true;const r=ig.find(r=>!r.yt&&igType(r.m)==="reels"&&fdLike(y.title,igBody(r.m.caption)));if(r)r.yt=y;return !r});return [...ig,...f.map(m=>({m}))]}
+function igLink(id){const r=upLoose().find(r=>r.m.id===id);if(!r)return;const u=upOf(r.m),yt=ytPart(r.yt);
+  const cand=r.m.src?ctLive().filter(x=>x.col!=="done"&&ctCh(x)===u.ch&&brandOf(x)===u.brand):igCand(r.m),site={youtube:"유튜브",blog:"블로그"}[u.ch]||"인스타";
+  const w=igPop(`<h4>카드 연결<span class="sp"></span><button class="btn ghost" data-igclose aria-label="닫기">✕</button></h4><p class="ct-upt">${esc(u.t)}</p><select class="ct-sel" aria-label="어떤 콘텐츠인지 고르기"><option value="">어떤 콘텐츠예요?</option>${cand.map(x=>`<option value="${esc(x.id)}">${esc(x.title)||"제목 없음"}</option>`).join("")}<option value="__new">목록에 없어요 · 새 카드로 추가</option></select><div class="ct-lk"><a class="btn ghost" href="${esc(u.link)}" target="_blank" rel="noopener">${site}에서 보기</a><span class="sp"></span><button class="btn ghost" data-hide>목록에서 빼기</button></div>`);
   w.querySelector("select").onchange=e=>{const v=e.target.value;if(!v)return;w.remove();
-    if(v==="__new")create("sns",{...BOARDS.sns.newItem("done"),program:"other",channel:igType(m),title:igTitle(m),date:m.day,link:m.permalink});
-    else{save("sns",v,{col:"done",date:m.day,link:m.permalink,star:false});toast("올린 것으로 옮겼어요")}};
-  w.querySelector("[data-hide]").onclick=()=>{w.remove();ctSkipAdd("ig",id)}}
+    if(v==="__new")create("sns",{...BOARDS.sns.newItem("done"),brand:u.brand,program:"other",channel:u.ch,title:u.t,date:u.day,link:u.link,...yt});
+    else{save("sns",v,{col:"done",date:u.day,link:u.link,star:false,...yt});toast("올린 것으로 옮겼어요")}};
+  w.querySelector("[data-hide]").onclick=()=>{w.remove();ctSkipAdd("ig",id);if(r.yt)ctSkipAdd("ig",r.yt.id)}}
 const igTitle=m=>((m.caption||"").split("\n").find(l=>l.trim())||"인스타 게시물").trim().slice(0,60);
 
-/* 올린 것: 최근에 올린 순서로 썸네일·날짜·채널을 한눈에. 카드가 없는 인스타 게시물도 같이 보임 */
+/* 올린 것: 최근에 올린 순서로 썸네일·날짜·채널을 한눈에. 카드가 없는 인스타·유튜브·블로그 글도 같이 보임 */
 const CTDONE=6;
 const ctAgo=d=>{const n=dayDiff(d,TODAY);return n===0?"오늘":n===1?"어제":n<0?"":n<30?`${n}일 전`:""};
 function ctDoneHTML(gs,o){
-  const P=o.ig?igPairs():{on:new Map(),loose:[]};
-  const rows=gs.map(g=>{const all=o.all(g),up=all.filter(z=>z.col==="done"),d=up.map(z=>z.date||"").sort().pop()||"",m=up.map(z=>P.on.get(z.id)).find(Boolean);return {d,g,all,up,m}});
-  P.loose.filter(o.keep).forEach(m=>rows.push({d:m.day,m,only:1}));
+  const I=igPairs().on,F=fdPairs().on;
+  const rows=gs.map(g=>{const all=o.all(g),up=all.filter(z=>z.col==="done"),d=up.map(z=>z.date||"").sort().pop()||"",m=up.map(z=>I.get(z.id)).find(Boolean)||up.map(z=>F.get(z.id)).find(Boolean);return {d,g,all,up,m}});
+  upLoose().forEach(({m,yt})=>{const u=upOf(m);if(o.keep(u))rows.push({d:u.day,m:u,yt,only:1})});
   rows.sort((a,b)=>b.d.localeCompare(a.d));
   const more=ctMore.has("done"),show=more?rows:rows.slice(0,CTDONE);
-  const pic=(m,c)=>m&&m.thumb?`<img src="${esc(m.thumb)}" alt="" loading="lazy">`:`<span class="ct-pic">${PLOGO[c]||PLOGO.reels}</span>`;
+  const pic=(m,c)=>m&&m.thumb?`<img src="${esc(m.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">`:`<span class="ct-pic">${PLOGO[c]||PLOGO.reels}</span>`;
   const when=d=>d?`<span class="ct-when">${fmtD(d)}${ctAgo(d)?` <em>${ctAgo(d)}</em>`:""}</span>`:'<span class="ct-when">날짜 없음</span>';
   const ok=(c,d,id)=>`<button class="ct-ch up" ${id}>${ctLogo(c)}${esc(ctLbl(c))}<small>✓ ${d?fmtD(d):"올림"}</small></button>`;
-  const html=show.map(r=>{if(r.only)return `<article class="ct-d">${pic(r.m,igType(r.m))}<div>${when(r.d)}<b>${esc(igTitle(r.m))}</b><div class="ct-chs">${ok(igType(r.m),r.d,`data-iglink="${esc(r.m.id)}"`)}${readOnly?"":`<button class="ct-up" data-iglink="${esc(r.m.id)}">카드 연결</button>`}</div></div></article>`;
+  const html=show.map(r=>{if(r.only)return `<article class="ct-d">${pic(r.m,r.m.ch)}<div>${when(r.d)}<b>${esc(r.m.t)}</b><div class="ct-chs">${ok(r.m.ch,r.d,`data-iglink="${esc(r.m.id)}"`)}${r.yt?ok("youtube",r.yt.day,`data-iglink="${esc(r.m.id)}"`):""}${readOnly?"":`<button class="ct-up" data-iglink="${esc(r.m.id)}">카드 연결</button>`}</div></div></article>`;
     const x=r.g[0],id=z=>`data-nopen="sns:${esc(z.id)}"`,yt=r.up.find(z=>z.yt==="done"&&!r.all.some(q=>ctCh(q)==="youtube")),left=r.all.filter(z=>z.col!=="done");
     return `<article class="ct-d">${pic(r.m,ctCh(x))}<div>${when(r.d)}<button class="ct-t" ${id(x)}><b>${esc(r.all.length>1?ctBase(x.title):x.title)||"제목 없음"}</b></button><div class="ct-chs">${r.up.map(z=>ok(ctCh(z),z.date,id(z))).join("")}${yt?ok("youtube",yt.ytDate,id(yt)):""}${left.map(z=>`<button class="ct-ch off" ${id(z)}>${ctLogo(ctCh(z))}${esc(ctLbl(ctCh(z)))}<small>아직</small></button>`).join("")}</div></div></article>`}).join("");
   return {n:rows.length,html:`<section class="ct-box ct-dn${ctLane==="done"?" on":""}" aria-label="올린 것"><h4>올린 것<small>${rows.length}</small></h4><div class="ct-dg">${html||`<p class="ct-no">${loaded.sns?"아직 없어요":"불러오는 중…"}</p>`}</div>${rows.length>CTDONE?`<button class="btn ghost" data-ctm="done">${more?"접기":`${rows.length-CTDONE}개 더 보기`}</button>`:""}</section>`}}
@@ -1598,7 +1629,7 @@ function ctUp(ids){const xs=ids.map(i=>data.sns.get(i)).filter(Boolean);if(!xs.l
 const ctAcct=()=>`<nav class="ct-acct" aria-label="계정">${[["content","전체"],["pd","유정PD"],["bok","복쩡이"],["only","온니유쀼"]].map(([k,l])=>`<button data-tab="${k}"${tab===k?' aria-current="page"':""}>${l}</button>`).join("")}</nav>`;
 function renderContent(v){
   const B=ctB(),pdOnly=B==="pd",one=ctF.c!=="all"&&(B==="all"||pdOnly)?ctF.c:null,fam=ctFam();
-  if((B==="all"||pdOnly)&&!igLoaded&&!igLoading&&db)loadIg();
+  if(!igLoaded&&!igLoading&&db)loadIg();
   const inB=ctLive().filter(x=>(B==="all"||brandOf(x)===B)&&match(x)&&(!pdOnly||ctF.p==="all"||progOf(x)===ctF.p)),ok=x=>!one||ctCh(x)===one,hit=inB.filter(ok);
   const stage=x=>(BOARDS.sns.cols.find(c=>c.id===x.col)||{}).label||"";
   const chip=(x,cols)=>{const c=ctCh(x),here=cols.includes(x.col),st=x.col==="done"?`${x.date?fmtD(x.date):"올림"}`:here&&cols.length===1?"":stage(x);
@@ -1613,7 +1644,7 @@ function renderContent(v){
   const bar=B==="all"||pdOnly?`<div class="ct-bar"><div class="chips" role="group" aria-label="채널">${["all","reels","carousel","threads","youtube","blog","etc"].filter(k=>k!=="etc"||nC(k)||one==="etc").map(k=>`<button class="chip" data-ctc="${k}" aria-pressed="${(one||"all")===k}">${k==="all"?"전체":ctLogo(k)+esc(ctLbl(k))} <small>${nC(k)}</small></button>`).join("")}</div><span class="sp"></span>${pdOnly?`<label class="filter"><select id="ctp" aria-label="프로그램">${[["all","모든 프로그램"],...pk.map(([k,l])=>[k,l]),["other","프로그램 외"]].map(([k,l])=>`<option value="${esc(k)}" ${ctF.p===k?"selected":""}>${esc(l)}</option>`).join("")}</select></label>`:""}</div>`:"";
   const yq=one==="youtube"?ytQueue().filter(x=>inB.includes(x)&&!fam.get(ctKey(x)).some(z=>ctCh(z)==="youtube")):[];
   const yt=yq.length?`<section class="ct-box"><details class="ct-fold" data-ctd="yt"${ctMore.has("yt")?" open":""}><summary>인스타에만 올린 릴스 ${yq.length} · 쇼츠로도 올릴 수 있어요</summary>${yq.map(x=>`<div class="ct-w"><span class="dt">${x.date?fmtD(x.date):""}</span><div class="tx"><b>${esc(x.title)}</b></div>${readOnly?"":`<button class="btn" data-ytdone="${esc(x.id)}">쇼츠 올림</button><button class="btn ghost" data-ytskip="${esc(x.id)}">안 올림</button>`}</div>`).join("")}</details></section>`:"";
-  const dn=ctDoneHTML(lanes.pop().gs,{ig:B==="all"||pdOnly,all:g=>one?g:fam.get(ctKey(g[0])),keep:m=>(!one||igType(m)===one)&&(!pdOnly||ctF.p==="all")&&(!query||String(m.caption||"").toLowerCase().includes(query))});
+  const dn=ctDoneHTML(lanes.pop().gs,{all:g=>one?g:fam.get(ctKey(g[0])),keep:u=>(B==="all"||u.brand===B)&&(!one||u.ch===one)&&(!pdOnly||ctF.p==="all")&&(!query||String(u.text||"").toLowerCase().includes(query))});
   const holds=[...data.sns.values()].filter(x=>x.hold&&match(x)&&(B==="all"||brandOf(x)===B));
   v.innerHTML=ctAcct()+(query?"":B==="only"?wIdeasHTML():"")+bar+(query?"":ctFirstHTML(x=>inB.includes(x)&&ok(x)))+yt+`
   <div class="ct-tabs" role="tablist" aria-label="단계">${lanes.map(n=>`<button role="tab" data-ctl="${n.id}" aria-selected="${ctLane===n.id}">${n.l}<small>${n.gs.length}</small></button>`).join("")}<button role="tab" data-ctl="done" aria-selected="${ctLane==="done"}">올린 것<small>${dn.n}</small></button></div>
@@ -1688,7 +1719,7 @@ $("#view").addEventListener("click",e=>{
 });
 /* 인스타 연동: 토큰은 Supabase(ig-sync 함수)에만 저장, 달력은 desk_ig_media만 읽음 */
 async function loadIg(){if(!sb)return;igLoading=true;try{
-  const[{data:rows},{data:st}]=await Promise.all([sb.from("desk_ig_media").select("id,ts,day,media_type,product_type,caption,permalink,thumb,ad,pinned").order("ts",{ascending:false}).limit(2000),sb.from("desk_ig_status").select("*").maybeSingle()]);
+  const[{data:rows},{data:st},{data:fd}]=await Promise.all([sb.from("desk_ig_media").select("id,ts,day,media_type,product_type,caption,permalink,thumb,ad,pinned").order("ts",{ascending:false}).limit(2000),sb.from("desk_ig_status").select("*").maybeSingle(),sb.from("desk_feed").select("id,src,ts,day,title,link,thumb,cat").order("ts",{ascending:false}).limit(300)]);fdM=new Map((fd||[]).map(r=>[r.id,r]));
   igM=new Map((rows||[]).map(r=>[r.id,r]));igStat=st||null}catch(_){}igLoading=false;igLoaded=true;igMatch();if(isCt()||onCal())renderView()}
 async function igSync(full){toast("인스타 불러오는 중…");try{const{data:r,error}=await sb.functions.invoke("ig-sync",{body:{full:!!full}});if(error)throw error;if(!r.ok)throw new Error(r.error);toast(r.added?`새 게시물 ${r.added}개 불러왔어요`:"최신 상태예요")}catch(err){toast("불러오기 실패: "+(err.message||err))}igLoaded=false;loadIg()}
 function igPop(html){const w=document.createElement("div");w.className="igpop";w.innerHTML=`<div role="dialog" aria-modal="true">${html}</div>`;w.addEventListener("click",e=>{if(e.target===w||e.target.closest("[data-igclose]"))w.remove()});document.body.appendChild(w);return w}
@@ -2516,7 +2547,7 @@ async function fetchAll(){const P=1000,page=i=>sb.from("desk_items").select("col
   const all=[];for(let b=0;;b+=4){const rs=await Promise.all([0,1,2,3].map(j=>page(b+j)));for(const r of rs){if(r.error)throw r.error;all.push(...r.data)}if(rs[3].data.length<P)return all}}
 async function loadAll(){
   let all;try{all=await fetchAll()}catch(_){toast("불러오지 못했어요");return}
-  applyRows(all);cacheSave(all);fresh=true;igMatch()}
+  applyRows(all);cacheSave(all);fresh=true;if(igLoaded)igMatch();else if(!igLoading)loadIg()}
 function applyRows(all){
   const m={tasks:new Map(),sales:new Map(),sns:new Map(),ledger:new Map(),journal:new Map(),expense:new Map(),worker:new Map(),program:new Map(),client:new Map(),wedding:new Map(),goals:new Map()};
   all.forEach(r=>{if(m[r.coll])m[r.coll].set(r.id,{...r.data,id:r.id})});
