@@ -832,6 +832,9 @@ html:not([data-theme="dark"]) .bottomnav{background:rgba(255,255,255,.85);-webki
 .ct-wg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
 .ct-w{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.ct-w .dt{flex:none;width:38px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .ct-no{margin:6px 0;font-size:12.5px;color:var(--muted)}
+.sp-r{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.sp-r .tx{flex:1;min-width:0}.sp-r .ct-t b{font-size:14px;line-height:1.45;overflow-wrap:anywhere}.sp-r small{display:block;font-size:12px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}.sp-r small.of{color:var(--fg)}
+.sp-m{font-size:12px;color:var(--muted);line-height:1.5}.sp-m em{font-style:normal;margin-left:4px;white-space:nowrap}.sp-m em.hot{color:var(--red-ink);font-weight:600}.sp-b{display:flex;gap:6px;flex:none}.sp-b .btn{white-space:nowrap}.sp-f{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:60vh;overflow:auto;padding:2px}.sp-f .field{margin:0}
+@media (max-width:900px){.sp-r{flex-direction:column;align-items:stretch;gap:8px}.sp-b{justify-content:flex-end}}@media (max-width:560px){.sp-f{grid-template-columns:1fr}}
 .gd-w{align-items:flex-start}.gd-w .dt{width:62px;padding-top:1px}.gd-w strong{color:var(--fg);font-weight:600}.gd-s{margin:0 0 6px}
 .ct-fold summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted);padding:4px 0}.ct-hold{margin-top:16px}.ct-hold .ct-ch{margin:6px 6px 0 0;white-space:normal;text-align:left}
 .ct-upt{margin:0 0 10px;font-size:13px;color:var(--muted);word-break:keep-all}.ct-upr{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.ct-upr .plg{margin:0}.ct-upr b{flex:1;font-size:13px}.ct-upr input{border:1px solid var(--line2);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;font-size:13px;padding:6px 8px}
@@ -972,6 +975,7 @@ const BOARDS={
  content:{name:"콘텐츠",icon:"play",coll:"sns",view:"모든 계정·채널",cols:[{id:"idea",label:"아이디어"}],newItem:col=>ctNew(col)},
  pd:{name:"유정PD 콘텐츠",icon:"play",coll:"sns",view:"릴스·캐러셀·스레드·쇼츠·블로그",cols:[{id:"idea",label:"아이디어"}],newItem:col=>ctNew(col)},
  bok:{name:"복쩡이",icon:"book",coll:"sns",view:"여행 블로그",cols:[{id:"idea",label:"아이디어"}],newItem:col=>ctNew(col)},
+ spon:{name:"복쩡이",icon:"book",coll:"sponsor",view:"블로그 협찬"},
  only:{name:"온니유쀼",icon:"heart",coll:"sns",view:"결혼준비 블로그",cols:[{id:"idea",label:"아이디어"}],newItem:col=>ctNew(col)},
  sns:{name:"콘텐츠 달력",icon:"play",coll:"sns",view:"모든 계정·채널",
    cols:[{id:"idea",label:"아이디어"},{id:"prep",label:"기획·대본"},{id:"make",label:"촬영·제작"},{id:"review",label:"검수"},{id:"upload",label:"업로드 예정"},{id:"done",label:"업로드 완료"}],
@@ -1038,7 +1042,7 @@ const OUTC=["식비","카페·간식","교통","쇼핑","주거·관리비","통
 const INC=["급여·정산","매출 입금","부수입","환급","기타"];
 
 /* ---------- state ---------- */
-const data={tasks:new Map(),sales:new Map(),sns:new Map(),ledger:new Map(),journal:new Map(),expense:new Map(),worker:new Map(),program:new Map(),client:new Map(),wedding:new Map(),goals:new Map()};
+const data={tasks:new Map(),sales:new Map(),sns:new Map(),ledger:new Map(),journal:new Map(),expense:new Map(),worker:new Map(),program:new Map(),client:new Map(),wedding:new Map(),goals:new Map(),sponsor:new Map()};
 let loaded={tasks:false,sales:false,sns:false,ledger:false,journal:false,expense:false};
 let jday=TODAY;
 let db=null,offline=false,readOnly=false;
@@ -1061,11 +1065,11 @@ function ctNav(){const live=[...data.sns.values()].filter(x=>!x.hold&&x.col!=="d
   const sub=(t,l,on,ct,x)=>`<button class="nav nsub" data-tab="${t}"${x||""} ${on?'aria-current="page"':""}>${l}<span class="ct">${ct||""}</span></button>`;
   return top("content","play","콘텐츠",false)+`<div class="subnav">${sub("content","콘텐츠 리스트",tab==="content",live.length)}${sub("sns","콘텐츠 달력",onCal(),0,' data-navscal="1"')}</div>`
    +top("pd","grid","유정PD",false)+`<div class="subnav">${sub("projects","프로그램",onProg(),0,' data-navprog="1"')}${sub("pd","콘텐츠",tab==="pd",n("pd"))}</div>`
-   +top("bok","book","복쩡이",tab==="bok",n("bok"))+top("only","heart","온니유쀼",tab==="only",n("only"))}
+   +top("bok","book","복쩡이",false)+`<div class="subnav">${sub("bok","블로그 글",tab==="bok",n("bok"))}${sub("spon","블로그 협찬",tab==="spon",spList("rec","go").length)}</div>`+top("only","heart","온니유쀼",tab==="only",n("only"))}
 function renderNav(){
   $("#navTop").innerHTML=navBtn("dash")+navBtn("todo")+`<h6>업무</h6>`+ctNav()+navBtn("sales")+`<h6>기록</h6>`+navBtn("journal")+navBtn("goals")+`<h6>개인</h6>`+navBtn("ledger")+navBtn("wedding");
   /* 모바일 하단: 콘텐츠 안에서 계정을 고름 */
-  $("#navBottom").innerHTML=["dash","todo","content","projects","sales","journal","goals","ledger","wedding"].map(k=>k==="content"||k==="projects"?`<button class="nav" data-tab="${k}" ${(k==="content"?isCt()||onCal():onProg())?'aria-current="page"':""}>${ic(BOARDS[k].icon)}${BOARDS[k].short||BOARDS[k].name}<span class="ct"></span></button>`:navBtn(k,1)).join("");
+  $("#navBottom").innerHTML=["dash","todo","content","projects","sales","journal","goals","ledger","wedding"].map(k=>k==="content"||k==="projects"?`<button class="nav" data-tab="${k}" ${(k==="content"?isCt()||tab==="spon"||onCal():onProg())?'aria-current="page"':""}>${ic(BOARDS[k].icon)}${BOARDS[k].short||BOARDS[k].name}<span class="ct"></span></button>`:navBtn(k,1)).join("");
   const late=taskBuckets().over.length;
   $("#bell").innerHTML=ic("bell")+(late?`<span class="badge">${late}</span>`:"");
 }
@@ -1089,15 +1093,17 @@ function renderSub(){
   const d=new Date(),b=BOARDS[tab];
   const fo=filterOptions();
   const rec=tab==="ledger"||tab==="journal"||tab==="sales";
-  const left=`<div class="ttl"><b>${esc(tab==="sns"&&snsView!=="cal"?BOARDS.projects.name:b.name)}</b><small>${rec?(tab==="sales"&&salesMode==="db"?"프로젝트 DB · 수입 건별":tab==="sales"&&salesMode==="year"?`${month.slice(0,4)}년`:`${month.slice(0,4)}년 ${+month.slice(5)}월`):tab==="home"?`${d.getMonth()+1}월 ${d.getDate()}일 ${"일월화수목금토"[d.getDay()]}요일`:tab==="projects"&&projOpen&&PROG[projOpen]?esc(PROG[projOpen].label):tab==="bok"||tab==="only"?b.view:""}</small></div>`;
+  const left=`<div class="ttl"><b>${esc(tab==="sns"&&snsView!=="cal"?BOARDS.projects.name:b.name)}</b><small>${rec?(tab==="sales"&&salesMode==="db"?"프로젝트 DB · 수입 건별":tab==="sales"&&salesMode==="year"?`${month.slice(0,4)}년`:`${month.slice(0,4)}년 ${+month.slice(5)}월`):tab==="home"?`${d.getMonth()+1}월 ${d.getDate()}일 ${"일월화수목금토"[d.getDay()]}요일`:tab==="projects"&&projOpen&&PROG[projOpen]?esc(PROG[projOpen].label):tab==="bok"||tab==="only"||tab==="spon"?b.view:""}</small></div>`;
   if(tab==="goals"){const g=gCur(),ds=gDocs(),st=g?gStat(g):{n:0,d:0};$("#sub").innerHTML=`<div class="ttl"><b>만다라트</b><small>${g?esc(String(g.year||g.id))+"년 목표 · "+st.d+" / "+st.n+" 달성":"연간 목표"}</small></div><span class="sp"></span>${ds.length>1?`<div class="seg" role="tablist" aria-label="연도">${ds.map(d=>`<button role="tab" data-gyear="${esc(d.id)}" aria-selected="${!!g&&d.id===g.id}">${esc(String(d.year||d.id))}</button>`).join("")}</div>`:""}${readOnly||!g?"":`<button class="btn${gEdit?" pri":""}" data-gedit>${gEdit?"편집 끝":"편집"}</button>`}`;return}
   if(tab==="dash"){$("#sub").innerHTML=`<div class="ttl"><b>대시보드</b><small>누르면 새 탭에서 열려요</small></div>`;return}
   if(tab==="wedding"){const inf=wInfo();$("#sub").innerHTML=`<div class="ttl"><b>결혼준비</b><small>${wDlabel()} · ${wDate(inf.date)} ${esc(inf.time||"")} · ${esc((inf.venue||"").split(" (")[0])}</small></div><span class="sp"></span><button class="btn" data-tab="only">온니유쀼 글 쓰기</button>`;return}
+  const bkSeg=`<div class="seg nbseg" role="tablist" aria-label="복쩡이 보기">${[["bok","블로그 글"],["spon","블로그 협찬"]].map(([k,l])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${l}</button>`).join("")}</div>`;
+  if(tab==="spon"){$("#sub").innerHTML=`${left}<span class="sp"></span>${bkSeg}${readOnly?"":`<button class="btn" data-bird>버드 연결</button><button class="btn pri" data-spadd>${ic("plus")}협찬 추가</button>`}`;return}
   const right=rec
     ?`${tab==="sales"?`<div class="seg" role="tablist" aria-label="보기"><button role="tab" data-smode="month" aria-selected="${salesMode==="month"}">월별</button><button role="tab" data-smode="year" aria-selected="${salesMode==="year"}">연도별</button><button role="tab" data-smode="db" aria-selected="${salesMode==="db"}">프로젝트 DB</button></div>`:""}${tab==="sales"&&salesMode==="db"?"":tab==="sales"&&salesMode==="year"?`<button class="btn ghost" data-m="-12" aria-label="이전 해">‹ 이전 해</button><button class="btn ghost" data-m="12" aria-label="다음 해">다음 해 ›</button>`:`<button class="btn ghost" data-m="-1" aria-label="이전 달">‹ 이전 달</button><button class="btn ghost" data-m="1" aria-label="다음 달">다음 달 ›</button>`}${tab==="journal"?`<button class="btn" data-jtoday>오늘</button>`:""}${tab==="sales"?`${salesMode==="db"?"":`<button class="btn" data-mnow>${salesMode==="year"?"올해":"이번 달"}</button>`}${readOnly?"":`<button class="btn" data-newexp>${ic("plus")}지출</button><button class="btn pri" data-new="x">${ic("plus")}수입</button>`}`:""}`
     :tab==="projects"?progSeg()+(!projOpen||!PROG[projOpen]?`<button class="btn ghost" data-nvall>${nvOpen.size?"모두 접기":"모두 펼치기"}</button>`:"")+(projOpen&&!readOnly?`<button class="btn" data-psns="${projOpen}">콘텐츠 보기</button><button class="btn pri" data-pnew="${projOpen}">${ic("plus")}할 일·단계 추가</button>`:"")
     :`
-      ${tab==="content"||onCal()?nbSeg():tab==="sns"?progSeg():""}${tab==="todo"?`<div class="seg" role="tablist" aria-label="보기"><button role="tab" data-tview="cal" aria-selected="${todoView==="cal"}">${ic("cal")}달력</button><button role="tab" data-tview="board" aria-selected="${todoView==="board"}">보드</button>${(()=>{const n=taskBuckets().stale.length;return n||todoView==="clean"?`<button role="tab" data-tview="clean" aria-selected="${todoView==="clean"}">오래 밀린 일 ${n}</button>`:""})()}</div>${todoView==="cal"?`<button class="btn ghost" data-cm="-1" aria-label="이전 달">‹</button><b class="calm">${calM.slice(0,4)}년 ${+calM.slice(5)}월</b><button class="btn ghost" data-cm="1" aria-label="다음 달">›</button><button class="btn" data-cm="0">오늘</button><button class="chip" data-hidedone aria-pressed="${hideDone}">끝낸 일 숨기기</button>`:""}`:""}
+      ${tab==="bok"?bkSeg:tab==="content"||onCal()?nbSeg():tab==="sns"?progSeg():""}${tab==="todo"?`<div class="seg" role="tablist" aria-label="보기"><button role="tab" data-tview="cal" aria-selected="${todoView==="cal"}">${ic("cal")}달력</button><button role="tab" data-tview="board" aria-selected="${todoView==="board"}">보드</button>${(()=>{const n=taskBuckets().stale.length;return n||todoView==="clean"?`<button role="tab" data-tview="clean" aria-selected="${todoView==="clean"}">오래 밀린 일 ${n}</button>`:""})()}</div>${todoView==="cal"?`<button class="btn ghost" data-cm="-1" aria-label="이전 달">‹</button><b class="calm">${calM.slice(0,4)}년 ${+calM.slice(5)}월</b><button class="btn ghost" data-cm="1" aria-label="다음 달">›</button><button class="btn" data-cm="0">오늘</button><button class="chip" data-hidedone aria-pressed="${hideDone}">끝낸 일 숨기기</button>`:""}`:""}
       ${fo?`<label class="filter">${ic("filter")}<select id="fsel" aria-label="필터">${fo.map(([v,l])=>`<option value="${esc(v)}" ${filt[tab]===v?"selected":""}>${esc(l)}</option>`).join("")}</select></label>`:""}
       ${readOnly?"":`<button class="btn pri" data-new="${b.cols[0].id}">${ic("plus")}${tab==="todo"?"할 일 추가":tab==="bok"||tab==="only"?"글 추가":"콘텐츠 추가"}</button>`}`;
   $("#sub").innerHTML=`${left}<span class="sp"></span>${right}`;
@@ -1142,6 +1148,7 @@ function renderView(){
   if(tab==="todo"&&todoView==="cal")return renderCal(v);
   if(tab==="todo"&&todoView==="clean")return renderStale(v);
   if(tab==="home")return renderHomeToday(v);
+  if(tab==="spon")return renderSpon(v);
   if(isCt())return renderContent(v);
   if(tab==="projects"){renderProjects(v);wireAll(v);return}
   if(tab==="sns")return snsView==="cal"?renderSnsCal(v):snsView==="flow"?renderFlow(v):renderWorkBoard(v);
@@ -1677,7 +1684,7 @@ function ctUp(ids){const xs=ids.map(i=>data.sns.get(i)).filter(Boolean);if(!xs.l
   const w=igPop(`<h4>올렸어요<span class="sp"></span><button class="btn ghost" data-igclose aria-label="닫기">✕</button></h4><p class="ct-upt">${esc(xs.length>1?ctBase(xs[0].title):xs[0].title)}</p>${xs.map(x=>`<div class="ct-upr" data-id="${esc(x.id)}">${ctLogo(ctCh(x))}<b>${esc(ctLbl(ctCh(x)))}</b><input type="date" value="${TODAY}" max="${TODAY}" aria-label="올린 날"><button class="btn pri" data-go>올렸어요</button></div>`).join("")}`);
   w.addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(!g)return;const r=g.closest(".ct-upr"),d=r.querySelector("input").value||TODAY;save("sns",r.dataset.id,{col:"done",date:d,star:false});r.remove();toast("올린 것으로 옮겼어요");if(!w.querySelector(".ct-upr"))w.remove()})}
 
-const ctAcct=()=>`<nav class="ct-acct" aria-label="계정">${[["content","전체"],["pd","유정PD"],["bok","복쩡이"],["only","온니유쀼"]].map(([k,l])=>`<button data-tab="${k}"${tab===k?' aria-current="page"':""}>${l}</button>`).join("")}</nav>`;
+const ctAcct=()=>`<nav class="ct-acct" aria-label="계정">${[["content","전체"],["pd","유정PD"],["bok","복쩡이"],["only","온니유쀼"]].map(([k,l])=>`<button data-tab="${k}"${tab===k||tab==="spon"&&k==="bok"?' aria-current="page"':""}>${l}</button>`).join("")}</nav>`;
 function renderContent(v){
   const B=ctB(),pdOnly=B==="pd",one=ctF.c!=="all"&&(B==="all"||pdOnly)?ctF.c:null,fam=ctFam();
   if(!igLoaded&&!igLoading&&db)loadIg();
@@ -1767,10 +1774,39 @@ $("#view").addEventListener("click",e=>{
   const m=e.target.closest("[data-sm]");if(m){const k=+m.dataset.sm;if(!k)snsM=TODAY.slice(0,7);else{const[y,mo]=snsM.split("-").map(Number);const d=new Date(y,mo-1+k,1);snsM=d.getFullYear()+"-"+pad(d.getMonth()+1)}renderView();return}
   if(e.target.closest("[data-splan]")){snsPlan=!snsPlan;try{localStorage.setItem("desk-snsplan",snsPlan?"1":"0")}catch(_){}renderView();return}
   const o=e.target.closest("[data-sopen]");if(o){openItem("sns",o.dataset.sopen);return}
-  if(e.target.closest("[data-muse]")){museLink();return}
+  if(e.target.closest("[data-muse]")){agentLink(MUSE);return}
   if(e.target.closest("[data-igconn]")){if(igStat&&igStat.username)igSync();else igConnect();return}
   const gd=e.target.closest("[data-igday]");if(gd){igDay(gd.dataset.igday);return}
 });
+/* 복쩡이 > 블로그 협찬(coll sponsor): 버드가 desk-bird 함수로 추천을 올리고 신청 상태를 바꿈. st: rec 추천 / go 신청해줘 / applied 신청함 / won 선정 / lost 미선정 / skip 안 함 */
+const spList=(...st)=>[...data.sponsor.values()].filter(x=>st.includes(x.st||"rec")&&!((x.st||"rec")==="rec"&&x.due&&x.due<TODAY));
+const SPST={rec:"추천",go:"신청해줘",applied:"신청함",won:"선정",lost:"미선정",skip:"안 함"};
+let spOld=false;
+function renderSpon(v){
+  const by=(a,b)=>(a.due||"9").localeCompare(b.due||"9")||(b.updated||0)-(a.updated||0),url=u=>/^https?:\/\//.test(u||"")?u:"",q=x=>match(x);
+  const dd=d=>{if(!d)return"";const n=Math.round((new Date(d+"T00:00")-new Date(TODAY+"T00:00"))/864e5);return n<0?"마감":n===0?"오늘":`D-${n}`};
+  const row=(x,btn)=>{const st=x.st||"rec",d=st==="rec"||st==="go"?x.due:st==="won"?x.post:"",near=d&&d>=TODAY&&(new Date(d)-new Date(TODAY))/864e5<=2;
+    return `<article class="sp-r"><div class="tx"><div class="sp-m">${[x.site,x.area,x.cat].filter(Boolean).map(esc).join(" · ")}${d?` <em${near?' class="hot"':""}>${st==="won"?"글 마감":"신청 마감"} ${fmtD(d)} ${dd(d)}</em>`:""}${st==="applied"&&x.appliedAt?` <em>${fmtD(x.appliedAt)} 신청${x.pick?` · 발표 ${fmtD(x.pick)}`:""}</em>`:""}</div><button class="ct-t" data-spedit="${esc(x.id)}"><b>${esc(x.title)||"제목 없음"}</b></button>${x.offer?`<small class="of">${esc(x.offer)}</small>`:""}${x.why?`<small>${esc(x.why)}</small>`:""}${x.need?`<small>조건 · ${esc(x.need)}</small>`:""}${x.note?`<small>버드 메모 · ${esc(x.note)}</small>`:""}</div><div class="sp-b">${url(x.url)?`<a class="btn ghost" href="${esc(x.url)}" target="_blank" rel="noopener">공고 보기</a>`:""}${readOnly?"":btn.map(([to,l,c])=>`<button class="btn${c?" "+c:""}" data-spst="${to}" data-id="${esc(x.id)}">${l}</button>`).join("")}</div></article>`};
+  const box=(t,xs,btn,no)=>`<section class="ct-box"><h4>${t}<small>${xs.length}</small></h4>${xs.map(x=>row(x,typeof btn==="function"?btn(x):btn)).join("")||`<p class="ct-no">${no}</p>`}</section>`;
+  const all=[...data.sponsor.values()].filter(q),L=(...s)=>spList(...s).filter(q).sort(by),now=new Set(spList("rec","go","applied","won").map(x=>x.id)),old=all.filter(x=>!now.has(x.id)).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  v.innerHTML=ctAcct()+box("추천리스트",L("rec"),[["skip","안 할래요","ghost"],["go","신청해줘","pri"]],"아직 추천이 없어요. 버드가 올리면 여기에 보여요.")
+   +(L("go").length?box("신청 맡긴 것",L("go"),[["rec","취소","ghost"],["applied","신청했어요"]],""):"")
+   +box("신청한 것",L("applied"),[["lost","미선정","ghost"],["won","선정됐어요"]],"신청한 협찬이 없어요.")
+   +box("선정된 것",L("won"),x=>data.sns.has(x.snsId)?[["_open","글 열기"]]:[["_post","글 만들기"]],"선정된 협찬이 없어요.")
+   +(old.length?`<details class="ct-fold ct-hold" data-spold${spOld?" open":""}><summary>지난 협찬 ${old.length}</summary>${old.map(x=>`<button class="ct-ch" data-spedit="${esc(x.id)}">${esc(x.title)||"제목 없음"}<small>${x.st&&x.st!=="rec"?SPST[x.st]||"":"마감"}</small></button>`).join("")}</details>`:"")}
+const SPF=[["title","업체·상품"],["site","협찬 사이트"],["url","공고 링크","url"],["cat","분류 (맛집, 숙소, 제품…)"],["area","지역"],["offer","제공 내역"],["due","신청 마감","date"],["post","글 마감","date"],["need","조건"],["why","추천 이유"]];
+function spEdit(id){const x=id?data.sponsor.get(id):{st:"rec"};if(!x)return;
+  const w=igPop(`<h4>${id?"협찬 고치기":"협찬 추가"}<span class="sp"></span><button class="btn ghost" data-igclose aria-label="닫기">✕</button></h4><div class="sp-f">${SPF.map(([k,l,t])=>`<label class="field"><span>${l}</span><input data-k="${k}" type="${t||"text"}" value="${esc(x[k]||"")}"></label>`).join("")}<label class="field"><span>상태</span><select data-k="st">${Object.entries(SPST).map(([k,l])=>`<option value="${k}"${(x.st||"rec")===k?" selected":""}>${l}</option>`).join("")}</select></label></div><div class="ct-lk" style="margin-top:14px">${id?'<button class="btn ghost" data-del>삭제</button>':""}<span class="sp"></span><button class="btn pri" data-ok>저장</button></div>`);
+  w.querySelector("[data-ok]").onclick=()=>{const b={};w.querySelectorAll("[data-k]").forEach(i=>b[i.dataset.k]=i.value.trim());if(!b.title){toast("업체나 상품 이름을 적어주세요");return}
+    if(b.st==="applied"&&!x.appliedAt)b.appliedAt=TODAY;save("sponsor",id||newId(),{...(id?{}:{by:"me"}),...b});w.remove();toast("저장했어요")};
+  let sure=false;const d=w.querySelector("[data-del]");if(d)d.onclick=()=>{if(!sure){sure=true;d.textContent="한 번 더 누르면 삭제";return}w.remove();remove("sponsor",id)}}
+function spSet(id,to){const x=data.sponsor.get(id);if(!x)return;
+  if(to==="_open"){openItem("sns",x.snsId);return}
+  if(to==="_post"){const n=newId();save("sns",n,{...BOARDS.sns.newItem("prep"),brand:"bok",channel:"blog",program:"",topic:x.cat||"협찬",title:x.title,date:"",next:x.post?`${fmtD(x.post)}까지 협찬 글 올리기`:"협찬 글 쓰기",order:Date.now(),docs:{plan:[x.site&&`협찬 사이트: ${x.site}`,x.offer&&`제공: ${x.offer}`,x.need&&`조건: ${x.need}`,x.post&&`글 마감: ${x.post}`,x.url&&`공고: ${x.url}`].filter(Boolean).join("\n")}});save("sponsor",id,{snsId:n});toast("복쩡이 블로그 글에 추가했어요");return}
+  save("sponsor",id,{st:to,...(to==="applied"&&!x.appliedAt?{appliedAt:TODAY}:{})});toast({go:"버드가 신청할 목록에 넣었어요",skip:"안 할 것으로 뺐어요",rec:"추천으로 돌려놨어요",applied:"신청한 것으로 옮겼어요",won:"선정된 것으로 옮겼어요",lost:"미선정으로 옮겼어요"}[to])}
+$("#view").addEventListener("click",e=>{if(tab!=="spon")return;const b=e.target.closest("[data-spst]");if(b){spSet(b.dataset.id,b.dataset.spst);return}const d=e.target.closest("[data-spedit]");if(d&&!readOnly)spEdit(d.dataset.spedit)});
+$("#view").addEventListener("toggle",e=>{if(e.target.dataset&&"spold" in e.target.dataset)spOld=e.target.open},true);
+$("#sub").addEventListener("click",e=>{if(e.target.closest("[data-spadd]"))spEdit();else if(e.target.closest("[data-bird]"))agentLink(BIRD)});
 /* 인스타 연동: 토큰은 Supabase(ig-sync 함수)에만 저장, 달력은 desk_ig_media만 읽음 */
 async function loadIg(){if(!sb)return;igLoading=true;try{
   const[{data:rows},{data:st},{data:fd}]=await Promise.all([sb.from("desk_ig_media").select("id,ts,day,media_type,product_type,caption,permalink,thumb,ad,pinned").order("ts",{ascending:false}).limit(2000),sb.from("desk_ig_status").select("*").maybeSingle(),sb.from("desk_feed").select("id,src,ts,day,title,link,thumb,cat").order("ts",{ascending:false}).limit(300)]);fdM=new Map((fd||[]).map(r=>[r.id,r]));
@@ -1788,22 +1824,36 @@ const MUSE_ASK=`내 콘텐츠 데스크를 커스텀 커넥터로 연결해줘.
 연결되면 도구 목록을 확인하고, list_content로 콘텐츠를 한 번 읽어봐줘.
 그다음 내 스레드(@yooj2_2)에 최근 30일 동안 올린 원글을 찾아서 report_threads_posts로 보내줘. 주소, 올린 시각, 본문이 필요해.
 앞으로는 매일 밤 11시에 그날 스레드에 올린 글을 같은 방법으로 보내줘.`;
-async function museLink(){
-  const w=igPop(`<h4>뮤즈 연결<span class="sp"></span><button class="btn ghost" data-igclose aria-label="닫기">✕</button></h4><p class="ct-upt" data-st>확인하는 중…</p>
-  <ol><li>아래 문구를 복사해서 뮤즈 채팅에 붙여넣기</li><li>뮤즈가 키를 물으면 '키 만들기'로 만든 키 넣기</li></ol>
+const MUSE={name:"뮤즈",sub:"뮤즈가",db:"desk_muse",cols:"created_at,last_used_at,last_threads_at",ask:MUSE_ASK,can:"뮤즈는 콘텐츠와 원고를 볼 수만 있어요.<br>매출, 가계부, 결혼준비, 할 일은 볼 수 없어요."};
+/* 버드 연결: 협찬 목록만 읽고 쓸 수 있는 별도 키(desk_bird) */
+const BIRD={name:"버드",sub:"버드가",db:"desk_bird",cols:"created_at,last_used_at",can:"버드는 블로그 협찬 목록만 보고 고칠 수 있어요.<br>콘텐츠, 매출, 가계부, 결혼준비, 할 일은 볼 수 없어요.",ask:`내 데스크의 '블로그 협찬' 목록을 커스텀 커넥터로 연결해줘.
+
+- 이름: 0202 데스크 협찬
+- 주소: https://dmpfjmcxnvslzsjvhmjh.supabase.co/functions/v1/desk-bird
+- 방식: MCP 서버 (Streamable HTTP)
+- 인증: Authorization 헤더에 Bearer 키. 키는 채팅에 쓰지 않을 테니 보안 입력창으로 물어봐줘.
+
+연결되면 이렇게 해줘.
+1. 내 여행 블로그 '복쩡이의 세계쩡복'에 맞는 협찬을 찾아서 add_sponsors로 추천리스트에 올려줘. 추천 이유와 신청 마감일도 같이 적어줘.
+2. list_sponsors로 '신청해줘'(go) 상태인 것을 확인하고, 그것만 직접 신청해줘.
+3. 신청이 끝나면 update_sponsor로 '신청함'(applied)으로 바꿔줘. 신청이 안 되면 이유를 메모에 남겨줘.
+4. 선정 결과가 나오면 선정(won)이나 미선정(lost)으로 바꾸고, 글 마감일도 적어줘.`};
+async function agentLink(A){
+  const w=igPop(`<h4>${A.name} 연결<span class="sp"></span><button class="btn ghost" data-igclose aria-label="닫기">✕</button></h4><p class="ct-upt" data-st>확인하는 중…</p>
+  <ol><li>아래 문구를 복사해서 ${A.name}한테 붙여넣기</li><li>${A.sub} 키를 물으면 '키 만들기'로 만든 키 넣기</li></ol>
   <div class="ct-lk"><button class="btn" data-ask>문구 복사</button><button class="btn pri" data-key>키 만들기</button><span class="sp"></span><button class="btn ghost" data-off hidden>연결 끊기</button></div>
-  <div data-kb hidden><input type="text" readonly aria-label="뮤즈 연결 키" style="margin-top:12px"><p class="ct-upt" style="margin-top:8px">키를 복사했어요.<br>지금만 보이니 바로 뮤즈에 넣어주세요.</p></div>
-  <p class="ct-upt" style="margin-top:12px">뮤즈는 콘텐츠와 원고를 볼 수만 있어요.<br>매출, 가계부, 결혼준비, 할 일은 볼 수 없어요.</p>`);
+  <div data-kb hidden><input type="text" readonly aria-label="${A.name} 연결 키" style="margin-top:12px"><p class="ct-upt" style="margin-top:8px">키를 복사했어요.<br>지금만 보이니 바로 ${A.name}한테 넣어주세요.</p></div>
+  <p class="ct-upt" style="margin-top:12px">${A.can}</p>`);
   const st=w.querySelector("[data-st]"),off=w.querySelector("[data-off]"),kb=w.querySelector("[data-key]");let has=false,sure=false;
   const when=t=>new Date(t).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"});
   const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(_){return false}};
-  const load=async()=>{const{data:d,error}=await sb.from("desk_muse").select("created_at,last_used_at,last_threads_at").maybeSingle();has=!!d;off.hidden=!has;if(!sure)kb.textContent=has?"키 새로 만들기":"키 만들기";
-    st.textContent=error?"상태를 불러오지 못했어요":!d?"아직 연결 전이에요":!d.last_used_at?"키는 만들었고, 뮤즈가 아직 접속하지 않았어요":`마지막 접속 ${when(d.last_used_at)}${d.last_threads_at?` · 스레드 받은 시각 ${when(d.last_threads_at)}`:""}`};
-  w.querySelector("[data-ask]").onclick=async()=>{toast(await copy(MUSE_ASK)?"문구를 복사했어요":"복사가 안 됐어요")};
+  const load=async()=>{const{data:d,error}=await sb.from(A.db).select(A.cols).maybeSingle();has=!!d;off.hidden=!has;if(!sure)kb.textContent=has?"키 새로 만들기":"키 만들기";
+    st.textContent=error?"상태를 불러오지 못했어요":!d?"아직 연결 전이에요":!d.last_used_at?`키는 만들었고, ${A.sub} 아직 접속하지 않았어요`:`마지막 접속 ${when(d.last_used_at)}${d.last_threads_at?` · 스레드 받은 시각 ${when(d.last_threads_at)}`:""}`};
+  w.querySelector("[data-ask]").onclick=async()=>{toast(await copy(A.ask)?"문구를 복사했어요":"복사가 안 됐어요")};
   kb.onclick=async()=>{if(has&&!sure){sure=true;kb.textContent="한 번 더 누르면 예전 키는 끊겨요";return}sure=false;kb.disabled=true;
-    const{data:k,error}=await sb.rpc("desk_muse_key");kb.disabled=false;if(error||!k){toast("키를 만들지 못했어요");return}
+    const{data:k,error}=await sb.rpc(A.db+"_key");kb.disabled=false;if(error||!k){toast("키를 만들지 못했어요");return}
     const b=w.querySelector("[data-kb]"),i=b.querySelector("input");b.hidden=false;i.value=k;i.onclick=()=>i.select();if(!await copy(k)){b.querySelector("p").textContent="위 키를 길게 눌러 복사해주세요. 지금만 보여요."}load()};
-  off.onclick=async()=>{const{error}=await sb.rpc("desk_muse_off");if(error){toast("끊지 못했어요");return}w.querySelector("[data-kb]").hidden=true;toast("뮤즈 연결을 끊었어요");load()};
+  off.onclick=async()=>{const{error}=await sb.rpc(A.db+"_off");if(error){toast("끊지 못했어요");return}w.querySelector("[data-kb]").hidden=true;toast(`${A.name} 연결을 끊었어요`);load()};
   load()}
 function igConnect(){const w=igPop(`<h4>인스타 연결<span class="sp"></span><button class="btn ghost" data-igclose aria-label="닫기">✕</button></h4>
   <ol><li>Meta 개발자 앱 → Instagram → API setup with Instagram login</li><li>계정 추가 후 <b>Generate token</b> 눌러 나온 토큰 복사</li><li>아래에 붙여넣고 연결</li></ol>
@@ -2633,7 +2683,7 @@ async function loadAll(){
   let all;try{all=await fetchAll()}catch(_){toast("불러오지 못했어요");return}
   applyRows(all);cacheSave(all);fresh=true;if(igLoaded)igMatch();else if(!igLoading)loadIg()}
 function applyRows(all){
-  const m={tasks:new Map(),sales:new Map(),sns:new Map(),ledger:new Map(),journal:new Map(),expense:new Map(),worker:new Map(),program:new Map(),client:new Map(),wedding:new Map(),goals:new Map()};
+  const m={tasks:new Map(),sales:new Map(),sns:new Map(),ledger:new Map(),journal:new Map(),expense:new Map(),worker:new Map(),program:new Map(),client:new Map(),wedding:new Map(),goals:new Map(),sponsor:new Map()};
   all.forEach(r=>{if(m[r.coll])m[r.coll].set(r.id,{...r.data,id:r.id})});
   if(openId&&dirty)m[openColl]=data[openColl];
   Object.assign(data,m);applyCustom();Object.keys(loaded).forEach(k=>loaded[k]=true);render();
