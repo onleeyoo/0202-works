@@ -821,6 +821,7 @@ html:not([data-theme="dark"]) .bottomnav{background:rgba(255,255,255,.85);-webki
 .ct-fh{display:flex;flex-wrap:wrap;align-items:center;gap:0 5px;font-size:11.5px;color:var(--muted);margin-bottom:2px}.ct-fh .plg{margin:0}.ct-fh em{font-style:normal;font-weight:600;color:var(--accent)}
 .ct-box .btn{flex:none}
 .ct-w .tx{flex:1;min-width:0}.ct-w b{display:block;font-size:13px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}.ct-w small{display:block;font-size:11.5px;line-height:1.45;color:var(--muted)}
+.ct-kb{margin-top:-4px}.ct-when i{font-style:normal;font-weight:600;font-size:11px;color:var(--accent);margin-left:4px}a.ct-ch{text-decoration:none}
 .ct-dg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 24px}
 .ct-d{display:flex;gap:12px;padding:8px 0;min-width:0}.ct-d>div{flex:1;min-width:0}.ct-d>img,.ct-pic{flex:none;width:66px;height:84px;border-radius:9px;object-fit:cover;background:var(--col)}
 .ct-pic{display:grid;place-items:center}.ct-pic svg{width:24px;height:24px}
@@ -831,6 +832,7 @@ html:not([data-theme="dark"]) .bottomnav{background:rgba(255,255,255,.85);-webki
 .ct-wg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
 .ct-w{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.ct-w .dt{flex:none;width:38px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .ct-no{margin:6px 0;font-size:12.5px;color:var(--muted)}
+.gd-w{align-items:flex-start}.gd-w .dt{width:62px;padding-top:1px}.gd-w strong{color:var(--fg);font-weight:600}.gd-s{margin:0 0 6px}
 .ct-fold summary{cursor:pointer;font-size:12.5px;font-weight:600;color:var(--muted);padding:4px 0}.ct-hold{margin-top:16px}.ct-hold .ct-ch{margin:6px 6px 0 0;white-space:normal;text-align:left}
 .ct-upt{margin:0 0 10px;font-size:13px;color:var(--muted);word-break:keep-all}.ct-upr{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.ct-upr .plg{margin:0}.ct-upr b{flex:1;font-size:13px}.ct-upr input{border:1px solid var(--line2);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;font-size:13px;padding:6px 8px}
 #jNew{margin-top:16px}
@@ -1486,6 +1488,9 @@ let ctF={c:"all",p:"all"},ctLane="ready",ctMore=new Set(),ctFirstAll=false,ctHol
 try{const l=localStorage.getItem("desk-ctlane");if(CTL.some(z=>z[0]===l))ctLane=l}catch(_){}
 const ctB=()=>tab==="content"?"all":tab;
 const ctNew=col=>{const b=ctB(),pd=b==="all"||b==="pd";return {...BOARDS.sns.newItem(col),brand:pd?"pd":b,channel:pd?(ctF.c==="all"?"reels":ctF.c):"blog",program:pd?(b==="pd"&&PROG[ctF.p]?ctF.p:"other"):"",topic:b==="only"?"결혼준비":""}};
+/* 방향성: 유정PD 콘텐츠를 왜 올리는지로 나눔 (sns.kind) */
+const CTK={plugin:"플러그인 공유",tip:"꿀팁 공유",meme:"밈",talk:"내 이야기",collab:"협업"};
+const kindGuess=(t,prog)=>{t=String(t||"");return /#광고|#협찬|유료광고/.test(t)?"collab":prog&&prog!=="other"||/0202\s?(Transition|Swatch|Lumetri)|플러그인|직접 만든/i.test(t)?"plugin":/밈|#meme/i.test(t)?"meme":/꿀팁|방법|하는 ?법|만드는 ?법|프롬프트|세팅|셋팅/.test(t)?"tip":""};
 const ctCh=x=>brandOf(x)==="pd"?(CH[x.channel]?x.channel:"etc"):"blog";
 const ctLbl=c=>c==="youtube"?"쇼츠":CH[c].label;
 const CTSUF="쇼츠|스레드|릴스|블로그|캐러셀|네이버 클립|유튜브 커뮤니티";
@@ -1573,20 +1578,18 @@ function igMatch(){if(!fresh||!igLoaded||!db||readOnly||openId)return;let n=0;
   const f=fdPairs();
   f.hit.forEach(([x,m])=>{save("sns",x.id,{col:"done",date:m.day,link:m.link,star:false});n++});
   f.reel.forEach(([x,m])=>{save("sns",x.id,{yt:"done",ytDate:m.day,ytLink:m.link});n++});
+  /* 하루 지나도 맞는 카드가 없으면 새 카드로 (같은 글은 늘 같은 id라 두 번 생기지 않음) */
+  let made=0;upLoose().filter(({m})=>m.day<TODAY).forEach(({m,yt})=>{const u=upOf(m),id="up"+u.id.replace(/[^0-9A-Za-z]/g,"");if(data.sns.has(id))return;
+    save("sns",id,{...BOARDS.sns.newItem("done"),brand:u.brand,program:u.brand==="pd"?"other":"",channel:u.ch,topic:u.brand==="only"?"결혼준비":"",title:u.t,date:u.day,link:u.link,order:Date.now(),docs:!m.src||u.ch==="threads"?{caption:u.text||""}:{},...(u.brand==="pd"?{kind:kindGuess(u.text)}:{}),...ytPart(yt)});made++});
+  if(made&&!n)toast(`올라간 글 ${made}개를 새 카드로 만들었어요`);
   if(n)toast(`이미 올라간 콘텐츠 ${n}개를 자동으로 체크했어요`)}
 /* 인스타·유튜브·블로그 게시물을 같은 모양으로 */
-const upOf=m=>m.src?{id:m.id,ch:m.src,brand:fdBrand(m),t:m.src==="threads"?m.title.split("\n")[0].slice(0,60):m.title,day:m.day,link:m.link,text:m.title,thumb:m.thumb}:{id:m.id,ch:igType(m),brand:"pd",t:igTitle(m),day:m.day,link:m.permalink,text:m.caption,thumb:m.thumb};
+const upTitle=m=>{const t=m.src==="threads"?m.title.split("\n")[0].slice(0,60):m.title.replace(/#\S+/g,"").trim(),h=m.src==="blog"?t.split(/\s\|\s|ㅣ/)[0].trim():t;return h.length>=8?h:t||"제목 없음"};
+const upOf=m=>m.src?{id:m.id,ch:m.src,brand:fdBrand(m),t:upTitle(m),day:m.day,link:m.link,text:m.title,thumb:m.thumb}:{id:m.id,ch:igType(m),brand:"pd",t:igTitle(m),day:m.day,link:m.permalink,text:m.caption,thumb:m.thumb};
 const ytPart=m=>m?{yt:"done",ytDate:m.day,ytLink:m.link}:{};
 /* 인스타와 유튜브에 같이 올렸는데 둘 다 카드가 없으면 한 줄로 */
 function upLoose(){const ig=igPairs().loose.map(m=>({m})),f=fdPairs().loose.filter(y=>{if(y.src!=="youtube")return true;const r=ig.find(r=>!r.yt&&igType(r.m)==="reels"&&fdLike(y.title,igBody(r.m.caption)));if(r)r.yt=y;return !r});return [...ig,...f.map(m=>({m}))]}
-function igLink(id){const r=upLoose().find(r=>r.m.id===id);if(!r)return;const u=upOf(r.m),yt=ytPart(r.yt);
-  const cand=r.m.src?ctLive().filter(x=>x.col!=="done"&&ctCh(x)===u.ch&&brandOf(x)===u.brand):igCand(r.m),site={youtube:"유튜브",blog:"블로그",threads:"스레드"}[u.ch]||"인스타";
-  const w=igPop(`<h4>카드 연결<span class="sp"></span><button class="btn ghost" data-igclose aria-label="닫기">✕</button></h4><p class="ct-upt">${esc(u.t)}</p><select class="ct-sel" aria-label="어떤 콘텐츠인지 고르기"><option value="">어떤 콘텐츠예요?</option>${cand.map(x=>`<option value="${esc(x.id)}">${esc(x.title)||"제목 없음"}</option>`).join("")}<option value="__new">목록에 없어요 · 새 카드로 추가</option></select><div class="ct-lk"><a class="btn ghost" href="${esc(u.link)}" target="_blank" rel="noopener">${site}에서 보기</a><span class="sp"></span><button class="btn ghost" data-hide>목록에서 빼기</button></div>`);
-  w.querySelector("select").onchange=e=>{const v=e.target.value;if(!v)return;w.remove();
-    if(v==="__new")create("sns",{...BOARDS.sns.newItem("done"),brand:u.brand,program:"other",channel:u.ch,title:u.t,date:u.day,link:u.link,...yt});
-    else{save("sns",v,{col:"done",date:u.day,link:u.link,star:false,...yt});toast("올린 것으로 옮겼어요")}};
-  w.querySelector("[data-hide]").onclick=()=>{w.remove();ctSkipAdd("ig",id);if(r.yt)ctSkipAdd("ig",r.yt.id)}}
-const igTitle=m=>((m.caption||"").split("\n").find(l=>l.trim())||"인스타 게시물").trim().slice(0,60);
+const igTitle=m=>((m.caption||"").replace(/#(광고|협찬)\s*/g,"").split("\n").find(l=>l.trim())||"인스타 게시물").trim().slice(0,60);
 
 /* 올린 것: 최근에 올린 순서로 썸네일·날짜·채널을 한눈에. 카드가 없는 인스타·유튜브·블로그 글도 같이 보임 */
 const CTDONE=6;
@@ -1596,14 +1599,15 @@ function ctDoneHTML(gs,o){
   const rows=gs.map(g=>{const all=o.all(g),up=all.filter(z=>z.col==="done"),d=up.map(z=>z.date||"").sort().pop()||"",m=up.map(z=>I.get(z.id)).find(Boolean)||up.map(z=>F.get(z.id)).find(Boolean);return {d,g,all,up,m}});
   upLoose().forEach(({m,yt})=>{const u=upOf(m);if(o.keep(u))rows.push({d:u.day,m:u,yt,only:1})});
   rows.sort((a,b)=>b.d.localeCompare(a.d));
-  const more=ctMore.has("done"),show=more?rows:rows.slice(0,CTDONE);
+  const more=ctMore.has("done"),show=more||o.kind?rows:rows.slice(0,CTDONE);
   const pic=(m,c)=>m&&m.thumb?`<img src="${esc(m.thumb)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">`:`<span class="ct-pic">${PLOGO[c]||PLOGO.reels}</span>`;
-  const when=d=>d?`<span class="ct-when">${fmtD(d)}${ctAgo(d)?` <em>${ctAgo(d)}</em>`:""}</span>`:'<span class="ct-when">날짜 없음</span>';
+  const when=(d,k)=>d?`<span class="ct-when">${fmtD(d)}${ctAgo(d)?` <em>${ctAgo(d)}</em>`:""}${CTK[k]?` <i>${CTK[k]}</i>`:""}</span>`:'<span class="ct-when">날짜 없음</span>';
   const ok=(c,d,id)=>`<button class="ct-ch up" ${id}>${ctLogo(c)}${esc(ctLbl(c))}<small>✓ ${d?fmtD(d):"올림"}</small></button>`;
-  const html=show.map(r=>{if(r.only)return `<article class="ct-d">${pic(r.m,r.m.ch)}<div>${when(r.d)}<b>${esc(r.m.t)}</b><div class="ct-chs">${ok(r.m.ch,r.d,`data-iglink="${esc(r.m.id)}"`)}${r.yt?ok("youtube",r.yt.day,`data-iglink="${esc(r.m.id)}"`):""}${readOnly?"":`<button class="ct-up" data-iglink="${esc(r.m.id)}">카드 연결</button>`}</div></div></article>`;
+  const okA=(c,d,u)=>`<a class="ct-ch up" href="${esc(u)}" target="_blank" rel="noopener">${ctLogo(c)}${esc(ctLbl(c))}<small>✓ ${fmtD(d)}</small></a>`;
+  const html=show.map(r=>{if(r.only)return `<article class="ct-d">${pic(r.m,r.m.ch)}<div>${when(r.d)}<b>${esc(r.m.t)}</b><div class="ct-chs">${okA(r.m.ch,r.d,r.m.link)}${r.yt?okA("youtube",r.yt.day,r.yt.link):""}</div></div></article>`;
     const x=r.g[0],id=z=>`data-nopen="sns:${esc(z.id)}"`,yt=r.up.find(z=>z.yt==="done"&&!r.all.some(q=>ctCh(q)==="youtube")),left=r.all.filter(z=>z.col!=="done");
-    return `<article class="ct-d">${pic(r.m,ctCh(x))}<div>${when(r.d)}<button class="ct-t" ${id(x)}><b>${esc(r.all.length>1?ctBase(x.title):x.title)||"제목 없음"}</b></button><div class="ct-chs">${r.up.map(z=>ok(ctCh(z),z.date,id(z))).join("")}${yt?ok("youtube",yt.ytDate,id(yt)):""}${left.map(z=>`<button class="ct-ch off" ${id(z)}>${ctLogo(ctCh(z))}${esc(ctLbl(ctCh(z)))}<small>아직</small></button>`).join("")}</div></div></article>`}).join("");
-  return {n:rows.length,html:`<section class="ct-box ct-dn${ctLane==="done"?" on":""}" aria-label="올린 것"><h4>올린 것<small>${rows.length}</small></h4><div class="ct-dg">${html||`<p class="ct-no">${loaded.sns?"아직 없어요":"불러오는 중…"}</p>`}</div>${rows.length>CTDONE?`<button class="btn ghost" data-ctm="done">${more?"접기":`${rows.length-CTDONE}개 더 보기`}</button>`:""}</section>`}}
+    return `<article class="ct-d">${pic(r.m,ctCh(x))}<div>${when(r.d,(r.g.find(z=>z.kind)||{}).kind)}<button class="ct-t" ${id(x)}><b>${esc(r.all.length>1?ctBase(x.title):x.title)||"제목 없음"}</b></button><div class="ct-chs">${r.up.map(z=>ok(ctCh(z),z.date,id(z))).join("")}${yt?ok("youtube",yt.ytDate,id(yt)):""}${left.map(z=>`<button class="ct-ch off" ${id(z)}>${ctLogo(ctCh(z))}${esc(ctLbl(ctCh(z)))}<small>아직</small></button>`).join("")}</div></div></article>`}).join("");
+  return {n:rows.length,html:`<section class="ct-box ct-dn${ctLane==="done"?" on":""}" aria-label="올린 것"><h4>올린 것<small>${rows.length}</small></h4><div class="ct-dg">${html||`<p class="ct-no">${loaded.sns?"아직 없어요":"불러오는 중…"}</p>`}</div>${rows.length>CTDONE&&!o.kind?`<button class="btn ghost" data-ctm="done">${more?"접기":`${rows.length-CTDONE}개 더 보기`}</button>`:""}</section>`}}
 
 /* 온니유쀼: 결혼준비 일정·후기 포인트에서 글감 가져오기 */
 const wAmt=v=>v.amount?won(v.amount):v.amountTxt||"";
@@ -1615,6 +1619,53 @@ function wIdeas(){
   const ok=rows.filter(free);
   return {now:ok.filter(r=>r.now).sort((a,b)=>b.d.localeCompare(a.d)),soon:ok.filter(r=>!r.now).sort((a,b)=>a.d.localeCompare(b.d)),more:V.filter(v=>!v.d&&["업체 후기","결혼 준비 후기","박람회"].includes(v.x.cat)&&!/후$/.test(v.x.when||"")).map(v=>({id:v.x.id,t:v.x.title,d:"",vs:[v.x]})).filter(free)}}
 let wMoreOpen=false;
+/* 다이렉트 포인트 가이드북 새로고침: desk-guide 함수가 사이트를 읽어 오고, 여기서 저장된 것과 비교해 바뀐 것만 반영. 한 페이지라도 못 읽으면 아무것도 안 바꿈 */
+let gdBusy=false;
+const gdN=s=>String(s||"").replace(/\s/g,"");
+const gdPts=t=>{const h=gdN(t).split("신청가능")[0].replace(/^포인트:/,"");return [...h.matchAll(/([^\d,/]*)([\d,]+)/g)].map(m=>[m[1],+m[2].replace(/,/g,"")]).filter(m=>m[1]>0)};
+const gdFm=n=>n>=10000&&n%1000===0?`${n/10000}만`:n%1000===0?`${n/1000}천`:n.toLocaleString();
+const gdPt=ps=>ps.map(([l,n])=>`${l==="일반"&&ps.length===1?"":l+" "}${n.toLocaleString()}`).join(" / ");
+function gdDiff(old,now){
+  const byH=new Map(old.map(g=>[g.href,g])),seen=new Set(),log=[],items=[],ren={};
+  now.forEach(n=>{seen.add(n.href);const o=byH.get(n.href);
+    if(!o){items.push(n);log.push({t:"new",k:n.cat+">"+n.name,name:n.name,cat:n.cat,to:gdPt(gdPts(n.text))});return}
+    if(gdN(o.text)===gdN(n.text)&&o.name===n.name){items.push(o);return}
+    const g={...o,name:n.name,text:n.text},k=g.cat+">"+g.name;items.push(g);if(o.name!==n.name)ren[o.cat+">"+o.name]=k;
+    const a=gdPts(o.text),b=gdPts(n.text),pt=JSON.stringify(a)!==JSON.stringify(b),had=new Set(o.text.split("\n").map(gdN)),all=gdN(o.text);
+    const lines=n.text.split("\n").filter(l=>!/^(포인트|신청 시 품목명)/.test(l)&&!had.has(gdN(l))&&!all.includes(gdN(l))).map(l=>l.slice(0,160));
+    log.push({t:pt?"pt":"rule",k,name:n.name,cat:g.cat,was:o.name!==n.name?o.name:"",from:pt?gdPt(a):"",to:pt?gdPt(b):"",lines:lines.slice(0,3),a:pt?a:undefined,b:pt?b:undefined})});
+  old.filter(o=>!seen.has(o.href)).forEach(o=>log.push({t:"gone",k:o.cat+">"+o.name,name:o.name,cat:o.cat}));
+  return {items,log,ren}}
+/* 아직 안 받은 포인트 항목의 금액 고치기: 가이드 하나에만 연결돼 있고 적힌 금액이 예전 금액과 같을 때만 */
+function gdAmount(x,c){
+  if(!c.a||!c.b||c.a.length!==c.b.length||c.a.some((p,i)=>p[0]!==c.b[i][0]))return null;
+  if(x.amount)return c.a.length===1&&x.amount===c.a[0][1]?{amount:c.b[0][1]}:null;
+  const m=new Map(c.a.map((p,i)=>[gdFm(p[1]),gdFm(c.b[i][1])]));let hit=0;
+  const t=String(x.amountTxt||"").replace(/[\d,.]+[만천]?/g,w=>m.has(w)?(hit++,m.get(w)):w);
+  return hit===c.a.length?{amountTxt:t}:null}
+async function gdRefresh(){
+  if(gdBusy||readOnly)return;const G=data.wedding.get("guide");if(!G||!(G.items||[]).length){toast("저장된 가이드북이 없어요");return}
+  gdBusy=true;renderView();
+  try{
+    const{data:r,error}=await sb.functions.invoke("desk-guide",{body:{}});if(error)throw error;if(!r.ok)throw new Error(r.error);
+    if(r.items.length<G.items.length*.7)throw new Error("가이드북이 덜 읽혔어요");
+    const{id:_g,...cur}=data.wedding.get("guide"),{items,log,ren}=gdDiff(cur.items,r.items),up=[];
+    wList("v").forEach(x=>{if(!(x.g||[]).length)return;const g=x.g.map(k=>ren[k]||k),b={};if(g.some((k,i)=>k!==x.g[i]))b.g=g;
+      const c=(x.sec==="later"||x.sec==="can")&&!x.done&&log.find(l=>l.t==="pt"&&g.includes(l.k));
+      if(c){const n=g.length===1&&gdAmount(x,c);if(n){Object.assign(b,n);(c.fix=c.fix||[]).push(x.title)}else (c.chk=c.chk||[]).push(x.title)}
+      if(Object.keys(b).length){const{id,...p}=x;up.push([id,{...p,...b,updated:Date.now()}])}});
+    log.forEach(l=>{delete l.a;delete l.b});
+    const body={...cur,items,readAt:Date.now(),...(log.length?{log,logAt:Date.now()}:{})};
+    for(const[id,b]of up){await put("wedding",id,b);data.wedding.set(id,{...b,id})}
+    await put("wedding","guide",body);data.wedding.set("guide",{...body,id:"guide"});
+    toast(log.length?`바뀐 것 ${log.length}개 반영했어요`:"바뀐 게 없어요");
+  }catch(err){toast("가이드북을 읽지 못해서 그대로 뒀어요: "+(err.message||err))}
+  gdBusy=false;renderView()}
+function gdHTML(){
+  const G=data.wedding.get("guide")||{},L=G.log||[],when=t=>new Date(t).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"});
+  const T={pt:"금액 바뀜",rule:"규정 바뀜",new:"새 항목",gone:"없어진 항목"};
+  const row=l=>`<div class="ct-w gd-w"><span class="dt">${T[l.t]}</span><div class="tx"><b>${esc(l.name)}</b>${l.was?`<small>예전 이름 · ${esc(l.was)}</small>`:""}${l.t==="pt"?`<small>${esc(l.from)} → <strong>${esc(l.to)}</strong></small>`:l.to?`<small>${esc(l.to)}</small>`:""}${(l.lines||[]).map(x=>`<small>${esc(x)}</small>`).join("")}${l.fix?`<small>내 목록 금액도 고쳤어요 · ${esc(l.fix.join(", "))}</small>`:""}${l.chk?`<small>금액 직접 확인 필요 · ${esc(l.chk.join(", "))}</small>`:""}</div>${l.t==="gone"?"":`<button class="btn ghost" data-wguide="${esc(l.k)}">전체 보기</button>`}</div>`;
+  return `<section class="ct-box"><h4>다이렉트 포인트 가이드북<span class="sp"></span>${readOnly?"":`<button class="btn" data-gdre ${gdBusy?"disabled":""}>${gdBusy?"읽는 중…":"새로고침"}</button>`}</h4><p class="ct-no gd-s">${G.readAt?`마지막 확인 ${when(G.readAt)}${L.length&&G.logAt===G.readAt?` · 바뀐 것 ${L.length}개`:" · 바뀐 것 없음"}`:"새로고침을 누르면 홈페이지를 읽고 바뀐 포인트와 규정만 반영해요"}</p>${L.length?`${G.logAt!==G.readAt?`<h5>${when(G.logAt)}에 바뀐 것</h5>`:""}${L.map(row).join("")}`:""}</section>`}
 function wIdeasHTML(){
   const o=wIdeas();if(!o.now.length&&!o.soon.length&&!o.more.length)return "";
   const pts=r=>r.vs.map(v=>`${v.title.split(" · ")[0]}${wAmt(v)?` ${wAmt(v)}`:""}`).join(", ");
@@ -1630,7 +1681,7 @@ const ctAcct=()=>`<nav class="ct-acct" aria-label="계정">${[["content","전체
 function renderContent(v){
   const B=ctB(),pdOnly=B==="pd",one=ctF.c!=="all"&&(B==="all"||pdOnly)?ctF.c:null,fam=ctFam();
   if(!igLoaded&&!igLoading&&db)loadIg();
-  const inB=ctLive().filter(x=>(B==="all"||brandOf(x)===B)&&match(x)&&(!pdOnly||ctF.p==="all"||progOf(x)===ctF.p)),ok=x=>!one||ctCh(x)===one,hit=inB.filter(ok);
+  const inB=ctLive().filter(x=>(B==="all"||brandOf(x)===B)&&match(x)&&(!pdOnly||ctF.p==="all"||progOf(x)===ctF.p)),kd=CTK[ctF.k]&&(B==="all"||pdOnly)?ctF.k:null,ok=x=>(!one||ctCh(x)===one)&&(!kd||x.kind===kd&&brandOf(x)==="pd"),hit=inB.filter(ok);
   const stage=x=>(BOARDS.sns.cols.find(c=>c.id===x.col)||{}).label||"";
   const chip=(x,cols)=>{const c=ctCh(x),here=cols.includes(x.col),st=x.col==="done"?`${x.date?fmtD(x.date):"올림"}`:here&&cols.length===1?"":stage(x);
     return `<button class="ct-ch${here?"":" off"}" data-nopen="sns:${esc(x.id)}" title="${esc(x.title)}">${ctLogo(c)}${esc(ctLbl(c))}${st?`<small>${esc(st)}</small>`:""}</button>`};
@@ -1642,11 +1693,12 @@ function renderContent(v){
   const nC=k=>inB.filter(x=>x.col!=="done"&&(k==="all"||ctCh(x)===k)).length;
   const pk=PROGRAMS.filter(([k])=>ctF.p===k||ctLive().some(x=>brandOf(x)==="pd"&&progOf(x)===k));
   const bar=B==="all"||pdOnly?`<div class="ct-bar"><div class="chips" role="group" aria-label="채널">${["all","reels","carousel","threads","youtube","blog","etc"].filter(k=>k!=="etc"||nC(k)||one==="etc").map(k=>`<button class="chip" data-ctc="${k}" aria-pressed="${(one||"all")===k}">${k==="all"?"전체":ctLogo(k)+esc(ctLbl(k))} <small>${nC(k)}</small></button>`).join("")}</div><span class="sp"></span>${pdOnly?`<label class="filter"><select id="ctp" aria-label="프로그램">${[["all","모든 프로그램"],...pk.map(([k,l])=>[k,l]),["other","프로그램 외"]].map(([k,l])=>`<option value="${esc(k)}" ${ctF.p===k?"selected":""}>${esc(l)}</option>`).join("")}</select></label>`:""}</div>`:"";
+  const kBar=B==="all"||pdOnly?`<div class="ct-bar ct-kb"><div class="chips" role="group" aria-label="방향성">${[["","모든 방향"],...Object.entries(CTK)].map(([k,l])=>{const n=k?inB.filter(x=>x.kind===k&&brandOf(x)==="pd"&&(!one||ctCh(x)===one)).length:0;return `<button class="chip" data-ctk="${k}" aria-pressed="${(kd||"")===k}">${l}${k?` <small>${n}</small>`:""}</button>`}).join("")}</div></div>`:"";
   const yq=one==="youtube"?ytQueue().filter(x=>inB.includes(x)&&!fam.get(ctKey(x)).some(z=>ctCh(z)==="youtube")):[];
   const yt=yq.length?`<section class="ct-box"><details class="ct-fold" data-ctd="yt"${ctMore.has("yt")?" open":""}><summary>인스타에만 올린 릴스 ${yq.length} · 쇼츠로도 올릴 수 있어요</summary>${yq.map(x=>`<div class="ct-w"><span class="dt">${x.date?fmtD(x.date):""}</span><div class="tx"><b>${esc(x.title)}</b></div>${readOnly?"":`<button class="btn" data-ytdone="${esc(x.id)}">쇼츠 올림</button><button class="btn ghost" data-ytskip="${esc(x.id)}">안 올림</button>`}</div>`).join("")}</details></section>`:"";
-  const dn=ctDoneHTML(lanes.pop().gs,{all:g=>one?g:fam.get(ctKey(g[0])),keep:u=>(B==="all"||u.brand===B)&&(!one||u.ch===one)&&(!pdOnly||ctF.p==="all")&&(!query||String(u.text||"").toLowerCase().includes(query))});
+  const dn=ctDoneHTML(lanes.pop().gs,{kind:kd,all:g=>one?g:fam.get(ctKey(g[0])),keep:u=>!kd&&(B==="all"||u.brand===B)&&(!one||u.ch===one)&&(!pdOnly||ctF.p==="all")&&(!query||String(u.text||"").toLowerCase().includes(query))});
   const holds=[...data.sns.values()].filter(x=>x.hold&&match(x)&&(B==="all"||brandOf(x)===B));
-  v.innerHTML=ctAcct()+(query?"":B==="only"?wIdeasHTML():"")+bar+(query?"":ctFirstHTML(x=>inB.includes(x)&&ok(x)))+yt+`
+  v.innerHTML=ctAcct()+(query?"":B==="only"?wIdeasHTML()+gdHTML():"")+bar+kBar+(query||kd?"":ctFirstHTML(x=>inB.includes(x)&&ok(x)))+yt+`
   <div class="ct-tabs" role="tablist" aria-label="단계">${lanes.map(n=>`<button role="tab" data-ctl="${n.id}" aria-selected="${ctLane===n.id}">${n.l}<small>${n.gs.length}</small></button>`).join("")}<button role="tab" data-ctl="done" aria-selected="${ctLane==="done"}">올린 것<small>${dn.n}</small></button></div>
   ${dn.html}<div class="ct-g">${lanes.map(n=>{const more=ctMore.has(n.id),show=more?n.gs:n.gs.slice(0,CTMAX);return `<section class="ct-l${ctLane===n.id?" on":""}" aria-label="${n.l}"><h4>${n.l}<small>${n.gs.length}</small></h4>${show.map(g=>card(g,n.cols)).join("")||`<div class="empty-col">${loaded.sns?"없어요":"불러오는 중…"}</div>`}${n.gs.length>CTMAX?`<button class="btn ghost moreb" data-ctm="${n.id}">${more?"접기":`${n.gs.length-CTMAX}개 더 보기`}</button>`:""}</section>`}).join("")}</div>
   ${holds.length?`<details class="ct-fold ct-hold" data-ctd="hold"${ctHoldOpen?" open":""}><summary>보류한 것 ${holds.length}</summary>${holds.map(x=>`<button class="ct-ch" data-nopen="sns:${esc(x.id)}">${ctLogo(ctCh(x))}${esc(x.title)||"제목 없음"}</button>`).join("")}</details>`:""}`;
@@ -1657,6 +1709,8 @@ $("#view").addEventListener("click",e=>{
   if(at("ctprog",k=>{ctF={c:"all",p:k};go("pd");$("#view").scrollTop=0}))return;
   if(!isCt())return;
   at("ctc",k=>{ctF.c=k;renderView()})||
+  at("gdre",()=>gdRefresh())||at("wguide",k=>wGuide(null,k))||
+  at("ctk",k=>{ctF.k=k;if(k)ctLane="done";renderView()})||
   at("ctl",k=>{ctLane=k;try{localStorage.setItem("desk-ctlane",k)}catch(_){}renderView()})||
   at("ctm",k=>{ctMore.has(k)?ctMore.delete(k):ctMore.add(k);renderView()})||
   at("ctfall",()=>{ctFirstAll=!ctFirstAll;renderView()})||
@@ -1664,7 +1718,6 @@ $("#view").addEventListener("click",e=>{
   at("ctstar",k=>{const x=data.sns.get(k);if(x){save("sns",k,{star:!x.star});toast(x.star?"표시를 뺐어요":"먼저 할 것에 올렸어요")}})||
   at("ytdone",k=>{save("sns",k,{yt:"done",ytDate:TODAY});toast("쇼츠 올림으로 표시했어요")})||
   at("ytskip",k=>{save("sns",k,{yt:"skip"});toast("쇼츠엔 안 올리는 걸로 했어요")})||
-  at("iglink",igLink)||
   at("wskip",k=>{ctSkipAdd("w",k);toast("글감에서 뺐어요")})||
   at("wmk",k=>{const r=data.wedding.get(k);if(r)create("sns",{...ctNew("idea"),title:/후기/.test(r.title)?r.title:`${r.title} 후기`,wid:k,next:"초안 작성"})})
 });
@@ -2492,7 +2545,7 @@ function drawDrawer(){
   else if(c==="sns"){x.brand=brandOf(x);if(x.brand!=="pd")x.channel="blog";sub=BRANDS[x.brand].label+" · "+(CH[x.channel]||CH.etc).label;
     x.docs=x.docs||{};const tabs=DOCS_BY[x.channel]||DOCS_BY.etc;if(!tabs.includes(docTab))docTab=tabs[0];
     body=`<div class="nextbox"><label for="nextIn">다음 할 일</label><input id="nextIn" data-k="next" value="${esc(x.next||"")}" placeholder="예: 대본 확정 → 촬영"${readOnly?" disabled":""}></div>
-    <div class="fields">${F("계정","brand","select",{items:Object.entries(BRANDS).map(([k,v])=>[k,v.label])})}${x.brand==="pd"?F("채널","channel","select",{items:Object.entries(CH).map(([k,v])=>[k,v.label])}):F("주제","topic","text",{ph:"마쓰야마, 신혼집, 결혼 준비…"})}${x.brand==="pd"?F("프로그램","program","select",{items:[...PROGRAMS.filter(([k])=>!isDead(k)||x.program===k).map(([k,l])=>[k,l]),["other","그 외 콘텐츠·아이디어"],["__new","＋ 새 프로젝트 추가…"]]}):""}${x.brand==="pd"?F("주제","topic","text",{ph:"AI 활용, 채널 이야기, 힉스필드…"}):""}
+    <div class="fields">${F("계정","brand","select",{items:Object.entries(BRANDS).map(([k,v])=>[k,v.label])})}${x.brand==="pd"?F("채널","channel","select",{items:Object.entries(CH).map(([k,v])=>[k,v.label])}):F("주제","topic","text",{ph:"마쓰야마, 신혼집, 결혼 준비…"})}${x.brand==="pd"?F("프로그램","program","select",{items:[...PROGRAMS.filter(([k])=>!isDead(k)||x.program===k).map(([k,l])=>[k,l]),["other","그 외 콘텐츠·아이디어"],["__new","＋ 새 프로젝트 추가…"]]}):""}${x.brand==="pd"?F("방향성","kind","select",{items:[["","정하지 않음"],...Object.entries(CTK)]})+F("주제","topic","text",{ph:"AI 활용, 채널 이야기, 힉스필드…"}):""}
     ${F(x.col==="done"?"업로드일":"업로드 예정일","date","date")}${F("댓글 키워드 (DM)","dm","text",{ph:"예: 카메라"})}
     ${F("링크","link","url",{ph:"https://"})}${F("성과","result","text",{ph:"조회 9.3만 · 저장 456"})}
     ${x.channel==="reels"?`${F("유튜브 쇼츠","yt","select",{items:[["","아직 안 올림"],["done","올림"],["skip","유튜브엔 안 올림"]]})}${x.yt==="done"?`${F("유튜브 올린 날","ytDate","date")}${F("유튜브 링크","ytLink","url",{ph:"https://youtube.com/shorts/…"})}`:""}`:""}</div>
@@ -2562,7 +2615,9 @@ async function create(coll,item){
   const id=newId();data[coll].set(id,{...body,id});render();
   try{await put(coll,id,body);toast(coll==="tasks"||coll==="sns"?"추가했어요":"기록했어요")}catch(e){data[coll].delete(id);render();handleWriteErr(e)}
 }
-async function remove(coll,id){if(!db)return;const prev=data[coll].get(id);data[coll].delete(id);render();
+async function remove(coll,id){if(!db)return;const prev=data[coll].get(id);
+  if(coll==="sns"&&prev&&prev.col==="done"){const L=(prev.link||"")+" "+(prev.ytLink||"");[...igM.values()].filter(m=>igCode(m.permalink)&&L.includes(igCode(m.permalink))).concat([...fdM.values()].filter(m=>L.includes(m.id.slice(3)))).forEach(m=>ctSkipAdd("ig",m.id))}
+  data[coll].delete(id);render();
   const{error}=await sb.from("desk_items").delete().match({user_id:uid,coll,id});
   if(error){if(prev)data[coll].set(id,prev);render();handleWriteErr(error)}else toast("삭제했어요")}
 function handleWriteErr(e){console.warn(e);toast(navigator.onLine?"저장하지 못했어요. 새로고침 후 다시 해주세요":"인터넷 연결이 끊겨서 저장하지 못했어요")}
