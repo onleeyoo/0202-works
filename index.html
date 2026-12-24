@@ -1546,16 +1546,16 @@ const igBody=t=>String(t||"").replace(/\s+/g," ").slice(0,160);
 function igSame(x,m){const q=String(m.caption||"").replace(/[“”‘’「」『』"'`]/g,'"').toLowerCase();
   if(String(x.dm||"").split(/[,/·]/).map(s=>s.trim().toLowerCase()).some(k=>k&&q.includes(`"${k}"`)))return true;
   const a=flBig(igBody((x.docs||{}).caption)),b=flBig(igBody(m.caption));if(a.size<20||b.size<20)return false;let n=0;a.forEach(k=>{if(b.has(k))n++});return n/Math.min(a.size,b.size)>=.7}
-/* 유튜브·블로그 새 글(desk_feed)과 카드 짝짓기: 링크 → 제목이 거의 같은 것 → 같은 날 → 하루 차이.
+/* 유튜브·블로그·스레드 새 글(desk_feed, 스레드는 뮤즈가 desk-muse 함수로 보냄)과 카드 짝짓기: 링크 → 제목이 거의 같은 것 → 같은 날 → 하루 차이.
    hit = 아직 완료가 아닌 카드 하나와 맞은 것, reel = 쇼츠로도 올라간 릴스, loose = 맞는 카드가 없는 것 */
 let fdM=new Map();
-const fdBrand=m=>m.src==="youtube"||/^유정PD/.test(m.cat||"")?"pd":/결혼/.test(m.cat||"")?"only":"bok";
+const fdBrand=m=>m.src!=="blog"||/^유정PD/.test(m.cat||"")?"pd":/결혼/.test(m.cat||"")?"only":"bok";
 const fdLike=(a,b)=>{const A=flBig(String(a||"").replace(/#\S+/g,"")),B=flBig(String(b||"").replace(/#\S+/g,""));if(Math.min(A.size,B.size)<8)return false;let n=0;A.forEach(k=>{if(B.has(k))n++});return n/Math.min(A.size,B.size)>=.7};
 const fdHead=t=>(String(t||"").split("\n").map(l=>l.replace(/^\(?제목\)?\s*:?\s*/,"").trim()).find(Boolean))||"";
 function fdPairs(){
   const from=dPlus(TODAY,-30),skip=ctSkip("ig"),on=new Map(),hit=[],reel=[],loose=[],used=new Set(),ig=igPairs().on,fam=ctFam(),all=[...data.sns.values()];
   const sibs=x=>(fam.get(ctKey(x))||[]),caps=x=>[igBody((x.docs||{}).caption),ig.has(x.id)?igBody(ig.get(x.id).caption):""];
-  const texts=x=>{const d=x.docs||{};return [ctBase(x.title),fdHead(ctCh(x)==="blog"?d.blog:d.caption),...(ctCh(x)==="youtube"?sibs(x).filter(z=>ctCh(z)==="reels").flatMap(caps):[])]};
+  const texts=x=>{const d=x.docs||{};return [ctBase(x.title),fdHead(ctCh(x)==="blog"?d.blog:d.caption),...(ctCh(x)==="threads"?[igBody(d.caption),igBody(d.plan)]:[]),...(ctCh(x)==="youtube"?sibs(x).filter(z=>ctCh(z)==="reels").flatMap(caps):[])]};
   const key=m=>m.id.slice(3),same=(x,m)=>ctCh(x)===m.src&&brandOf(x)===fdBrand(m),like=(x,m)=>texts(x).some(t=>fdLike(t,m.title)),free=x=>!used.has(x.id);
   const take=(x,m)=>{used.add(x.id);on.set(x.id,m)};
   let left=[...fdM.values()].filter(m=>{const x=all.find(x=>String(x.link||"").includes(key(m))||String(x.ytLink||"").includes(key(m)));if(x)take(x,m);return !x});
@@ -1575,12 +1575,12 @@ function igMatch(){if(!fresh||!igLoaded||!db||readOnly||openId)return;let n=0;
   f.reel.forEach(([x,m])=>{save("sns",x.id,{yt:"done",ytDate:m.day,ytLink:m.link});n++});
   if(n)toast(`이미 올라간 콘텐츠 ${n}개를 자동으로 체크했어요`)}
 /* 인스타·유튜브·블로그 게시물을 같은 모양으로 */
-const upOf=m=>m.src?{id:m.id,ch:m.src,brand:fdBrand(m),t:m.title,day:m.day,link:m.link,text:m.title,thumb:m.thumb}:{id:m.id,ch:igType(m),brand:"pd",t:igTitle(m),day:m.day,link:m.permalink,text:m.caption,thumb:m.thumb};
+const upOf=m=>m.src?{id:m.id,ch:m.src,brand:fdBrand(m),t:m.src==="threads"?m.title.split("\n")[0].slice(0,60):m.title,day:m.day,link:m.link,text:m.title,thumb:m.thumb}:{id:m.id,ch:igType(m),brand:"pd",t:igTitle(m),day:m.day,link:m.permalink,text:m.caption,thumb:m.thumb};
 const ytPart=m=>m?{yt:"done",ytDate:m.day,ytLink:m.link}:{};
 /* 인스타와 유튜브에 같이 올렸는데 둘 다 카드가 없으면 한 줄로 */
 function upLoose(){const ig=igPairs().loose.map(m=>({m})),f=fdPairs().loose.filter(y=>{if(y.src!=="youtube")return true;const r=ig.find(r=>!r.yt&&igType(r.m)==="reels"&&fdLike(y.title,igBody(r.m.caption)));if(r)r.yt=y;return !r});return [...ig,...f.map(m=>({m}))]}
 function igLink(id){const r=upLoose().find(r=>r.m.id===id);if(!r)return;const u=upOf(r.m),yt=ytPart(r.yt);
-  const cand=r.m.src?ctLive().filter(x=>x.col!=="done"&&ctCh(x)===u.ch&&brandOf(x)===u.brand):igCand(r.m),site={youtube:"유튜브",blog:"블로그"}[u.ch]||"인스타";
+  const cand=r.m.src?ctLive().filter(x=>x.col!=="done"&&ctCh(x)===u.ch&&brandOf(x)===u.brand):igCand(r.m),site={youtube:"유튜브",blog:"블로그",threads:"스레드"}[u.ch]||"인스타";
   const w=igPop(`<h4>카드 연결<span class="sp"></span><button class="btn ghost" data-igclose aria-label="닫기">✕</button></h4><p class="ct-upt">${esc(u.t)}</p><select class="ct-sel" aria-label="어떤 콘텐츠인지 고르기"><option value="">어떤 콘텐츠예요?</option>${cand.map(x=>`<option value="${esc(x.id)}">${esc(x.title)||"제목 없음"}</option>`).join("")}<option value="__new">목록에 없어요 · 새 카드로 추가</option></select><div class="ct-lk"><a class="btn ghost" href="${esc(u.link)}" target="_blank" rel="noopener">${site}에서 보기</a><span class="sp"></span><button class="btn ghost" data-hide>목록에서 빼기</button></div>`);
   w.querySelector("select").onchange=e=>{const v=e.target.value;if(!v)return;w.remove();
     if(v==="__new")create("sns",{...BOARDS.sns.newItem("done"),brand:u.brand,program:"other",channel:u.ch,title:u.t,date:u.day,link:u.link,...yt});
@@ -1702,7 +1702,7 @@ function renderSnsCal(v){
   const cnt={};inM.forEach(e=>{const k=e.b==="pd"?e.ch:e.b;cnt[k]=(cnt[k]||0)+1});
   const lab=k=>k==="insta"?"인스타":CH[k]?CH[k].label:BRANDS[k]?BRANDS[k].label:k;
   const chip=e=>{const lg=PLOGO[e.ch]||"";const c=CH[e.ch]||CH.etc;return `<button class="sce${e.done?"":" plan"}" style="${tintStyle(c.t)}" data-sopen="${esc(e.x.id)}" title="${esc(`[${BRANDS[e.b].label} · ${e.yt?"쇼츠":c.label}] ${e.x.title||""}${e.done?"":" (예정)"}`)}">${lg?`<span class="plg">${lg}</span>`:""}<i>${esc(e.b==="pd"?(e.yt?"쇼츠":c.label):BSHORT[e.b])}</i>${esc(e.x.title)||"제목 없음"}</button>`};
-  v.innerHTML=`<div class="scbar"><button class="btn ghost" data-sm="-1" aria-label="이전 달">‹</button><b class="calm">${y}년 ${mo}월</b><button class="btn ghost" data-sm="1" aria-label="다음 달">›</button><button class="btn" data-sm="0">오늘</button><button class="chip" data-splan aria-pressed="${snsPlan}">예정도 보기</button>${chSel(true)}${readOnly?"":`<button class="chip" data-igconn title="${esc(igStat&&igStat.last_error?"마지막 오류: "+igStat.last_error:"인스타 게시물을 달력에 자동으로 불러와요")}">${igStat&&igStat.username?`${igStat.last_error?"⚠ ":""}@${esc(igStat.username)} · 새로고침`:"인스타 연결"}</button>`}<span class="sp"></span><span class="scsum">이번 달 올린 것 <b>${inM.length}</b>${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,n])=>` · ${esc(lab(k))} ${n}`).join("")}</span></div>
+  v.innerHTML=`<div class="scbar"><button class="btn ghost" data-sm="-1" aria-label="이전 달">‹</button><b class="calm">${y}년 ${mo}월</b><button class="btn ghost" data-sm="1" aria-label="다음 달">›</button><button class="btn" data-sm="0">오늘</button><button class="chip" data-splan aria-pressed="${snsPlan}">예정도 보기</button>${chSel(true)}${readOnly?"":`<button class="chip" data-muse>뮤즈 연결</button><button class="chip" data-igconn title="${esc(igStat&&igStat.last_error?"마지막 오류: "+igStat.last_error:"인스타 게시물을 달력에 자동으로 불러와요")}">${igStat&&igStat.username?`${igStat.last_error?"⚠ ":""}@${esc(igStat.username)} · 새로고침`:"인스타 연결"}</button>`}<span class="sp"></span><span class="scsum">이번 달 올린 것 <b>${inM.length}</b>${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,n])=>` · ${esc(lab(k))} ${n}`).join("")}</span></div>
   <div class="cal scal" role="grid" aria-label="${y}년 ${mo}월 업로드 달력"><div class="cal-w">${"일월화수목금토".split("").map((w,i)=>`<span class="${i===0?"sun":i===6?"sat":""}">${w}</span>`).join("")}</div>
   <div class="cal-g scg">${days.map(d=>{const k=iso(d),a=by[k]||[],out=d.getMonth()!==mo-1;
     const g=igBy[k];if(g&&g.length){const ad=g.some(m=>m.ad),pin=g.some(m=>m.pinned);
@@ -1714,6 +1714,7 @@ $("#view").addEventListener("click",e=>{
   const m=e.target.closest("[data-sm]");if(m){const k=+m.dataset.sm;if(!k)snsM=TODAY.slice(0,7);else{const[y,mo]=snsM.split("-").map(Number);const d=new Date(y,mo-1+k,1);snsM=d.getFullYear()+"-"+pad(d.getMonth()+1)}renderView();return}
   if(e.target.closest("[data-splan]")){snsPlan=!snsPlan;try{localStorage.setItem("desk-snsplan",snsPlan?"1":"0")}catch(_){}renderView();return}
   const o=e.target.closest("[data-sopen]");if(o){openItem("sns",o.dataset.sopen);return}
+  if(e.target.closest("[data-muse]")){museLink();return}
   if(e.target.closest("[data-igconn]")){if(igStat&&igStat.username)igSync();else igConnect();return}
   const gd=e.target.closest("[data-igday]");if(gd){igDay(gd.dataset.igday);return}
 });
@@ -1723,6 +1724,34 @@ async function loadIg(){if(!sb)return;igLoading=true;try{
   igM=new Map((rows||[]).map(r=>[r.id,r]));igStat=st||null}catch(_){}igLoading=false;igLoaded=true;igMatch();if(isCt()||onCal())renderView()}
 async function igSync(full){toast("인스타 불러오는 중…");try{const{data:r,error}=await sb.functions.invoke("ig-sync",{body:{full:!!full}});if(error)throw error;if(!r.ok)throw new Error(r.error);toast(r.added?`새 게시물 ${r.added}개 불러왔어요`:"최신 상태예요")}catch(err){toast("불러오기 실패: "+(err.message||err))}igLoaded=false;loadIg()}
 function igPop(html){const w=document.createElement("div");w.className="igpop";w.innerHTML=`<div role="dialog" aria-modal="true">${html}</div>`;w.addEventListener("click",e=>{if(e.target===w||e.target.closest("[data-igclose]"))w.remove()});document.body.appendChild(w);return w}
+/* 뮤즈(Meta AI) 연결: 키는 만들 때 한 번만 보이고 서버에는 해시만 저장(desk_muse). 뮤즈는 콘텐츠 보기 + 스레드 올린 글 알리기만 가능 */
+const MUSE_ASK=`내 콘텐츠 데스크를 커스텀 커넥터로 연결해줘.
+
+- 이름: 0202 데스크
+- 주소: https://dmpfjmcxnvslzsjvhmjh.supabase.co/functions/v1/desk-muse
+- 방식: MCP 서버 (Streamable HTTP)
+- 인증: Authorization 헤더에 Bearer 키. 키는 채팅에 쓰지 않을 테니 보안 입력창으로 물어봐줘.
+
+연결되면 도구 목록을 확인하고, list_content로 콘텐츠를 한 번 읽어봐줘.
+그다음 내 스레드(@yooj2_2)에 최근 30일 동안 올린 원글을 찾아서 report_threads_posts로 보내줘. 주소, 올린 시각, 본문이 필요해.
+앞으로는 매일 밤 11시에 그날 스레드에 올린 글을 같은 방법으로 보내줘.`;
+async function museLink(){
+  const w=igPop(`<h4>뮤즈 연결<span class="sp"></span><button class="btn ghost" data-igclose aria-label="닫기">✕</button></h4><p class="ct-upt" data-st>확인하는 중…</p>
+  <ol><li>아래 문구를 복사해서 뮤즈 채팅에 붙여넣기</li><li>뮤즈가 키를 물으면 '키 만들기'로 만든 키 넣기</li></ol>
+  <div class="ct-lk"><button class="btn" data-ask>문구 복사</button><button class="btn pri" data-key>키 만들기</button><span class="sp"></span><button class="btn ghost" data-off hidden>연결 끊기</button></div>
+  <div data-kb hidden><input type="text" readonly aria-label="뮤즈 연결 키" style="margin-top:12px"><p class="ct-upt" style="margin-top:8px">키를 복사했어요.<br>지금만 보이니 바로 뮤즈에 넣어주세요.</p></div>
+  <p class="ct-upt" style="margin-top:12px">뮤즈는 콘텐츠와 원고를 볼 수만 있어요.<br>매출, 가계부, 결혼준비, 할 일은 볼 수 없어요.</p>`);
+  const st=w.querySelector("[data-st]"),off=w.querySelector("[data-off]"),kb=w.querySelector("[data-key]");let has=false,sure=false;
+  const when=t=>new Date(t).toLocaleString("ko-KR",{timeZone:"Asia/Seoul",month:"numeric",day:"numeric",hour:"numeric",minute:"2-digit"});
+  const copy=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(_){return false}};
+  const load=async()=>{const{data:d,error}=await sb.from("desk_muse").select("created_at,last_used_at,last_threads_at").maybeSingle();has=!!d;off.hidden=!has;if(!sure)kb.textContent=has?"키 새로 만들기":"키 만들기";
+    st.textContent=error?"상태를 불러오지 못했어요":!d?"아직 연결 전이에요":!d.last_used_at?"키는 만들었고, 뮤즈가 아직 접속하지 않았어요":`마지막 접속 ${when(d.last_used_at)}${d.last_threads_at?` · 스레드 받은 시각 ${when(d.last_threads_at)}`:""}`};
+  w.querySelector("[data-ask]").onclick=async()=>{toast(await copy(MUSE_ASK)?"문구를 복사했어요":"복사가 안 됐어요")};
+  kb.onclick=async()=>{if(has&&!sure){sure=true;kb.textContent="한 번 더 누르면 예전 키는 끊겨요";return}sure=false;kb.disabled=true;
+    const{data:k,error}=await sb.rpc("desk_muse_key");kb.disabled=false;if(error||!k){toast("키를 만들지 못했어요");return}
+    const b=w.querySelector("[data-kb]"),i=b.querySelector("input");b.hidden=false;i.value=k;i.onclick=()=>i.select();if(!await copy(k)){b.querySelector("p").textContent="위 키를 길게 눌러 복사해주세요. 지금만 보여요."}load()};
+  off.onclick=async()=>{const{error}=await sb.rpc("desk_muse_off");if(error){toast("끊지 못했어요");return}w.querySelector("[data-kb]").hidden=true;toast("뮤즈 연결을 끊었어요");load()};
+  load()}
 function igConnect(){const w=igPop(`<h4>인스타 연결<span class="sp"></span><button class="btn ghost" data-igclose aria-label="닫기">✕</button></h4>
   <ol><li>Meta 개발자 앱 → Instagram → API setup with Instagram login</li><li>계정 추가 후 <b>Generate token</b> 눌러 나온 토큰 복사</li><li>아래에 붙여넣고 연결</li></ol>
   <input type="text" id="igTok" placeholder="IGAA… 로 시작하는 토큰" autocomplete="off"><div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn pri" id="igGo">연결</button></div>`);
