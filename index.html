@@ -815,7 +815,7 @@ html:not([data-theme="dark"]) .bottomnav{background:rgba(255,255,255,.85);-webki
 .ct-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px;word-break:keep-all}
 .ct-box h4{margin:0 0 6px;font-size:14px;font-weight:700;display:flex;align-items:center}.ct-box h4 small{margin-left:6px;font-size:12px;font-weight:500;color:var(--muted)}.ct-box h4 .sp{flex:1}
 .ct-box h5{margin:6px 0 2px;font-size:12px;font-weight:600;color:var(--muted)}
-.ct-first{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}.ct-first li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.ct-first li:nth-child(-n+2){border-top:0}
+.ct-first{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}.ct-first .ct-pri{align-self:center}.ct-first li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.ct-first li:nth-child(-n+2){border-top:0}
 .ct-ft{flex:1;min-width:0;border:0;background:none;padding:0;text-align:left;font:inherit;color:var(--fg);cursor:pointer}.ct-ft b{display:block;font-size:13.5px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}.ct-ft:hover b{color:var(--accent)}
 .ct-ft small{display:block;font-size:12px;line-height:1.45;color:var(--muted)}
 .ct-fh{display:flex;flex-wrap:wrap;align-items:center;gap:0 5px;font-size:11.5px;color:var(--muted);margin-bottom:2px}.ct-fh .plg{margin:0}.ct-fh em{font-style:normal;font-weight:600;color:var(--accent)}
@@ -831,16 +831,17 @@ html:not([data-theme="dark"]) .bottomnav{background:rgba(255,255,255,.85);-webki
 .ct-sel{width:100%;border:1px solid var(--line2);border-radius:8px;background:var(--card);color:var(--fg);font:inherit;font-size:13px;padding:8px 10px}.ct-lk{display:flex;gap:6px;margin-top:10px}.ct-lk .sp{flex:1}
 .ct-wg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
 .ct-w{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}.ct-w .dt{flex:none;width:38px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ct-pri{flex:none;appearance:none;-webkit-appearance:none;border:1px solid var(--line2);border-radius:7px;background:var(--card);color:var(--muted);font:inherit;font-size:11.5px;font-weight:600;line-height:1.3;width:48px;padding:4px 0;text-align:center;text-align-last:center;cursor:pointer}.ct-pri.p1{background:var(--accent);border-color:var(--accent);color:#fff}.ct-pri.p2{border-color:var(--accent);color:var(--accent)}.ct-pri.p3{color:var(--fg)}.ct-pri option{background:var(--card);color:var(--fg)}
 .ck{max-width:1080px;margin-bottom:26px}.ck-g{display:grid;gap:14px}.ck-g h5 small{margin-left:5px;font-weight:500}.ck-q{margin:4px 0 16px;font-size:14px;line-height:1.6;word-break:keep-all}
 .ck-r{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.ck-r .tx{flex:1;min-width:0}.ck-r b{display:block;font-size:13.5px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}.ck-r small{display:block;font-size:12px;line-height:1.45;color:var(--muted)}.ck-r .bt{display:flex;align-items:center;gap:4px;flex:none}
 .ck-x{border:0;background:none;color:var(--muted);font:inherit;font-size:12px;padding:8px;cursor:pointer}.ck-x:hover{color:var(--fg)}
 .ct-kg+.ct-kg{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}.ct-kg .ct-when i{display:none}.ct-g+.ct-dn{margin-top:14px}.ct-kg h5{display:flex;align-items:center;font-size:13px;color:var(--fg)}.ct-kg h5 small{margin-left:6px;font-size:12px;font-weight:500;color:var(--muted)}
-.ct-tr{display:grid;grid-template-columns:30px minmax(0,1fr) 72px 250px 92px 64px;gap:0 14px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+.ct-tr{display:grid;grid-template-columns:48px minmax(0,1fr) 72px 250px 92px 64px;gap:0 14px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
 .ct-tr .s{display:grid;place-items:center}.ct-tr .s img{width:30px;height:38px;border-radius:6px;object-fit:cover}.ct-tr .ct-t{text-decoration:none}.ct-tr .ct-t span{-webkit-line-clamp:1;margin-top:2px}.ct-tr .ct-chs{margin:0}.ct-tr .d{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.ct-tr .late{color:var(--red-ink);font-weight:600}
 .ct-ac{border:0;background:none;padding:0;font:inherit;color:var(--fg);cursor:pointer;white-space:nowrap}.ct-ac:hover{color:var(--accent);text-decoration:underline}
 .ct-th{border-top:0;padding:0 0 8px;font-size:12px;font-weight:600}.ct-tb h4{margin:0;padding:14px 0 8px;border-top:1px solid var(--line)}.ct-tb h4+*{border-top:0}
-@media (max-width:1180px){.ct-tr{grid-template-columns:30px minmax(0,1fr) 62px 180px 78px 48px;gap:0 10px}}
-@media (max-width:700px){.ct-tr{display:flex;flex-wrap:wrap;gap:6px 10px;padding:11px 0}.ct-tr .t{flex:1 1 calc(100% - 50px);min-width:0}.ct-tr .s{width:30px}.ct-tr .s:empty{display:none}.ct-tr .s:empty+.t{flex-basis:100%}.ct-tb .ct-th{display:none}.ct-tr .c{order:5;flex:1 1 100%}.ct-tr .none{display:none}.ct-tr .d{margin-left:auto}.ct-tb h4:first-of-type{border-top:0;padding-top:0}}
+@media (max-width:1180px){.ct-tr{grid-template-columns:48px minmax(0,1fr) 62px 180px 78px 48px;gap:0 10px}}
+@media (max-width:700px){.ct-tr{display:flex;flex-wrap:wrap;gap:6px 10px;padding:11px 0}.ct-tr .t{flex:1 1 calc(100% - 68px);min-width:0}.ct-tr .s{width:48px}.ct-pri{width:52px;padding:7px 0}.ct-tr .s:empty{display:none}.ct-tr .s:empty+.t{flex-basis:100%}.ct-tb .ct-th{display:none}.ct-tr .c{order:5;flex:1 1 100%}.ct-tr .none{display:none}.ct-tr .d{margin-left:auto}.ct-tb h4:first-of-type{border-top:0;padding-top:0}}
 .ct-no{margin:6px 0;font-size:12.5px;color:var(--muted)}
 .sp-r{display:flex;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}.sp-r .tx{flex:1;min-width:0}.sp-r .ct-t b{font-size:14px;line-height:1.45;overflow-wrap:anywhere}.sp-r small{display:block;font-size:12px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}.sp-r small.of{color:var(--fg)}
 .sp-m{font-size:12px;color:var(--muted);line-height:1.5}.sp-m em{font-style:normal;margin-left:4px;white-space:nowrap}.sp-m em.hot{color:var(--red-ink);font-weight:600}.sp-b{display:flex;gap:6px;flex:none}.sp-b .btn{white-space:nowrap}.sp-f{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-height:60vh;overflow:auto;padding:2px}.sp-f .field{margin:0}
@@ -1559,21 +1560,24 @@ function ctFirst(ok){
     const done=x.col==="done",nd=dateIn(x.next),ds=[done?"":x.date,done?"":due.get(x.id),nd].filter(Boolean).sort(),d=ds[0],n=d?dayDiff(TODAY,d):null;
     if(done){if(n===null||n<-1||n>7)return}
     const urgent=n!==null&&n>=-14&&n<=7;
-    if(!done&&!x.star&&!urgent&&CTWAIT.test(x.next||""))return;
+    if(!done&&priOf(x)!==1&&!urgent&&CTWAIT.test(x.next||""))return;
     const up=x.col==="upload",sib=up?fam.get(ctKey(x)).find(z=>z.col==="done"):null;
     let s=0,why="";
-    if(x.star){s=1000;why="먼저 하기로 표시한 것"}
+    const pr=priOf(x);if(pr===1){s=1000;why="1순위"}else if(pr===2)s=250;
     if(urgent){s+=900-Math.max(n,-3)*10;why=n<0?`${-n}일 지났어요`:n===0?"오늘까지":n===1?"내일까지":`${n}일 남음`}
     else if(sib){s+=700;why=`${ctLbl(ctCh(sib))}${sib.date?` ${fmtD(sib.date)}에`:"는"} 올렸어요`}
-    else if(up){s+=600;why="올리기만 하면 돼요"}
+    else if(up){s+=600;why=why||"올리기만 하면 돼요"}
     else if(x.col==="review"){s+=400;why=why||"확인만 남았어요"}
     else if(x.col==="make"){s+=300;why=why||"만드는 중"}
     else if(x.col==="prep"&&x.next){s+=200;why=why||"기획 중"}
+    if(s&&!why)why="2순위";
     if(s)rows.push({x,s,why})});
   rows.sort((a,b)=>b.s-a.s||(a.x.order??0)-(b.x.order??0));
   const m=new Map();rows.forEach(r=>{const k=ctKey(r.x)+(r.x.col==="upload"?"|up":"|"+r.x.id);m.has(k)?m.get(k).xs.push(r.x):m.set(k,{...r,xs:[r.x]})});
   return [...m.values()]}
-const ctStar=x=>readOnly?"":`<button class="ct-star" data-ctstar="${esc(x.id)}" aria-pressed="${!!x.star}" aria-label="먼저 할 것으로 표시" title="먼저 할 것으로 표시">${x.star?"★":"☆"}</button>`;
+/* 순위(pri 1~3): 직접 고르거나 클로드가 제안. 예전 ☆ 표시(star)는 1순위로 봄 */
+const priOf=x=>+x.pri||(x.star?1:0);
+const ctStar=x=>{const p=priOf(x);return readOnly?"":`<select class="ct-pri p${p}" data-ctpri="${esc(x.id)}" aria-label="순위">${[["","순위"],["1","1순위"],["2","2순위"],["3","3순위"]].map(([k,l])=>`<option value="${k}"${(+k||0)===p?" selected":""}>${l}</option>`).join("")}</select>`};
 function ctFirstHTML(ok){
   const all=ctFirst(ok);if(!all.length)return "";const show=ctFirstAll?all:all.slice(0,4);
   return `<section class="ct-box"><h4>먼저 할 것</h4><ol class="ct-first">${show.map(r=>{const x=r.x,up=r.xs.filter(z=>z.col==="upload");return `<li><button class="ct-ft" data-nopen="sns:${esc(x.id)}"><span class="ct-fh">${r.xs.map(z=>ctLogo(ctCh(z))+esc(ctLbl(ctCh(z)))).join(" ")}<em>${esc(r.why)}</em></span><b>${esc(r.xs.length>1?ctBase(x.title):x.title)||"제목 없음"}</b>${x.next?`<small>${esc(x.next)}</small>`:""}</button>${ctStar(x)}${up.length&&!readOnly?`<button class="btn" data-ctup="${up.map(z=>esc(z.id)).join(",")}">올렸어요</button>`:""}</li>`}).join("")}</ol>${all.length>4?`<button class="btn ghost" data-ctfall>${ctFirstAll?"접기":`${all.length-4}개 더 보기`}</button>`:""}</section>`}
@@ -1746,7 +1750,7 @@ function ctListHTML(lanes,done,chip){
   const S=CTS.map(([id,l])=>{const n=lanes.find(z=>z.id===id);return {id,l,rows:id==="done"?done:n.gs,f:id==="done"?drow:g=>row(g,n.cols)}}),on=S.filter(z=>ctF.s==="all"||ctF.s===z.id);
   const chs=["reels","carousel","threads","youtube","blog","etc"];
   return `<div class="ct-bar"><div class="chips" role="group" aria-label="단계">${[{id:"all",l:"전체",rows:null},...S].map(z=>`<button class="chip" data-cts="${z.id}" aria-pressed="${ctF.s===z.id}">${z.l}${z.rows?` <small>${z.rows.length}</small>`:""}</button>`).join("")}</div><span class="sp"></span><label class="filter"><select id="ctlc" aria-label="채널"><option value="all">모든 채널</option>${chs.map(c=>`<option value="${c}" ${ctF.lc===c?"selected":""}>${esc(ctLbl(c))}</option>`).join("")}</select></label></div>
-  <section class="ct-box ct-tb"><div class="ct-tr ct-th"><span class="s"></span><span>제목</span><span>계정</span><span>채널</span><span>방향성</span><span class="d">날짜</span></div>${on.map(z=>{const more=ctF.s===z.id||ctMore.has("l"+z.id),show=more?z.rows:z.rows.slice(0,6);
+  <section class="ct-box ct-tb"><div class="ct-tr ct-th"><span class="s">순위</span><span>제목</span><span>계정</span><span>채널</span><span>방향성</span><span class="d">날짜</span></div>${on.map(z=>{const more=ctF.s===z.id||ctMore.has("l"+z.id),show=more?z.rows:z.rows.slice(0,6);
     return `<h4>${z.l}<small>${z.rows.length}</small></h4>${show.map(z.f).join("")||`<p class="ct-no">${loaded.sns?"없어요":"불러오는 중…"}</p>`}${ctF.s==="all"&&z.rows.length>6?`<button class="btn ghost" data-ctm="l${z.id}">${more?"접기":`${z.rows.length-6}개 더 보기`}</button>`:""}`}).join("")}</section>`}
 let ctFamNow=new Map();
 function renderContent(v){
@@ -1759,7 +1763,7 @@ function renderContent(v){
   const card=(g,cols)=>{const x=g[0],all=one?g:fam.get(ctKey(x)),rest=all.filter(z=>!g.includes(z)),b=brandOf(x),nx=x.col!=="done"&&(g.find(z=>z.next)||{}).next,up=g.filter(z=>z.col==="upload");
     return `<article class="ct-card"><div class="ct-r"><button class="ct-t" data-nopen="sns:${esc(x.id)}">${B==="all"&&b!=="pd"?`<small>${esc(BOARDS[b].name)}</small>`:""}<b>${esc(all.length>1?ctBase(x.title):x.title)||"제목 없음"}</b>${nx?`<span>${esc(nx)}</span>`:""}</button>${x.col==="done"?"":ctStar(x)}</div>${B==="all"||pdOnly||cols.length>1||x.col==="done"||up.length?`<div class="ct-chs">${[...g,...rest].map(z=>chip(z,cols)).join("")}${up.length&&!readOnly?`<button class="ct-up" data-ctup="${up.map(z=>esc(z.id)).join(",")}">올렸어요</button>`:""}</div>`:""}</article>`};
   const ord=c=>BOARDS.sns.cols.findIndex(z=>z.id===c);
-  const lanes=CTL.map(([id,l,cols])=>{const a=hit.filter(x=>cols.includes(x.col)).sort(id==="done"?(p,q)=>(q.date||"").localeCompare(p.date||""):(p,q)=>(q.star?1:0)-(p.star?1:0)||ord(q.col)-ord(p.col)||(p.date||"9").localeCompare(q.date||"9")||(p.order??0)-(q.order??0));
+  const lanes=CTL.map(([id,l,cols])=>{const a=hit.filter(x=>cols.includes(x.col)).sort(id==="done"?(p,q)=>(q.date||"").localeCompare(p.date||""):(p,q)=>(priOf(p)||4)-(priOf(q)||4)||ord(q.col)-ord(p.col)||(p.date||"9").localeCompare(q.date||"9")||(p.order??0)-(q.order??0));
     const m=new Map();a.forEach(x=>{const k=one?x.id:ctKey(x);m.has(k)?m.get(k).push(x):m.set(k,[x])});return {id,l,cols,gs:[...m.values()]}});
   const nC=k=>inB.filter(x=>x.col!=="done"&&(k==="all"||ctCh(x)===k)).length;
   const pk=PROGRAMS.filter(([k])=>ctF.p===k||ctLive().some(x=>brandOf(x)==="pd"&&progOf(x)===k));
@@ -1788,13 +1792,16 @@ $("#view").addEventListener("click",e=>{
   at("ctm",k=>{ctMore.has(k)?ctMore.delete(k):ctMore.add(k);renderView()})||
   at("ctfall",()=>{ctFirstAll=!ctFirstAll;renderView()})||
   at("ctup",k=>ctUp(k.split(",")))||
-  at("ctstar",k=>{const x=data.sns.get(k);if(x){save("sns",k,{star:!x.star});toast(x.star?"표시를 뺐어요":"먼저 할 것에 올렸어요")}})||
   at("ytdone",k=>{save("sns",k,{yt:"done",ytDate:TODAY});toast("쇼츠 올림으로 표시했어요")})||
   at("ytskip",k=>{save("sns",k,{yt:"skip"});toast("쇼츠엔 안 올리는 걸로 했어요")})||
   at("wskip",k=>{ctSkipAdd("w",k);toast("글감에서 뺐어요")})||
   at("wmk",k=>{const r=data.wedding.get(k);if(r)create("sns",{...ctNew("idea"),title:/후기/.test(r.title)?r.title:`${r.title} 후기`,wid:k,next:"초안 작성"})})
 });
-$("#view").addEventListener("change",e=>{if(!isCt())return;if(e.target.id==="ctlc"){ctF.lc=e.target.value;renderView();return}if(e.target.id==="ctp"){ctF.p=e.target.value;renderView();return}});
+$("#view").addEventListener("change",e=>{if(!isCt())return;
+  const ps=e.target.closest("[data-ctpri]");if(ps){const x=data.sns.get(ps.dataset.ctpri),v=+ps.value||0;if(!x)return;
+    /* 채널별로 나눠 둔 같은 콘텐츠는 순위도 같이 */
+    [...ctFam().get(ctKey(x))||[x]].filter(z=>z.col!=="done"&&priOf(z)!==v).forEach(z=>save("sns",z.id,{pri:v,star:false}));toast(v?`${v}순위로 정했어요`:"순위를 뺐어요");return}
+  if(e.target.id==="ctlc"){ctF.lc=e.target.value;renderView();return}if(e.target.id==="ctp"){ctF.p=e.target.value;renderView();return}});
 /* SNS 업로드 달력: 모든 계정·채널을 한 달력에 (올린 날 = date, 쇼츠 = ytDate) */
 let igM=new Map(),igLoaded=false,igLoading=false,igStat=null;
 let snsM=TODAY.slice(0,7),snsPlan=true;try{snsPlan=localStorage.getItem("desk-snsplan")!=="0"}catch(_){}
@@ -2734,7 +2741,7 @@ function drawDrawer(){
   else if(c==="sns"){x.brand=brandOf(x);if(x.brand!=="pd")x.channel="blog";sub=BRANDS[x.brand].label+" · "+(CH[x.channel]||CH.etc).label;
     x.docs=x.docs||{};const tabs=DOCS_BY[x.channel]||DOCS_BY.etc;if(!tabs.includes(docTab))docTab=tabs[0];
     body=`<div class="nextbox"><label for="nextIn">다음 할 일</label><input id="nextIn" data-k="next" value="${esc(x.next||"")}" placeholder="예: 대본 확정 → 촬영"${readOnly?" disabled":""}></div>
-    <div class="fields">${F("계정","brand","select",{items:Object.entries(BRANDS).map(([k,v])=>[k,v.label])})}${x.brand==="pd"?F("채널","channel","select",{items:Object.entries(CH).map(([k,v])=>[k,v.label])}):F("주제","topic","text",{ph:"마쓰야마, 신혼집, 결혼 준비…"})}${x.brand==="pd"?F("프로그램","program","select",{items:[...PROGRAMS.filter(([k])=>!isDead(k)||x.program===k).map(([k,l])=>[k,l]),["other","그 외 콘텐츠·아이디어"],["__new","＋ 새 프로젝트 추가…"]]}):""}${x.brand==="pd"?F("방향성","kind","select",{items:[["","정하지 않음"],...Object.entries(CTK)]})+F("주제","topic","text",{ph:"AI 활용, 채널 이야기, 힉스필드…"}):""}
+    <div class="fields">${F("계정","brand","select",{items:Object.entries(BRANDS).map(([k,v])=>[k,v.label])})}${x.col!=="done"?F("순위","pri","select",{items:[["","정하지 않음"],["1","1순위"],["2","2순위"],["3","3순위"]]}):""}${x.brand==="pd"?F("채널","channel","select",{items:Object.entries(CH).map(([k,v])=>[k,v.label])}):F("주제","topic","text",{ph:"마쓰야마, 신혼집, 결혼 준비…"})}${x.brand==="pd"?F("프로그램","program","select",{items:[...PROGRAMS.filter(([k])=>!isDead(k)||x.program===k).map(([k,l])=>[k,l]),["other","그 외 콘텐츠·아이디어"],["__new","＋ 새 프로젝트 추가…"]]}):""}${x.brand==="pd"?F("방향성","kind","select",{items:[["","정하지 않음"],...Object.entries(CTK)]})+F("주제","topic","text",{ph:"AI 활용, 채널 이야기, 힉스필드…"}):""}
     ${F(x.col==="done"?"업로드일":"업로드 예정일","date","date")}${F("댓글 키워드 (DM)","dm","text",{ph:"예: 카메라"})}
     ${F("링크","link","url",{ph:"https://"})}${F("성과","result","text",{ph:"조회 9.3만 · 저장 456"})}
     ${x.channel==="reels"?`${F("유튜브 쇼츠","yt","select",{items:[["","아직 안 올림"],["done","올림"],["skip","유튜브엔 안 올림"]]})}${x.yt==="done"?`${F("유튜브 올린 날","ytDate","date")}${F("유튜브 링크","ytLink","url",{ph:"https://youtube.com/shorts/…"})}`:""}`:""}</div>
