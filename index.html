@@ -2123,18 +2123,20 @@ const netPay=x=>{const a=+x.amount||0;return x.tax==="원천징수"?Math.round(a
 let salesTab="pay",salesMode="month";try{const v=localStorage.getItem("desk-smode");if(v==="year"||v==="db")salesMode=v}catch(_){}
 const exVAT=x=>x.tax==="세금계산서"?Math.round((+x.amount||0)/1.1):(+x.amount||0);
 const sum=a=>a.reduce((t,x)=>t+(+x.amount||0),0);
-function payView(unsent){
-  if(!unsent.length)return `<p style="color:var(--muted);margin:0">송금할 인건비가 없어요.</p>`;
+function payView(unsent,later=[]){
+  const ml=k=>+k.slice(5)+"월",nx=later.map(pm).sort()[0],nl=later.filter(x=>pm(x)===nx);
+  const nextLine=nx?`<p class="hint" style="margin:8px 0 0">다음 지급은 ${ml(nx)} · ${nl.length}건 ${won(nl.reduce((t,x)=>t+netPay(x),0))} <button class="lnk" data-month="${nx}">${ml(nx)} 보기 →</button></p>`:"";
+  if(!unsent.length)return `<p style="color:var(--muted);margin:0">${ml(month)}에 송금할 인건비가 없어요.</p>`+nextLine;
   const g={};unsent.forEach(x=>{const k=x.worker||"(작업자 없음)";(g[k]=g[k]||[]).push(x)});
   const ws=Object.keys(g).sort((a,b)=>a.localeCompare(b,"ko"));
   const tot=unsent.reduce((t,x)=>t+netPay(x),0);
-  return `<p class="hint" style="margin:0 0 8px">송금 안 한 지출을 작업자별로 모았어요 · 보낼 돈 합계 <b style="color:var(--fg)">${won(tot)}</b></p>`+ws.map(w=>{
+  return `<p class="hint" style="margin:0 0 8px">${ml(month)}에 보낼 인건비예요${unsent.some(x=>pm(x)<month)?" (지난달까지 못 보낸 것 포함)":""} · 보낼 돈 합계 <b style="color:var(--fg)">${won(tot)}</b></p>`+ws.map(w=>{
     const rs=g[w].sort((a,b)=>(a.date||"").localeCompare(b.date||""));const acc=(data.worker.get(w)||{}).account||"";
     return `<div class="pgroup"><div class="pg-h"><b>${esc(w)}</b><span class="hint">${rs.length}건</span>
       ${acc?`<button class="btn ghost acct" data-copy="${esc(acc)}" title="눌러서 복사">${esc(acc)} ⧉</button>`:""}${readOnly?"":`<button class="btn ghost" data-acct="${esc(w)}">${acc?"계좌 수정":"+ 계좌 적기"}</button>`}
       <span class="sp"></span><span class="pg-sum">금액 ${won(rs.reduce((t,x)=>t+(+x.amount||0),0))} · <b>보낼 돈 ${won(rs.reduce((t,x)=>t+netPay(x),0))}</b></span>${readOnly?"":`<button class="btn" data-sendall="${esc(w)}">모두 송금 완료</button>`}</div>
       <div class="tw"><table class="st pt"><thead><tr><th>지급월</th><th>프로젝트</th><th>항목</th><th>세금</th><th>원천징수 월</th><th class="am">금액</th><th class="am">보낼 돈</th><th>송금</th></tr></thead><tbody>${rs.map(x=>{const pj=x.project&&data.sales.get(x.project);
-        return `<tr data-open="expense" data-id="${esc(x.id)}"><td class="dt">${esc(pm(x))||"-"}</td><td>${esc(pj?pj.title:"-")}</td><td class="nm"><b>${esc(x.title)}</b></td><td><span class="tchip t-${x.tax==="세금계산서"?"inv":x.tax==="원천징수"?"wh":"gen"}">${esc(x.tax||"일반")}</span></td><td class="dt">${esc(x.wm||"-")}</td><td class="am">${won(x.amount)}</td><td class="am"><b>${won(netPay(x))}</b></td><td class="ckc"><input type="checkbox" data-sent="${esc(x.id)}" aria-label="송금 확인"${readOnly?" disabled":""}></td></tr>`}).join("")}</tbody></table></div></div>`}).join("");
+        return `<tr data-open="expense" data-id="${esc(x.id)}"><td class="dt">${esc(pm(x))||"-"}</td><td>${esc(pj?pj.title:"-")}</td><td class="nm"><b>${esc(x.title)}</b></td><td><span class="tchip t-${x.tax==="세금계산서"?"inv":x.tax==="원천징수"?"wh":"gen"}">${esc(x.tax||"일반")}</span></td><td class="dt">${esc(x.wm||"-")}</td><td class="am">${won(x.amount)}</td><td class="am"><b>${won(netPay(x))}</b></td><td class="ckc"><input type="checkbox" data-sent="${esc(x.id)}" aria-label="송금 확인"${readOnly?" disabled":""}></td></tr>`}).join("")}</tbody></table></div></div>`}).join("")+nextLine;
 }
 function editAcct(w){
   const cur=(data.worker.get(w)||{}).account||"";
@@ -2192,7 +2194,8 @@ function renderSales(v){
   const mi=inc.filter(x=>x.paid&&(x.date||"").startsWith(month)).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
   const me=exp.filter(x=>pm(x)===month).sort((a,b)=>(a.date||"").localeCompare(b.date||""));
   const unpaid=inc.filter(x=>!x.paid).sort((a,b)=>(a.date||"9").localeCompare(b.date||"9"));
-  const unsent=exp.filter(x=>!x.sent);
+  /* 송금할 인건비: 보고 있는 달(기본 이번 달)에 보낼 것 + 지급월이 지났는데 아직 안 보낸 것만. 그 뒤 달은 숨김 */
+  const unsentAll=exp.filter(x=>!x.sent),unsent=unsentAll.filter(x=>pm(x)<=month),later=unsentAll.filter(x=>pm(x)>month);
   const I=sum(mi),E=sum(me),YI=sum(inc.filter(x=>x.paid&&(x.date||"").startsWith(y))),YE=sum(exp.filter(x=>pm(x).startsWith(y)));
   const ms=[];for(let m=1;m<=12;m++){const k=y+"-"+pad(m);ms.push({k,m,i:sum(inc.filter(x=>x.paid&&(x.date||"").startsWith(k))),p:sum(inc.filter(x=>!x.paid&&(x.date||"").startsWith(k))),e:sum(exp.filter(x=>pm(x)===k))})}
   const mx=Math.max(1,...ms.map(m=>Math.max(m.i+m.p,m.e)));
@@ -2218,7 +2221,7 @@ function renderSales(v){
     <div class="tile" data-tl="mn"><small>${+month.slice(5)}월 남는 돈</small><div class="v">${won(I-E)}</div><div class="d">수입 − 지출</div></div>
     <div class="tile" data-tl="mu"><small>받을 돈 (미입금)</small><div class="v ${unpaid.length?"bad":""}">${won(sum(unpaid))}</div><div class="d">${unpaid.length}건</div></div></div>
   <div class="panel" style="margin-bottom:12px"><div class="ptabs" role="tablist"><button role="tab" data-stab="pay" aria-selected="${salesTab==="pay"}">송금할 인건비 <span class="n">${unsent.length}</span></button><button role="tab" data-stab="unpaid" aria-selected="${salesTab==="unpaid"}">미입금 <span class="n">${unpaid.length}</span></button></div>
-  ${salesTab==="unpaid"?(unpaid.length?`<p class="hint" style="margin:0 0 6px">입금되면 체크 — 오늘 날짜로 그 달 수입에 들어가요</p>${[[`${+month.slice(5)}월 입금 예정`,unpaid.filter(x=>(x.date||"").startsWith(month))],["날짜 지남",unpaid.filter(x=>x.date&&x.date<month+"-01")],["다음 달 이후",unpaid.filter(x=>x.date&&x.date>month+"-31")],["날짜 없음",unpaid.filter(x=>!x.date)]].filter(([,a])=>a.length).map(([l,a])=>`<div class="ugh"><b>${l}</b><small>${a.length}건 · ${won(sum(a))}</small></div><div class="tw"><table class="st"><tbody>${a.map(irow).join("")}</tbody></table></div>`).join("")}`:`<p style="color:var(--muted);margin:0">받을 돈이 없어요.</p>`):payView(unsent)}</div>
+  ${salesTab==="unpaid"?(unpaid.length?`<p class="hint" style="margin:0 0 6px">입금되면 체크 — 오늘 날짜로 그 달 수입에 들어가요</p>${[[`${+month.slice(5)}월 입금 예정`,unpaid.filter(x=>(x.date||"").startsWith(month))],["날짜 지남",unpaid.filter(x=>x.date&&x.date<month+"-01")],["다음 달 이후",unpaid.filter(x=>x.date&&x.date>month+"-31")],["날짜 없음",unpaid.filter(x=>!x.date)]].filter(([,a])=>a.length).map(([l,a])=>`<div class="ugh"><b>${l}</b><small>${a.length}건 · ${won(sum(a))}</small></div><div class="tw"><table class="st"><tbody>${a.map(irow).join("")}</tbody></table></div>`).join("")}`:`<p style="color:var(--muted);margin:0">받을 돈이 없어요.</p>`):payView(unsent,later)}</div>
   <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
   <div class="panel"><h3>${+month.slice(5)}월 수입 <small class="hint">입금 완료</small></h3>${mi.length?`<div class="tw"><table class="st"><tbody>${mi.map(irow).join("")}</tbody></table></div>`:`<p style="color:var(--muted);margin:0">${ld?"불러오는 중…":"이 달에 입금된 건이 없어요."}</p>`}</div>
   <div class="panel"><h3>${+month.slice(5)}월 외주·지출 <small class="hint">송금 완료</small></h3>${me.filter(x=>x.sent).length?`<div class="tw"><table class="st"><tbody>${me.filter(x=>x.sent).map(erow).join("")}</tbody></table></div>`:`<p style="color:var(--muted);margin:0">${ld?"불러오는 중…":"아직 송금한 지출이 없어요."}</p>`}${me.some(x=>!x.sent)?`<p class="hint" style="margin:8px 0 0">안 보낸 ${me.filter(x=>!x.sent).length}건은 위 <b>송금할 인건비</b>에 있어요</p>`:""}</div></div>`;
@@ -2230,6 +2233,7 @@ function renderSales(v){
   v.querySelectorAll(".mbar").forEach(g=>{const f=()=>{month=g.dataset.month;renderSub();renderView()};g.onclick=f;g.onkeydown=e=>{if(e.key==="Enter")f()}});
   v.querySelectorAll("tr[data-open]").forEach(r=>r.onclick=e=>{if(e.target.closest("input"))return;openItem(r.dataset.open,r.dataset.id)});
   v.querySelectorAll("[data-paid]").forEach(c=>c.onchange=()=>{const it=data.sales.get(c.dataset.paid);save("sales",c.dataset.paid,c.checked?{paid:true,status:"종료",date:it&&it.date&&it.date<=TODAY?it.date:TODAY}:{paid:false});toast(c.checked?"입금 완료로 옮겼어요":"미입금으로 돌렸어요")});
+  v.querySelectorAll(".lnk[data-month]").forEach(b=>b.onclick=()=>{month=b.dataset.month;renderSub();renderView()});
   v.querySelectorAll("[data-sent]").forEach(c=>c.onchange=()=>save("expense",c.dataset.sent,{sent:c.checked}));
 }
 
