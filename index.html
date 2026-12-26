@@ -585,7 +585,7 @@ textarea.doc{width:100%;min-height:90px;overflow:hidden;border:1px solid var(--l
 .st.yt th{font-size:11px;font-weight:500;color:var(--muted);text-align:left;padding:6px;border-bottom:1px solid var(--line)}.st.yt th.am{text-align:right}
 .st.yt tfoot td{font-weight:700;border-top:2px solid var(--line2);padding:8px 6px}.st.yt tr.cur{background:var(--side)}.st.yt tr.zero td{color:var(--faint)}.st .neg{color:var(--red-ink)}
 .up{color:var(--green-ink);font-weight:600}.dn2{color:var(--red-ink);font-weight:600}
-.gm-t{font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:5px;background:var(--col);color:var(--muted);white-space:nowrap}.bookbar .hint{margin:0 0 0 8px}.bookbar .hint b{color:var(--fg)}.gh{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.gh .seg{margin-left:auto}.wtiles .d b{color:var(--fg);font-weight:600}
+.gm-t{font-size:10.5px;font-weight:600;padding:1px 6px;border-radius:5px;background:var(--col);color:var(--muted);white-space:nowrap}.gh{display:flex;align-items:center;flex-wrap:wrap;gap:6px}.gh .seg{margin-left:auto}.wtiles .d b{color:var(--fg);font-weight:600}
 .lnk{border:0;background:transparent;font:inherit;font-size:12px;font-weight:600;color:var(--accent);cursor:pointer;padding:0 0 0 6px}
 .st.pt th{font-size:11px;font-weight:500;color:var(--muted);text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}
 .st.pt th.am{text-align:right}
@@ -824,8 +824,6 @@ html .fin.fin :is(.panel,.fcard){background:var(--frame);border:0;border-radius:
 .st.frow .am b{display:block;font-size:14.5px;font-weight:600;line-height:1.4}.st.frow .am small{display:block;font-size:12px;font-weight:500;margin-top:2px}.am small.ok{color:var(--good)}.am small.due{color:var(--orange-ink)}html:not([data-theme="dark"]) .am small.due{color:#a8611a}
 .st.frow .ckc{width:36px;text-align:right}.fin input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--accent);cursor:pointer;vertical-align:middle}
 .fin .gm-t{background:none;padding:0;border-radius:0;font-size:inherit;font-weight:400;border-bottom:1px dotted var(--faint)}
-.fin .ptabs{gap:24px;margin:0 0 24px}.fin .ptabs button{padding:0 0 12px;font-size:15px}
-.fin .pgroup{border:0;border-radius:0;padding:24px 0;margin:0;border-top:1px solid var(--line)}.fin .pgroup:first-of-type{border-top:0}.fin .pg-h{gap:12px;margin-bottom:12px;flex-wrap:wrap}.fin .pg-h b{font-size:15px}.fin .pg-sum{font-size:13px}
 .fin .st:not(.frow){font-size:13.5px}.fin .st:not(.frow) :is(th,td){padding:12px 8px}.fin .st:not(.frow) :is(th,td):first-child{padding-left:0}.fin .st:not(.frow) :is(th,td):last-child{padding-right:0}.fin .st th{font-size:12.5px}
 .fin .ugh{margin:24px 0 8px}.fin .bars{gap:20px}.fin .bar{font-size:13.5px;gap:16px}
 .fin .grid2{gap:32px;margin:0}
@@ -1432,7 +1430,7 @@ $("#view").addEventListener("click",e=>{
   if(e.target.closest("[data-harchall]")){if(!staleArm){staleArm=true;renderView();return}staleArm=false;const list=taskBuckets().stale;const now=Date.now();
     const jobs=list.map(x=>{const body={...x,archived:true,updated:now};delete body.id;data.tasks.set(x.id,{...body,id:x.id});return put("tasks",x.id,body)});
     if(tab==="todo")todoView="cal";render();Promise.all(jobs).then(()=>toast(`${list.length}개를 보관했어요`)).catch(handleWriteErr);return}
-  const hs=e.target.closest("[data-hsales]");if(hs){salesTab=hs.dataset.hsales;setBook("cash");salesMode="month";month=TODAY.slice(0,7);go("sales");return}
+  const hs=e.target.closest("[data-hsales]");if(hs){setBook("cash");salesMode="month";month=TODAY.slice(0,7);go("sales");if(hs.dataset.hsales==="unpaid")$("#unpaidBox")?.scrollIntoView();return}
   if(e.target.closest("[data-hthreads]")){ctF={c:"threads",p:"all"};go("pd");return}
   if(e.target.closest("[data-hyt]")){ctF={c:"youtube",p:"all"};go("pd");return}
   const hp=e.target.closest("[data-hproj]");if(hp){projOpen=hp.dataset.hproj;go("projects");return}
@@ -2158,32 +2156,9 @@ function bindBoard(){
 /* 실지급액: 원천징수 3.3% 떼고, 세금계산서는 VAT 10% 더해서 보냄 */
 const pm=x=>x.payMonth||(x.date||"").slice(0,7);
 const netPay=x=>{const a=+x.amount||0;return x.tax==="원천징수"?Math.round(a*0.967):x.tax==="세금계산서"?Math.round(a*1.1):a};
-let salesTab="pay",salesGraph="m",salesMode="month";try{const v=localStorage.getItem("desk-smode");if(v==="year"||v==="db")salesMode=v}catch(_){}
+let salesGraph="m",salesMode="month";try{const v=localStorage.getItem("desk-smode");if(v==="year"||v==="db")salesMode=v}catch(_){}
 const exVAT=x=>x.tax==="세금계산서"?Math.round((+x.amount||0)/1.1):(+x.amount||0);
 const sum=a=>a.reduce((t,x)=>t+(+x.amount||0),0);
-function payView(unsent,later=[]){
-  const ml=k=>+k.slice(5)+"월",nx=later.map(pm).sort()[0],nl=later.filter(x=>pm(x)===nx);
-  const nextLine=nx?`<p class="hint" style="margin:8px 0 0">다음 지급은 ${ml(nx)} · ${nl.length}건 ${won(nl.reduce((t,x)=>t+netPay(x),0))} <button class="lnk" data-month="${nx}">${ml(nx)} 보기 →</button></p>`:"";
-  if(!unsent.length)return `<p style="color:var(--muted);margin:0">${ml(month)}에 송금할 인건비가 없어요.</p>`+nextLine;
-  const g={};unsent.forEach(x=>{const k=x.worker||"(작업자 없음)";(g[k]=g[k]||[]).push(x)});
-  const ws=Object.keys(g).sort((a,b)=>a.localeCompare(b,"ko"));
-  const tot=unsent.reduce((t,x)=>t+netPay(x),0);
-  return `<p class="hint" style="margin:0 0 8px">${ml(month)}에 보낼 인건비예요${unsent.some(x=>pm(x)<month)?" (지난달까지 못 보낸 것 포함)":""} · 보낼 돈 합계 <b style="color:var(--fg)">${won(tot)}</b></p>`+ws.map(w=>{
-    const rs=g[w].sort((a,b)=>(a.date||"").localeCompare(b.date||""));const acc=(data.worker.get(w)||{}).account||"";
-    return `<div class="pgroup"><div class="pg-h"><b>${esc(w)}</b><span class="hint">${rs.length}건</span>
-      ${acc?`<button class="btn ghost acct" data-copy="${esc(acc)}" title="눌러서 복사">${esc(acc)} ⧉</button>`:""}${readOnly?"":`<button class="btn ghost" data-acct="${esc(w)}">${acc?"계좌 수정":"+ 계좌 적기"}</button>`}
-      <span class="sp"></span><span class="pg-sum">금액 ${won(rs.reduce((t,x)=>t+(+x.amount||0),0))} · <b>보낼 돈 ${won(rs.reduce((t,x)=>t+netPay(x),0))}</b></span>${readOnly?"":`<button class="btn" data-sendall="${esc(w)}">모두 송금 완료</button>`}</div>
-      <div class="tw"><table class="st pt"><thead><tr><th>지급월</th><th>프로젝트</th><th>항목</th><th>세금</th><th>원천징수 월</th><th class="am">금액</th><th class="am">보낼 돈</th><th>송금</th></tr></thead><tbody>${rs.map(x=>{const pj=x.project&&data.sales.get(x.project);
-        return `<tr data-open="expense" data-id="${esc(x.id)}"><td class="dt">${esc(pm(x))||"-"}</td><td>${esc(pj?pj.title:"-")}</td><td class="nm"><b>${esc(x.title)}</b></td><td><span class="tchip t-${x.tax==="세금계산서"?"inv":x.tax==="원천징수"?"wh":"gen"}">${esc(x.tax||"일반")}</span></td><td class="dt">${esc(x.wm||"-")}</td><td class="am">${won(x.amount)}</td><td class="am"><b>${won(netPay(x))}</b></td><td class="ckc"><input type="checkbox" data-sent="${esc(x.id)}" aria-label="송금 확인"${readOnly?" disabled":""}></td></tr>`}).join("")}</tbody></table></div></div>`}).join("")+nextLine;
-}
-function editAcct(w){
-  const cur=(data.worker.get(w)||{}).account||"";
-  $("#layer").innerHTML=`<div class="scrim" id="scrim"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="계좌"><div class="dr-h"><div style="flex:1"><small>작업자</small><div style="font-size:18px;font-weight:700">${esc(w)}</div></div><button class="x" id="xBtn" aria-label="닫기">×</button></div>
-   <div class="dr-b"><label class="field"><span>송금 계좌 (예: 신한 110…)</span><input id="acctIn" value="${esc(cur)}" autocomplete="off"></label><p class="hint" style="margin:0">유정PD 계정에서만 보이는 칸이에요. 인건비 목록에서 눌러서 복사할 수 있어요.</p></div>
-   <div class="dr-f"><button class="btn pri" id="acctSave">저장</button><button class="btn ghost" id="acctCancel">취소</button></div></aside>`;
-  const close=()=>{$("#layer").innerHTML=""};$("#scrim").onclick=close;$("#xBtn").onclick=close;$("#acctCancel").onclick=close;$("#acctIn").focus();
-  $("#acctSave").onclick=async()=>{const{id:_i,...prev}=data.worker.get(w)||{};const body={...prev,name:w,account:$("#acctIn").value.trim(),updated:Date.now()};data.worker.set(w,{...body,id:w});close();renderView();try{await put("worker",w,body);toast("저장했어요")}catch(e){handleWriteErr(e)}};
-}
 /* 연도별: 노션 월별 수입 DB(실수령합계·외주/지출 합계·순수입(VAT제외))와 2026년 매출·순수익(분류별) 차트 기준 */
 const netOf=p=>exVAT(p)-[...data.expense.values()].filter(e=>e.project===p.id).reduce((t,e)=>t+(+e.amount||0),0);
 /* 작업월: 매출관리 숫자는 돈이 오간 달이 아니라 작업한 달로 묶음.
@@ -2213,7 +2188,7 @@ function workStats(k,W=workMonths(),inc=[...data.sales.values()],exp=[...data.ex
   inc=inc.filter(x=>incM(x,W).startsWith(k));exp=exp.filter(x=>expM(x).startsWith(k));
   const paid=inc.filter(x=>x.paid),wait=inc.filter(x=>!x.paid),I=sum(inc),IV=inc.reduce((t,x)=>t+exVAT(x),0),E=sumE(exp),ES=sumE(exp.filter(x=>x.sent));
   return {k,inc,exp,paid,wait,I,IV,E,ES,EU:E-ES,P:sum(paid),U:sum(wait),N:(isCash()?I:IV)-E}}
-const bookSeg=()=>`<div class="vbar bookbar"><div class="vtabs" role="tablist" aria-label="장부"><button role="tab" data-book="pl" aria-selected="${!isCash()}">손익</button><button role="tab" data-book="cash" aria-selected="${isCash()}">현금흐름</button></div><span class="hint">${isCash()?"실제로 <b>입금·송금하는 달</b> 기준이에요. 부가세·원천세 납부는 빠져 있어요":"입금·송금한 날이 아니라 <b>작업한 달</b> 기준이에요"}</span></div>`;
+const bookSeg=()=>`<div class="vbar bookbar"><div class="vtabs" role="tablist" aria-label="장부"><button role="tab" data-book="pl" aria-selected="${!isCash()}">손익</button><button role="tab" data-book="cash" aria-selected="${isCash()}">현금흐름</button></div></div>`;
 $("#view").addEventListener("click",e=>{const b=e.target.closest("[data-book]");if(!b||tab!=="sales")return;setBook(b.dataset.book);renderView()});
 const workYears=W=>[...new Set([...data.sales.values()].map(x=>incM(x,W).slice(0,4)).concat([...data.expense.values()].map(x=>expM(x).slice(0,4))).filter(Boolean))].sort();
 /* 막대그래프: 계약 비용(입금 완료 + 입금 전)과 외주 지출. items = workStats 결과, attr = 눌렀을 때 이동할 단위 */
@@ -2232,7 +2207,7 @@ const workTiles=(st,p,k,diff="")=>{const L=BK(),un=st.exp.filter(x=>!x.sent),se=
   const side=(t,l,tot,a,an,al,b,bn,bl,c)=>`<div class="fh-s ${c}" data-tl="${k}${t}" role="button" tabindex="0"><small>${p} ${l}</small><strong>${won(tot)}</strong><i class="fh-b"><u style="width:${tot?a/tot*100:0}%"></u></i>
       <dl><dt>${al}</dt><dd>${won(a)} <span>${an}건</span></dd><dt>${bl}</dt><dd>${won(b)} <span>${bn}건</span></dd></dl></div>`;
   return `<section class="fcard fhero wtiles">
-    <div class="fh-n" data-tl="${k}n" role="button" tabindex="0"><small>${p} ${L.n}</small><strong class="${st.N<0?"neg":""}">${won(st.N)}</strong><p>${isCash()?`지금까지 오간 돈만 보면 ${won(st.P-st.ES)}`:`VAT 뺀 계약 비용 ${won(st.IV)}에서<br>외주 지출 ${won(st.E)}을 뺀 금액이에요.`}</p>${diff?`<p>${diff}</p>`:""}</div>
+    <div class="fh-n" data-tl="${k}n" role="button" tabindex="0"><small>${p} ${L.n}</small><strong class="${st.N<0?"neg":""}">${won(st.N)}</strong>${diff?`<p>${diff}</p>`:""}</div>
     ${side("i",L.i,st.I,st.P,st.paid.length,"입금 완료",st.U,st.wait.length,"입금 전","in")}
     ${side("e",L.e,st.E,st.ES,se.length,"송금 완료",st.EU,un.length,"송금 전","out")}</section>`};
 function renderYear(v){
@@ -2252,14 +2227,14 @@ function renderYear(v){
   const L=BK();
   v.innerHTML=`${bookSeg()}<div class="fin">${workTiles(st,y+"년","y",py.I?diff(st.N,py.N):"")}
   <div class="panel chart"><h3 class="gh">연별 ${WLEG}</h3><div class="fscroll">${workChart(yr,"year",y,k=>k+"년","연별 "+L.i+"과 "+L.e)}</div></div>
-  <div class="panel"><h3>${y}년 월별 <small class="hint">${isCash()?"입금·송금하는 달":"작업한 달"} 기준 · 줄을 누르면 그 달 화면으로</small></h3><div class="tw"><table class="st yt"><thead><tr><th>월</th><th class="am">건수</th><th class="am">${L.i}</th><th class="am">입금 완료</th><th class="am">입금 전</th><th class="am">${L.e}</th><th class="am">${L.n}${isCash()?"":" (VAT 제외)"}</th></tr></thead><tbody>
+  <div class="panel"><h3>${y}년 월별</h3><div class="tw"><table class="st yt"><thead><tr><th>월</th><th class="am">건수</th><th class="am">${L.i}</th><th class="am">입금 완료</th><th class="am">입금 전</th><th class="am">${L.e}</th><th class="am">${L.n}</th></tr></thead><tbody>
     ${ms.map(m=>`<tr data-month="${m.k}" class="${m.k===TODAY.slice(0,7)?"cur":""}${m.I||m.E?"":" zero"}"><td>${m.m}월</td><td class="am">${m.inc.length||"-"}</td><td class="am">${m.I?won(m.I):"-"}</td><td class="am">${m.P?won(m.P):"-"}</td><td class="am">${m.U?won(m.U):"-"}</td><td class="am">${m.E?won(m.E):"-"}</td><td class="am ${m.N<0?"neg":""}"><b>${m.I||m.E?won(m.N):"-"}</b></td></tr>`).join("")}</tbody>
     <tfoot><tr><td>합계</td><td class="am">${st.inc.length}</td><td class="am">${won(st.I)}</td><td class="am">${won(st.P)}</td><td class="am">${won(st.U)}</td><td class="am">${won(st.E)}</td><td class="am"><b>${won(st.N)}</b></td></tr></tfoot></table></div></div>
   <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
-    <div class="panel"><h3>${y}년 ${L.i} <small class="hint">분류별</small></h3>${bars(kk,kk[0]?kk[0][1]:1)}</div>
-    ${isCash()?"":`<div class="panel"><h3>${y}년 순수익 <small class="hint">분류별 · VAT 제외 − 연결된 외주비</small></h3>${bars(kn,kn[0]?Math.max(...kn.map(a=>a[1])):1)}</div>`}</div>
+    <div class="panel"><h3>${y}년 ${L.i} 분류별</h3>${bars(kk,kk[0]?kk[0][1]:1)}</div>
+    ${isCash()?"":`<div class="panel"><h3>${y}년 순수익 분류별</h3>${bars(kn,kn[0]?Math.max(...kn.map(a=>a[1])):1)}</div>`}</div>
   <div class="grid2" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
-    <div class="panel chart"><h3>${L.n} 추이 <small class="hint">월별${isCash()?"":" · VAT 제외"} · 점을 누르면 그 달로</small></h3>${line}</div>
+    <div class="panel chart"><h3>${L.n} 월별 추이</h3>${line}</div>
     <div class="panel"><h3>연도 비교</h3><div class="tw"><table class="st yt"><thead><tr><th>연도</th><th class="am">${L.i}</th><th class="am">${L.e}</th><th class="am">${L.n}</th></tr></thead><tbody>${yr.map(r=>`<tr data-year="${r.k}" class="${r.k===y?"cur":""}"><td>${r.k}년</td><td class="am">${won(r.I)}</td><td class="am">${won(r.E)}</td><td class="am"><b>${won(r.N)}</b></td></tr>`).join("")}</tbody></table></div></div></div></div>`;
   v.querySelectorAll("tr[data-month],.mbar[data-month]").forEach(r=>r.onclick=()=>{month=r.dataset.month;salesMode="month";try{localStorage.setItem("desk-smode","month")}catch(_){}renderSub();renderView()});
   v.querySelectorAll("tr[data-year],.mbar[data-year]").forEach(r=>r.onclick=()=>{month=r.dataset.year+month.slice(4);renderSub();renderView()});
@@ -2271,12 +2246,8 @@ function renderSales(v){
   const y=month.slice(0,4);
   const W0=workMonths(),st=workStats(month,W0,inc,exp),ml=+month.slice(5)+"월";
   const unpaid=inc.filter(x=>!x.paid).sort((a,b)=>(a.date||"9").localeCompare(b.date||"9"));
-  /* 송금할 인건비: 보고 있는 달(기본 이번 달)에 보낼 것 + 지급월이 지났는데 아직 안 보낸 것만. 그 뒤 달은 숨김 */
-  const unsentAll=exp.filter(x=>!x.sent),unsent=unsentAll.filter(x=>pm(x)<=month),later=unsentAll.filter(x=>pm(x)>month);
-  const yT=workStats(y,W0,inc,exp),byY=salesGraph==="y";
+  const byY=salesGraph==="y";
   const svg=byY?workChart(workYears(W0).map(k=>workStats(k,W0,inc,exp)),"year",y,k=>k+"년",`연별 ${BK().i}과 ${BK().e}`):workChart(Array.from({length:12},(_,i)=>workStats(y+"-"+pad(i+1),W0,inc,exp)),"month",month,k=>+k.slice(5)+"월",`${y}년 월별 ${BK().i}과 ${BK().e}`);
-  const byC={};yT.inc.forEach(x=>{const k=x.client||"(클라이언트 없음)";byC[k]=(byC[k]||0)+(+x.amount||0)});
-  const cc=Object.entries(byC).sort((a,b)=>b[1]-a[1]).slice(0,8);
   const ck=(on,attr,id,l)=>readOnly?(on?"✓":""):`<input type="checkbox" ${attr}="${esc(id)}" ${on?"checked":""} aria-label="${l}">`;
   const ld=!loaded.sales||!loaded.expense;
   /* 이달 상세: 계약 건은 입금 전/완료, 인건비는 송금 전/완료로 나눠 소계 */
@@ -2286,26 +2257,19 @@ function renderSales(v){
   const av=t=>`<td class="fav"><i>${esc([...String(t||"·").replace(/^[\s([]+/,"")][0]||"·")}</i></td>`,amt=(n,ok,y,z)=>`<td class="am"><b>${won(n)}</b><small class="${ok?"ok":"due"}">${ok?y:z}</small></td>`;
   const crow=x=>`<tr data-open="sales" data-id="${esc(x.id)}">${av(x.client||x.title)}<td class="nm"><b>${esc(x.title)||"제목 없음"}</b><small>${[esc(x.client),x.date?`${fmtD(x.date)} ${x.paid?"입금":"입금 예정"}`:"입금일 없음",x.tax?"":"세금 형태 없음",guess(x)].filter(Boolean).join(" · ")}</small></td>${amt(x.amount,x.paid,"입금 완료","입금 전")}<td class="ckc">${ck(x.paid,"data-paid",x.id,"입금 확인")}</td></tr>`;
   const lrow=x=>{const pj=x.project&&data.sales.get(x.project);return `<tr data-open="expense" data-id="${esc(x.id)}">${av(x.worker||x.type)}<td class="nm"><b>${esc(x.worker||x.type||"작업자 없음")}</b><small>${[esc(x.title),pj&&pj.title!==x.title?esc(pj.title):"",pm(x)?`${+pm(x).slice(5)}월 ${x.sent?"송금":"송금 예정"}`:"",cash&&wmE(x)?`${+wmE(x).slice(5)}월 작업`:"",x.tax&&x.tax!=="원천징수"?esc(x.tax):""].filter(Boolean).join(" · ")}</small></td>${amt(expAmt(x),x.sent,"송금 완료","송금 전")}<td class="ckc">${ck(x.sent,"data-sent",x.id,"송금 확인")}</td></tr>`};
-  const det=(gs,row,none,sm=sum)=>gs.some(g=>g[1].length)?gs.filter(g=>g[1].length).map(([l,a,note])=>`<div class="fgrp"><b>${l} <span>${a.length}건</span></b><em>${won(sm(a))}</em></div>${note?`<p class="fnote">${note}</p>`:`<table class="st frow"><tbody>${a.map(row).join("")}</tbody></table>`}`).join(""):`<p class="fnote">${ld?"불러오는 중…":none}</p>`;
+  const det=(gs,row,none,sm=sum)=>gs.some(g=>g[1].length)?gs.filter(g=>g[1].length).map(([l,a])=>`<div class="fgrp"><b>${l} <span>${a.length}건</span></b><em>${won(sm(a))}</em></div><table class="st frow"><tbody>${a.map(row).join("")}</tbody></table>`).join(""):`<p class="fnote">${ld?"불러오는 중…":none}</p>`;
   v.innerHTML=`${bookSeg()}<div class="fin">${workTiles(st,ml,"m")}
   <div class="panel chart"><h3 class="gh">${byY?"연별":y+"년 월별"} ${WLEG}<span class="seg" role="tablist" aria-label="그래프 단위"><button role="tab" data-sgraph="m" aria-selected="${!byY}">월별</button><button role="tab" data-sgraph="y" aria-selected="${byY}">연별</button></span></h3><div class="fscroll">${svg}</div></div>
   <div class="fcols">
-  <div class="panel"><h3>${ml} ${L.i} 상세 <small class="hint">VAT 포함</small></h3>${det([["입금 전",st.wait.sort(byD(x=>x.date))],["입금 완료",st.paid.sort(byD(x=>x.date))]],crow,cash?"이 달에 들어오는 돈이 없어요.":"이 달에 작업한 계약이 없어요.")}</div>
-  <div class="panel"><h3>${ml} ${cash?"나가는 돈":"인건비"} 상세 <small class="hint">${cash?"실제 보내는 금액 (3.3% 떼고, VAT 더함)":ml+" 작업분"}</small></h3>${det([["송금 전",st.exp.filter(x=>!x.sent).sort(byD(x=>x.worker)),cash&&salesTab==="pay"?"아래 송금할 인건비에서 계좌와 함께 볼 수 있어요.":""],["송금 완료",st.exp.filter(x=>x.sent).sort(byD(x=>x.worker))]],lrow,cash?"이 달에 나가는 돈이 없어요.":"이 달 작업분 인건비가 없어요.",sumE)}</div></div>
-  ${cash?`<div class="panel fpay"><div class="ptabs" role="tablist"><button role="tab" data-stab="pay" aria-selected="${salesTab==="pay"}">송금할 인건비 <span class="n">${unsent.length}</span></button><button role="tab" data-stab="unpaid" aria-selected="${salesTab==="unpaid"}">미입금 <span class="n">${unpaid.length}</span></button></div>
-  ${salesTab==="unpaid"?(unpaid.length?`<p class="hint" style="margin:0 0 6px">입금되면 체크하세요. 오늘 날짜로 입금 완료가 되고, 작업한 달은 그대로예요.</p>${[[`${+month.slice(5)}월 입금 예정`,unpaid.filter(x=>(x.date||"").startsWith(month))],["날짜 지남",unpaid.filter(x=>x.date&&x.date<month+"-01")],["다음 달 이후",unpaid.filter(x=>x.date&&x.date>month+"-31")],["날짜 없음",unpaid.filter(x=>!x.date)]].filter(([,a])=>a.length).map(([l,a])=>`<div class="fgrp"><b>${l} <span>${a.length}건</span></b><em>${won(sum(a))}</em></div><div><table class="st frow"><tbody>${a.map(crow).join("")}</tbody></table></div>`).join("")}`:`<p style="color:var(--muted);margin:0">받을 돈이 없어요.</p>`):payView(unsent,later)}</div>`:""}
-  <div class="panel"><h3>${y}년 클라이언트별 <small class="hint">${L.i}</small></h3>${cc.length?`<div class="bars">${cc.map(([k,n])=>`<div class="bar" style="grid-template-columns:110px 1fr 84px"><span>${esc(k)}</span><span class="tr"><i style="width:${n/cc[0][1]*100}%"></i></span><span class="v">${man(n)}원</span></div>`).join("")}</div>`:`<p style="color:var(--muted);margin:0">${ld?"불러오는 중…":"이 해 기록이 없어요."}</p>`}</div></div>`;
-  v.querySelectorAll("[data-stab]").forEach(b=>b.onclick=()=>{salesTab=b.dataset.stab;renderView()});
+  <div class="panel"><h3>${ml} ${L.i} 상세</h3>${det([["입금 전",st.wait.sort(byD(x=>x.date))],["입금 완료",st.paid.sort(byD(x=>x.date))]],crow,cash?"이 달에 들어오는 돈이 없어요.":"이 달에 작업한 계약이 없어요.")}</div>
+  <div class="panel"><h3>${ml} ${cash?"나가는 돈":"인건비"} 상세</h3>${det([["송금 전",st.exp.filter(x=>!x.sent).sort(byD(x=>x.worker))],["송금 완료",st.exp.filter(x=>x.sent).sort(byD(x=>x.worker))]],lrow,cash?"이 달에 나가는 돈이 없어요.":"이 달 작업분 인건비가 없어요.",sumE)}</div></div>
+  ${cash?`<div class="panel" id="unpaidBox"><h3>미입금 <small class="hint">${unpaid.length}건</small></h3>${unpaid.length?`${[[`${+month.slice(5)}월 입금 예정`,unpaid.filter(x=>(x.date||"").startsWith(month))],["날짜 지남",unpaid.filter(x=>x.date&&x.date<month+"-01")],["다음 달 이후",unpaid.filter(x=>x.date&&x.date>month+"-31")],["날짜 없음",unpaid.filter(x=>!x.date)]].filter(([,a])=>a.length).map(([l,a])=>`<div class="fgrp"><b>${l} <span>${a.length}건</span></b><em>${won(sum(a))}</em></div><div><table class="st frow"><tbody>${a.map(crow).join("")}</tbody></table></div>`).join("")}`:`<p style="color:var(--muted);margin:0">받을 돈이 없어요.</p>`}</div>`:""}</div>`;
   v.querySelectorAll("[data-smode]").forEach(b=>b.onclick=()=>{salesMode=b.dataset.smode;try{localStorage.setItem("desk-smode",salesMode)}catch(_){}renderSub();renderView()});
-  v.querySelectorAll("[data-acct]").forEach(b=>b.onclick=e=>{e.stopPropagation();editAcct(b.dataset.acct)});
-  v.querySelectorAll("[data-copy]").forEach(b=>b.onclick=e=>{e.stopPropagation();const t=b.dataset.copy;if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast("복사했어요"),()=>toast(t));else toast(t)});
-  v.querySelectorAll("[data-sendall]").forEach(b=>b.onclick=e=>{e.stopPropagation();const w=b.dataset.sendall;unsent.filter(x=>(x.worker||"(작업자 없음)")===w).forEach(x=>save("expense",x.id,{sent:true}));toast(w+" 송금 완료로 체크했어요")});
   const cm=v.querySelector(`.fscroll [data-month="${month}"]`),fs=v.querySelector(".fscroll");if(cm&&fs&&fs.scrollWidth>fs.clientWidth)fs.scrollLeft=cm.getBBox().x/960*fs.scrollWidth-fs.clientWidth/2;
   v.querySelectorAll("[data-sgraph]").forEach(b=>b.onclick=()=>{salesGraph=b.dataset.sgraph;renderView()});
   v.querySelectorAll(".mbar").forEach(g=>{const f=()=>{month=g.dataset.month||g.dataset.year+month.slice(4);if(g.dataset.year)salesGraph="m";renderSub();renderView()};g.onclick=f;g.onkeydown=e=>{if(e.key==="Enter")f()}});
   v.querySelectorAll("tr[data-open]").forEach(r=>r.onclick=e=>{if(e.target.closest("input"))return;openItem(r.dataset.open,r.dataset.id)});
   v.querySelectorAll("[data-paid]").forEach(c=>c.onchange=()=>{const it=data.sales.get(c.dataset.paid);save("sales",c.dataset.paid,c.checked?{paid:true,status:"종료",date:it&&it.date&&it.date<=TODAY?it.date:TODAY,...keepWork(it?.id)}:{paid:false});toast(c.checked?"입금 완료로 옮겼어요":"미입금으로 돌렸어요")});
-  v.querySelectorAll(".lnk[data-month]").forEach(b=>b.onclick=()=>{month=b.dataset.month;renderSub();renderView()});
   v.querySelectorAll("[data-sent]").forEach(c=>c.onchange=()=>save("expense",c.dataset.sent,{sent:c.checked}));
 }
 
@@ -2328,9 +2292,8 @@ function renderPeople(v){
   const tr=o=>{const r=o.r;const nm=`<td class="nm"><b>${esc(r.name||r.id)}</b>${r._new?`<small class="mu">DB에 없음 · 눌러서 추가</small>`:""}</td>`;
     return isW?`<tr data-pe="${esc(r.id)}">${nm}<td>${r.account?`${esc(r.account)} <button class="lnk" data-cp="${esc(r.account)}">복사</button>`:'<span class="mu">-</span>'}</td><td class="wr">${esc(r.memo||"")}</td><td>${o.n||""}</td><td class="am">${o.n?won(o.sum):""}</td><td class="dt">${esc(o.last)}</td><td>${badge(r.pf,"포트폴리오",r.notion)}${badge(r.br,"사업자등록증",r.notion)}</td></tr>`
     :`<tr data-pe="${esc(r.id)}">${nm}<td>${esc(r.ceo||"")}</td><td>${esc(r.phone||"")}</td><td>${r.email?`<a href="mailto:${esc(r.email)}" onclick="event.stopPropagation()">${esc(r.email)}</a>`:""}</td><td class="wr">${esc(r.works||"").replace(/\n/g,"<br>")}</td><td>${o.n||""}</td><td class="am">${o.n?won(o.sum):""}</td><td class="dt">${esc(o.last)}</td><td>${badge(r.contract,"계약서",r.notion)}${badge(r.br,"사업자등록증",r.notion)}</td></tr>`};
-  v.innerHTML=`${dbTabs()}<div class="panel dbp"><div class="dbbar"><input id="dbq" class="dbq" type="search" placeholder="${isW?"이름·계좌·메모":"상호·담당·작업물"} 검색" value="${esc(dbQ)}"><span class="sp"></span><span class="dbsum">${rows.length}${isW?"명":"곳"}${isW?" · 송금 계좌가 없는 사람은 행을 눌러 적기":""}</span>${readOnly?"":`<button class="btn" data-penew>${ic("plus")}${isW?"작업자":"거래처"} 추가</button>`}</div>
-  <div class="tw dbw"><table class="st dbt ppl"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(tr).join("")}</tbody></table></div>
-  <p class="hint" style="margin-top:8px">${isW?"주민번호는 데스크에 옮기지 않았어요 (노션 작업자 DB에만 있음). 포트폴리오·사업자등록증 파일은 노션에서 열려요.":"계약서·사업자등록증 파일은 노션에서 열려요. 거래 건수·총액은 매출관리 수입의 클라이언트 이름이 같은 것끼리 합쳐요."}</p></div>`;
+  v.innerHTML=`${dbTabs()}<div class="panel dbp"><div class="dbbar"><input id="dbq" class="dbq" type="search" placeholder="${isW?"이름·계좌·메모":"상호·담당·작업물"} 검색" value="${esc(dbQ)}"><span class="sp"></span><span class="dbsum">${rows.length}${isW?"명":"곳"}</span>${readOnly?"":`<button class="btn" data-penew>${ic("plus")}${isW?"작업자":"거래처"} 추가</button>`}</div>
+  <div class="tw dbw"><table class="st dbt ppl"><thead><tr>${head.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(tr).join("")}</tbody></table></div></div>`;
   const qi=v.querySelector("#dbq");if(qi)qi.oninput=()=>{dbQ=qi.value;const p=qi.selectionStart;renderView();const n=$("#dbq");if(n){n.focus();try{n.setSelectionRange(p,p)}catch(_){}}};
   v.querySelectorAll("[data-cp]").forEach(b=>b.onclick=e=>{e.stopPropagation();navigator.clipboard.writeText(b.dataset.cp).then(()=>toast("계좌번호를 복사했어요"),()=>toast(b.dataset.cp))});
   v.querySelectorAll(".dbdoc").forEach(a=>a.onclick=e=>e.stopPropagation());
@@ -2811,7 +2774,7 @@ function drawDrawer(){
   else if(c==="sales"){sub="수입";
     const cls=[...new Set([...data.sales.values()].map(i=>i.client).filter(Boolean))].sort();
     const ex=openId?[...data.expense.values()].filter(e=>e.project===openId):[];
-    body=`<div class="fields">${F("클라이언트","client","text",{ph:"예: 폴킴",list:"clList"})}${F("분류","kind","select",{items:KINDS})}${F("받는 금액 (원, VAT 포함)","amount","number")}${F("세금 형태","tax","select",{items:TAXES})}${F(x.paid?"입금일":"입금 예정일","date","date")}${F(`작업월${openId&&!x.workMonth&&workOf(openId).m?` (비워 두면 ${+workOf(openId).m.slice(5)}월로 계산)`:""}`,"workMonth","month")}${F("진행","status","select",{items:["시작 전","진행 중","종료","보류"]})}</div>
+    body=`<div class="fields">${F("클라이언트","client","text",{ph:"예: 폴킴",list:"clList"})}${F("분류","kind","select",{items:KINDS})}${F("실제 입금액 (원)","amount","number")}${F("세금 형태","tax","select",{items:TAXES})}${F(x.paid?"입금일":"입금 예정일","date","date")}${F(`작업월${openId&&!x.workMonth&&workOf(openId).m?` (비워 두면 ${+workOf(openId).m.slice(5)}월로 계산)`:""}`,"workMonth","month")}${F("진행","status","select",{items:["시작 전","진행 중","종료","보류"]})}</div>
     <datalist id="clList">${cls.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
     <label class="holdck"><input type="checkbox" id="paidCk" ${x.paid?"checked":""}${readOnly?" disabled":""}> 입금 완료</label>
     ${F("메모","memo","area",{full:1,ph:"작업 내역, 단가, 세금계산서 발행 여부 등"})}
