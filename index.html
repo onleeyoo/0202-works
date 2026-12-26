@@ -107,8 +107,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.wrap{height:100%;padding:28px max(28px,env(safe-area-inset-right,0px)) 28px max(28px,env(safe-area-inset-left,0px))}
-.app{height:100%;display:grid;grid-template-columns:220px minmax(0,1fr);background:var(--frame);border-radius:18px;overflow:hidden;box-shadow:0 10px 40px rgba(30,20,60,.08);position:relative;isolation:isolate}
+.wrap{height:100%}
+.app{height:100%;display:grid;grid-template-columns:220px minmax(0,1fr);background:var(--frame);overflow:hidden;position:relative;isolation:isolate}
 
 /* sidebar */
 .side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:16px 12px;min-height:0;overflow:auto}
@@ -774,8 +774,8 @@ textarea.doc{width:100%;min-height:90px;overflow:hidden;border:1px solid var(--l
 @media (max-width:700px){.cd.ig .igt{width:96px}.cd.ig .igb span,.cd.ig .igm{font-size:9.5px;padding:0 4px}}
 /* 2026-12 리뉴얼: 연보라 배경 + 반투명 유리 창 + 흰 카드 (light 테마만) */
 html:not([data-theme="dark"]){--ground:#ecebf8;--side:transparent;--col:#f4f3fb;--line:#ebe9f6;--line2:#e1def0;--muted:#86839a;--accent:#5b4cf0}
-html:not([data-theme="dark"]) body{background:radial-gradient(1200px 700px at 85% -10%,#d9d3ff 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,#e4dcff 0%,transparent 55%),linear-gradient(160deg,#f1f0fb,#e6e4f7);background-attachment:fixed}
-html:not([data-theme="dark"]) .app{background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(24px) saturate(1.2);backdrop-filter:blur(24px) saturate(1.2);border:1px solid rgba(255,255,255,.9);border-radius:26px;box-shadow:0 30px 80px rgba(70,50,170,.14),0 2px 6px rgba(70,50,170,.05),inset 0 1px 0 rgba(255,255,255,.8)}
+html:not([data-theme="dark"]) body{background:#faf9fe}
+html:not([data-theme="dark"]) .app{background:#faf9fe}
 html:not([data-theme="dark"]) .side{border-right:1px solid rgba(120,100,200,.10);padding:22px 14px}
 html:not([data-theme="dark"]) .main{background:#fff}
 html:not([data-theme="dark"]) .brand b{color:var(--accent)}
@@ -793,11 +793,12 @@ html:not([data-theme="dark"]) .btn{border-radius:10px}
 html:not([data-theme="dark"]) .btn.pri{box-shadow:0 6px 16px rgba(91,76,240,.25)}
 html:not([data-theme="dark"]) .seg{background:rgba(91,76,240,.07)}
 html:not([data-theme="dark"]) .bottomnav{background:rgba(255,255,255,.85);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-@media (max-width:900px){html:not([data-theme="dark"]) .app{border-radius:0;border:0;box-shadow:none;background:rgba(255,255,255,.55)}}
+/* 바깥 틀이 없어진 만큼(위아래 56px) 화면 높이에 맞춘 칸도 늘리기 */
+@media (min-width:861px){.col{max-height:calc(100vh - 194px)}.scal{height:calc(100dvh - 194px)}html .fl-wrap{max-height:calc(100vh - 234px)}}
 /* ---- 매출관리 (.fin): 여백 넉넉히, 큰 숫자 하나, 목록은 이름·상태·금액 ---- */
 .main:has(.fin){background:var(--fbg)!important}:root{--fbg:var(--ground)}html:not([data-theme="dark"]){--fbg:#f6f5fa}
 .view:has(.fin){padding-top:16px;padding-bottom:64px}
-.fin{max-width:1160px;margin:0 auto;display:flex;flex-direction:column;gap:32px;word-break:keep-all;font-variant-numeric:tabular-nums}
+.fin{max-width:1680px;margin:0 auto;display:flex;flex-direction:column;gap:32px;word-break:keep-all;font-variant-numeric:tabular-nums}
 .fin .bookbar{margin:0;gap:8px 16px}.fin .bookbar .hint{margin:0;font-size:13px}
 html .fin.fin :is(.panel,.fcard){background:var(--frame);border:0;border-radius:20px;box-shadow:none;padding:32px;margin:0}
 .fin .panel h3{font-size:17px;font-weight:700;letter-spacing:-.01em;margin:0 0 24px}.fin .panel h3 .hint{font-size:13px;font-weight:400}
@@ -2216,7 +2217,7 @@ const workYears=W=>[...new Set([...data.sales.values()].map(x=>incM(x,W).slice(0
 /* 막대그래프: 계약 비용(입금 완료 + 입금 전)과 외주 지출. items = workStats 결과, attr = 눌렀을 때 이동할 단위 */
 function workChart(items,attr,cur,lab,title){
   const L=BK();
-  const W=960,H=210,slot=(W-20)/Math.max(1,items.length),bw=Math.min(30,slot*.26),mx=Math.max(1,...items.map(m=>Math.max(m.I,m.E))),h=n=>n?Math.max(3,(H-14)*n/mx):0;
+  const wide=innerWidth>1300,W=wide?1400:960,H=wide?250:210,slot=(W-20)/Math.max(1,items.length),bw=Math.min(30,slot*.26),mx=Math.max(1,...items.map(m=>Math.max(m.I,m.E))),h=n=>n?Math.max(3,(H-14)*n/mx):0;
   return `<svg viewBox="0 0 ${W} ${H+34}" role="img" aria-label="${title}">${[0,.5,1].map(f=>`<line x1="10" x2="${W-10}" y1="${14+H*(1-f)}" y2="${14+H*(1-f)}" stroke="var(--line)"/>`).join("")}
     ${items.map((m,ix)=>{const x=10+ix*slot,c=x+slot/2,l=c-bw-1.5,hi=h(m.P),hp=h(m.U),he=h(m.ES),hu=h(m.EU),on=m.k===cur;
       return `<g class="mbar" data-${attr}="${m.k}" role="button" tabindex="0" aria-label="${lab(m.k)} ${L.i} ${man(m.I)}원, ${L.e} ${man(m.E)}원, ${L.n} ${man(m.N)}원"><title>${lab(m.k)} · ${L.i} ${won(m.I)} (입금 완료 ${won(m.P)} · 입금 전 ${won(m.U)}) · ${L.e} ${won(m.E)} (송금 완료 ${won(m.ES)} · 송금 전 ${won(m.EU)}) · ${L.n} ${won(m.N)}</title><rect x="${x+2}" y="2" width="${slot-4}" height="${H+30}" rx="8" fill="${on?"var(--col)":"transparent"}"/>
