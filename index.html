@@ -945,7 +945,7 @@ html:not([data-theme="dark"]) .fn{background:#fff}
 @media (max-width:700px){.fl-wrap{max-height:none;min-height:0}.fl-can{gap:36px;padding:14px}.fl-cols{gap:36px}.fn{width:180px}}
 /* ---- 전체 화면 공통 여백: 매출관리와 같은 기준 (좌우 32, 칸 사이 20, 칸 안 24, 굵기 500) ---- */
 .top,html:not([data-theme="dark"]) .top{padding:18px 32px 6px}
-.sub{margin:22px 32px 18px}
+.sub{margin:22px 32px 18px}@media (min-width:861px){.sub{min-height:38px}}
 .view{padding:4px 32px 64px}
 .ttl b{font-size:22px;font-weight:500}.ttl small{font-size:13px}
 html .view :is(b,strong,h2,h3,h4,h5,h6,th,tfoot td){font-weight:500}
@@ -1010,7 +1010,7 @@ html .view :is(.ct-box h4,.hsec>h3,.panel h3):not(.fin *){font-size:16px;letter-
 .jgrp{border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 0;margin:0}.jgrp h5{font-size:14px;margin-bottom:10px}
 .jweek,.jdays{gap:6px 4px}.jstat{margin-top:24px}.jcal h3{margin:28px 0 16px}.jcal .bars{gap:14px}
 /* 만다라트 */
-.gwrap{max-width:1240px;padding:0 0 24px}.ghead{margin-bottom:24px}.gm{gap:16px}.gb{gap:6px;padding:10px;border-radius:18px}.gc{min-height:88px;padding:10px;font-size:13px;line-height:1.45;border-radius:11px}
+.gwrap{max-width:none;padding:0 0 24px}.ghead{margin-bottom:24px}.gm{gap:16px}.gb{gap:6px;padding:10px;border-radius:18px}.gc{min-height:88px;padding:10px;font-size:13px;line-height:1.45;border-radius:11px}
 .gth{background:var(--line)!important;color:var(--fg)}.gcenter{border-color:var(--faint)}.gc[role=button]:hover{background:var(--line)}
 .gc.gdone{background:var(--green);color:var(--green-ink);box-shadow:none}.gc.gdone::after{color:var(--green-ink)}
 .gnotes{gap:20px;margin-top:20px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}.gnotes ul{line-height:1.9}
@@ -1029,6 +1029,8 @@ html .view :is(.ct-box h4,.hsec>h3,.panel h3):not(.fin *){font-size:16px;letter-
 .home{gap:20px;max-width:none}.home:not(:has(.hcol+.hcol)){grid-template-columns:minmax(0,1080px)}.hcol{gap:20px}
 /* 프로젝트 DB·흐름 */
 .dbbar{gap:10px;margin-bottom:20px}.dbq{height:36px}.fl-pick{gap:8px;margin-bottom:20px}.fl-pick button{font-weight:500;padding:8px 14px}.fl-head{margin-bottom:18px}
+/* 스크롤바 폭만큼 빼서 오른쪽 끝을 제목 줄 버튼과 맞춘다 */
+@media (min-width:861px){.view{scrollbar-gutter:stable;padding-right:calc(32px - var(--sbw,0px))}}
 @media (min-width:861px){.col{max-height:calc(100vh - 230px)}html .fl-wrap{max-height:calc(100vh - 270px)}}
 @media (max-width:860px){
   .top,html:not([data-theme="dark"]) .top{padding:12px max(18px,env(safe-area-inset-right,0px)) 4px max(18px,env(safe-area-inset-left,0px))}.sub{margin:16px max(18px,env(safe-area-inset-right,0px)) 14px max(18px,env(safe-area-inset-left,0px))}.view{padding:4px max(18px,env(safe-area-inset-right,0px)) 48px max(18px,env(safe-area-inset-left,0px))}.ttl b{font-size:20px}
@@ -1091,6 +1093,7 @@ html .view :is(.ct-box h4,.hsec>h3,.panel h3):not(.fin *){font-size:16px;letter-
 <script>
 (()=>{
 const $=(s,r=document)=>r.querySelector(s);
+{const sb=()=>document.documentElement.style.setProperty("--sbw",($("#view").offsetWidth-$("#view").clientWidth)+"px");sb();addEventListener("resize",sb)}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const won=n=>(Number(n)||0).toLocaleString("ko-KR")+"원";
 const man=n=>{n=Number(n)||0;const a=Math.abs(n);if(a>=1e8)return (n/1e8).toFixed(a>=1e9?0:1).replace(/\.0$/,"")+"억";if(a>=1e4)return Math.round(n/1e4).toLocaleString("ko-KR")+"만";return n.toLocaleString("ko-KR")};
