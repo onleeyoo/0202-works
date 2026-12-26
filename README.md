@@ -13,6 +13,7 @@
 ## 카드 데이터 모양 (data jsonb)
 - tasks: title, col(todo|doing|review|done), tag, note, due, checks[{t,done}], order
 - sales(수입): title, client, kind, tax(세금계산서|원천징수|포인트|기타(현금)), amount(받는 금액·VAT 포함), paid(bool), date(입금일 — 이 날짜의 달에 자동 집계), status, memo
+- 매출관리는 장부 두 개(`salesBook`): 현금흐름(cash)은 입금일·payMonth 기준에 외주비는 실지급액(netPay), 손익(pl)은 작업한 달 기준(`workMonths`, `workStats`): sales는 workMonth → 제목의 월 → 메모의 "YYYY.MM 정산" → 연결된 외주비 wm → 입금일의 달(화면에 "작업월 추정" 표시), expense는 wm → payMonth. 남는 돈 = 계약 비용(VAT 제외) − 외주 지출. "송금할 인건비"·"미입금"은 현금흐름에 있음
 - expense(외주·지출): title, worker, type, tax, amount, sent(bool), date(지출일), project(연결된 sales id), memo, wm(원천징수 월), dateGuess(노션에 지출일이 없어 그 달 1일로 넣은 것)
   - 2026-11-29 노션 '공이공이 매출 관리'(PROJECT DB 176건, 외주/지출 DB 215건)에서 이관. 월별 수입 DB는 없앰
 - sns: 콘텐츠 1개 = 카드 1장. 업로드 후에도 카드에 원고가 남아서 원고 보관함 역할까지 함
