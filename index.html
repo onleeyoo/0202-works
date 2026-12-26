@@ -1615,7 +1615,9 @@ function aboutHTML(k){
    <div class="pd-h" style="margin:14px 2px 8px"><small style="color:var(--muted)">기능이 바뀔 때마다 고쳐요${pr.updated?` · 마지막 수정 ${fmtD(new Date(pr.updated).toISOString().slice(0,10))}`:""}</small><span class="sp"></span>${readOnly?"":`<button class="btn ghost" data-abcopy="${k}">전체 복사</button><button class="btn ghost" data-abedit>편집</button>`}</div>
    <div class="abg">${parts.map(card).join("")}</div></div>`}
 const JMATCH={transition:/transition/i,swatch:/swatch|스와치/i,camera:/카메라/,typewriter:/typewriter|타자/i,lumetri:/lumetri|루메트리/i,analyzer:/분석/,feedback:/피드백/,fontsearch:/폰트/,videohelper:/videohelper/i,subtitle:/반응형|responsive/i};
-function projJournal(k){const re=JMATCH[k],out=[];if(!re)return out;
+/* 직접 추가한 프로젝트는 이름이 업무일지에 그대로 들어간 줄을 찾음 */
+const jRe=k=>JMATCH[k]||((PROG[k]||{}).label?new RegExp(PROG[k].label.trim().replace(/[.*+?^${}()|[\]\\]/g,"\\$&").replace(/\s+/g,"\\s*"),"i"):null);
+function projJournal(k){const re=jRe(k),out=[];if(!re)return out;
   data.journal.forEach(j=>{const add=(arr,kind)=>(arr||[]).forEach(it=>{const pj=typeof it==="object"?it.project||"":"",t=typeof it==="string"?it:it.text||"";if(re.test(pj)||(!pj&&re.test(t)))out.push({date:j.id,kind,text:t})});
     add(j.done,"작업");add(j.decisions,"결정");add(j.issues,"문제")});
   return out}
