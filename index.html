@@ -715,6 +715,7 @@ textarea.doc{width:100%;min-height:90px;overflow:hidden;border:1px solid var(--l
 .subnav{display:flex;flex-direction:column;gap:1px;margin:0 0 4px 18px;border-left:1px solid var(--line2);padding-left:6px;min-width:0}
 .subnav .nav.nsub{width:100%;min-height:0;height:auto;margin:0;padding:5px 10px;font-size:12.5px;font-weight:500;color:var(--muted);line-height:1.4}.subnav .nav.nsub .ct{font-size:11.5px}.nav.nsub[aria-current="page"]{color:var(--fg)}
 .bottomnav .subnav{display:none}
+.ngrp .i:last-child{width:14px;height:14px;color:var(--faint);margin-left:-2px}.ngrp[aria-expanded=true] .i:last-child{transform:rotate(90deg)}
 @media (min-width:861px){.acct,.acctbar{display:none!important}}
 .psec2{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 .ps-h{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted);padding:0 0 4px}.ps-h .n{font-weight:500;color:var(--faint)}.ps-h .sp{flex:1}.ps-c{padding:6px 2px 0}
@@ -1234,12 +1235,15 @@ const navBtn=(k,bt)=>{const b=BOARDS[k],ct=k==="wedding"?wDlabel():openCount(k);
 /* 업무 메뉴: 콘텐츠(리스트·달력) / 유정PD(프로그램·콘텐츠) / 복쩡이 / 온니유쀼 */
 const isCt=()=>tab==="content"||tab==="pd"||tab==="bok"||tab==="only";
 const onCal=()=>tab==="sns"&&snsView==="cal",onProg=()=>tab==="projects"||tab==="sns"&&snsView!=="cal";
+let navShut=new Set();try{navShut=new Set(JSON.parse(localStorage.getItem("desk-navshut")||"[]"))}catch(_){}
 function ctNav(){const live=[...data.sns.values()].filter(x=>!x.hold&&x.col!=="done"),n=k=>live.filter(x=>brandOf(x)===k).length||"";
   const top=(t,i,l,on,ct)=>`<button class="nav" data-tab="${t}" ${on?'aria-current="page"':""}>${ic(i)}${l}<span class="ct">${ct||""}</span></button>`;
   const sub=(t,l,on,ct,x)=>`<button class="nav nsub" data-tab="${t}"${x||""} ${on?'aria-current="page"':""}>${l}<span class="ct">${ct||""}</span></button>`;
-  return top("content","play","콘텐츠",false)+`<div class="subnav">${sub("content","콘텐츠 리스트",tab==="content",live.length)}${sub("sns","콘텐츠 달력",onCal(),0,' data-navscal="1"')}</div>`
-   +top("pd","grid","유정PD",false)+`<div class="subnav">${sub("projects","프로그램",onProg(),0,' data-navprog="1"')}${sub("pd","콘텐츠",tab==="pd",n("pd"))}</div>`
-   +top("bok","book","복쩡이",false)+`<div class="subnav">${sub("bok","블로그 글",tab==="bok",n("bok"))}${sub("spon","블로그 협찬",tab==="spon",spList("rec","go").length)}</div>`+top("only","heart","온니유쀼",tab==="only",n("only"))}
+  /* 묶음 제목은 접기·펼치기만. 접혀 있으면 제목에 현재 위치와 개수를 대신 표시 */
+  const grp=(k,i,l,on,ct,body)=>{const shut=navShut.has(k);return `<button class="nav ngrp" data-navfold="${k}" aria-expanded="${!shut}" ${shut&&on?'aria-current="page"':""}>${ic(i)}${l}<span class="ct">${shut&&ct||""}</span>${ic("chev")}</button>${shut?"":`<div class="subnav">${body}</div>`}`};
+  return grp("content","play","콘텐츠",tab==="content"||onCal(),live.length,`${sub("content","콘텐츠 리스트",tab==="content",live.length)}${sub("sns","콘텐츠 달력",onCal(),0,' data-navscal="1"')}`)
+   +grp("pd","grid","유정PD",onProg()||tab==="pd",n("pd"),`${sub("projects","프로그램",onProg(),0,' data-navprog="1"')}${sub("pd","콘텐츠",tab==="pd",n("pd"))}`)
+   +grp("bok","book","복쩡이",tab==="bok"||tab==="spon",n("bok"),`${sub("bok","블로그 글",tab==="bok",n("bok"))}${sub("spon","블로그 협찬",tab==="spon",spList("rec","go").length)}`)+top("only","heart","온니유쀼",tab==="only",n("only"))}
 function renderNav(){
   $("#navTop").innerHTML=navBtn("dash")+navBtn("todo")+`<h6>업무</h6>`+ctNav()+navBtn("sales")+`<h6>기록</h6>`+navBtn("journal")+navBtn("goals")+`<h6>개인</h6>`+navBtn("ledger")+navBtn("wedding");
   /* 모바일 하단: 콘텐츠 안에서 계정을 고름 */
@@ -1247,6 +1251,7 @@ function renderNav(){
   const late=taskBuckets().over.length;
   $("#bell").innerHTML=ic("bell")+(late?`<span class="badge">${late}</span>`:"");
 }
+$("#navTop").addEventListener("click",e=>{const f=e.target.closest("[data-navfold]");if(!f)return;const k=f.dataset.navfold;navShut.has(k)?navShut.delete(k):navShut.add(k);try{localStorage.setItem("desk-navshut",JSON.stringify([...navShut]))}catch(_){}renderNav();$(`[data-navfold="${k}"]`).focus({preventScroll:true})});
 function go(t){tab=t;try{history.replaceState(null,"","#"+t)}catch(_){location.hash=t}render()}
 document.addEventListener("click",e=>{const n=e.target.closest("[data-tab]");if(!n)return;if(n.dataset.navscal)setSview("cal");if(n.dataset.navprog)projOpen=null;go(n.dataset.tab);if(n.closest(".ct-acct"))$("#view").scrollTop=0});
 function setSview(k){snsView=k;try{localStorage.setItem("desk-sview",k)}catch(_){}}
